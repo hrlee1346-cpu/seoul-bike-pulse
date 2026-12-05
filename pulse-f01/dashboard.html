@@ -6,29 +6,250 @@
 <meta name="theme-color" content="#ffffff">
 <title>당일 양방향 이동 · Seoul Bike Pulse</title>
 <style>
-:root{color-scheme:light;--ink:#152620;--muted:#4e6459;--line:#dce8e0;--green:#087454;--dark:#084b38;--mint:#edf7f1;--pale:#f6faf7;--blue:#345f85;--sky:#86abc7;--amber:#a0531c;--sand:#fcf4e8;--radius:16px}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.62 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}h1,h2,h3,p,figure,dl,dd{margin:0}a{color:var(--dark)}button,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}button{border:0;background:none}h1,h2,h3{line-height:1.25;letter-spacing:-.045em}h1{font-size:clamp(32px,4.3vw,58px);font-weight:800}h2{font-size:clamp(22px,2.2vw,30px)}h3{font-size:19px}small,.muted{color:var(--muted)}.wrap{width:min(1320px,calc(100% - 64px));margin-inline:auto}.top{border-bottom:1px solid var(--line)}.top-inner{min-height:65px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.025em}.brand-icon{display:grid;place-items:center;background:var(--dark);color:#fff;width:32px;height:32px;border-radius:9px;font-size:18px}.top nav{display:flex;gap:22px;flex-wrap:wrap}.top nav a{text-decoration:none;color:var(--muted);font-size:13px;font-weight:700}.top nav a:hover{text-decoration:underline}.hero{padding:44px 0 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,340px);gap:30px;align-items:end}.eyebrow{display:block;font-size:12px;letter-spacing:.08em;font-weight:800;color:var(--green);margin-bottom:12px}.hero p{margin-top:15px;color:var(--muted);max-width:740px;font-size:16px}.hero aside{background:var(--mint);border-left:3px solid var(--green);border-radius:0 12px 12px 0;padding:16px 18px}.hero aside strong{font-size:15px}.hero aside p{margin-top:5px;font-size:14px;color:var(--dark)}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:30px}.kpi{border:1px solid var(--line);border-radius:14px;padding:15px 17px}.kpi:first-child{background:var(--mint);border-color:#cee6d8}.kpi dt{display:flex;gap:6px;align-items:center;color:var(--muted);font-weight:700;font-size:13px}.kpi dd{font-size:clamp(24px,2.7vw,38px);font-weight:800;letter-spacing:-.055em;line-height:1.18;margin:6px 0 4px;font-variant-numeric:tabular-nums}.kpi p{font-size:12px;color:var(--muted)}.info{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0;border:1px solid #bad1c5;border-radius:50%;font-size:12px;font-weight:800;color:var(--dark);flex:none}.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 14px}.section-head p{margin-top:5px;color:var(--muted)}.board{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.34fr);gap:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0;background:#fff}.panel-header{display:flex;align-items:start;justify-content:space-between;gap:10px}.panel-header p{margin-top:5px;color:var(--muted);font-size:13px}.rank-head{display:grid;grid-template-columns:24px minmax(0,1fr) 68px;gap:8px;color:var(--muted);font-size:11px;font-weight:700;margin-top:15px;padding:0 8px 5px}.rank-head span:last-child{text-align:right}.rank-list{display:grid;gap:2px}.rank-row{display:grid;grid-template-columns:24px minmax(0,1fr) 68px;gap:8px;align-items:center;text-align:left;width:100%;padding:7px 8px;border:1px solid transparent;border-radius:8px;min-height:48px}.rank-row:hover{background:var(--pale)}.rank-row[aria-pressed=true]{background:var(--mint);border-color:#cce5d8}.rank-index{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}.rank-name{display:block;font-size:12px;font-weight:700;line-height:1.35}.rank-bar{display:block;height:4px;margin-top:5px;background:#e4eee8;border-radius:8px;overflow:hidden}.rank-bar i{height:100%;display:block;background:#8abfa9;border-radius:8px}.rank-row[aria-pressed=true] i{background:var(--green)}.rank-value{text-align:right;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}.rank-footer,.chart-find{background:var(--pale);border-left:2px solid #abd0bd;padding:9px 11px;margin-top:12px;color:var(--dark);font-size:13px}.rank-footer{margin-top:15px}.detail-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.detail-top label{display:grid;gap:2px;font-size:11px;color:var(--muted);font-weight:700;flex:none}.detail-top select{background:#fff;border:1px solid #c1d5ca;border-radius:8px;padding:6px 9px;min-height:34px;font-size:13px;font-weight:700}#route-title{scroll-margin-top:12px}.route-meta{font-size:12px;color:var(--muted);margin-top:5px}.route-kpis{display:flex;flex-wrap:wrap;gap:6px 17px;margin-top:12px;padding:9px 11px;background:var(--mint);border-radius:8px;color:var(--dark);font-size:12px}.route-kpis b{font-size:14px;font-variant-numeric:tabular-nums}.chart{padding-top:16px;margin-top:15px;border-top:1px solid var(--line)}.chart h3{font-size:17px}.chart .panel-header p{font-size:12px}.legend{display:flex;flex-wrap:wrap;gap:6px 15px;margin:9px 0 8px;font-size:11px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;display:inline-block;border-radius:2px}.chart-grid{display:grid;grid-template-columns:40px minmax(0,1fr);min-width:0}.axis{height:100px;position:relative;color:var(--muted);font-size:10px;text-align:right;margin-right:7px;font-variant-numeric:tabular-nums}.axis span{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap}.plot{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:100px;background:repeating-linear-gradient(to bottom,#e7efe9 0 1px,transparent 1px 25%);border-bottom:1px solid #cedfd3}.hour{display:flex;position:relative;align-items:end;justify-content:center;gap:1px;min-width:0;height:100%;padding:0 1px;border-radius:1px}.hour.peak{background:#e2eee666}.hour:hover,.hour:focus-visible{background:#dbeee3;z-index:1}.hour:focus-visible{outline-offset:-2px}.hour i{display:block;flex:1;max-width:12px;border-radius:2px 2px 0 0}.hour .missing{height:3px;background:repeating-linear-gradient(90deg,#829389 0 1px,transparent 1px 3px)}.ticks{grid-column:2;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px;text-align:center}.ticks span{white-space:nowrap}.flow-a{background:var(--green)}.flow-b{background:var(--sky)}.stock-a{background:var(--blue)}.stock-b{background:#ce884c}.chart-find b{color:var(--ink)}.stock-table{width:100%;border-collapse:collapse;margin-top:11px;font-size:12px;table-layout:fixed}.stock-table th,.stock-table td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}.stock-table tr:last-child td{border-bottom:0}.stock-table th:first-child,.stock-table td:first-child{text-align:left;width:33%}.stock-table th{color:var(--muted);font-size:11px}.stock-table td b{color:var(--amber)}.table-note{font-size:11px;margin-top:7px;color:var(--muted)}.blocks{padding-top:28px;margin-top:28px;border-top:1px solid var(--line)}.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.action{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:15px}.action .eyebrow{margin-bottom:6px;font-size:11px;letter-spacing:.045em}.action p{margin-top:8px;color:var(--muted);font-size:13px}.action b{color:var(--ink)}.method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 27px;margin-top:13px}.method-grid p,.method-grid li{font-size:13px;color:var(--muted)}.method-grid ul{padding-left:18px;margin:7px 0 0}.method-grid p{margin-top:7px}.source-line{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:16px;font-size:12px}.footer{margin:24px 0 26px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}.tip{position:fixed;z-index:10;max-width:min(335px,calc(100vw - 20px));border-radius:9px;background:#113a2d;color:#fff;padding:10px 12px;white-space:pre-line;font-size:12px;line-height:1.5;box-shadow:0 8px 20px #173c3333;pointer-events:none}.tip[hidden]{display:none}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-@media(max-width:1030px){.wrap{width:calc(100% - 44px)}.panel{padding:15px}.board{gap:12px;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr)}.rank-row,.rank-head{grid-template-columns:19px minmax(0,1fr) 52px;gap:5px}}
-@media(max-width:775px){.wrap{width:calc(100% - 32px)}.hero{grid-template-columns:1fr;gap:14px;padding-top:28px}.board{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rank-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}.rank-head{display:none}.rank-list{margin-top:10px}.actions{grid-template-columns:1fr}.panel{padding:13px}.method-grid{grid-template-columns:1fr}.top nav{gap:12px}.top nav a{font-size:11px}}
-@media(max-width:500px){.top-inner{padding:9px 0;min-height:55px;align-items:start;flex-direction:column;gap:6px}.rank-list{grid-template-columns:1fr}.detail-top{flex-wrap:wrap}.detail-top label{display:flex;align-items:center;gap:7px}.hero p{font-size:14px}.kpi{padding:11px}.rank-row{min-height:44px}.stock-table th:first-child,.stock-table td:first-child{width:29%}.ticks span:nth-child(2n){display:none}.ticks span:last-child{display:block;transform:translateX(-4px)}.chart-grid{grid-template-columns:33px minmax(0,1fr)}}
-@media print{.top nav,.info,.detail-top label,.tip{display:none}.wrap{width:100%}.hero{padding:12px 0}.panel,.action{break-inside:avoid}.kpi,.plot,.hour i,.rank-bar i{print-color-adjust:exact}}
-:root{--line:#dce8e0}body.embedded{overflow:hidden}.wrap{width:min(1380px,100% - 36px)}.hero{padding-top:23px}.hero h1{font-size:clamp(31px,4vw,50px)}.hero aside{align-self:end}.kpis{margin-bottom:25px}.board{grid-template-columns:minmax(0,.93fr) minmax(0,1.3fr)}.rank-row,.rank-head{grid-template-columns:35px minmax(0,1fr) minmax(48px,70px)}.rank-row{min-height:44px}.rank-row .rank-name{font-size:13px}.rank-row small{display:block;line-height:1.3;font-size:11px;margin-top:2px}.filters{display:grid;gap:9px;margin-top:12px}.modes,.filter-fields,.date-fields,.pagination,.inventory-links,.related-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.modes button,.pagination button,.date-fields button,.inventory-links a,.related-links a{border:1px solid var(--line);border-radius:8px;min-height:34px;padding:5px 8px;font-size:12px;font-weight:700;background:#fff;color:var(--dark);text-decoration:none}.modes button[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}.filters input[type=search],.filters select,.date-fields input,.date-fields select{min-width:0;background:#fff;border:1px solid #c1d5ca;border-radius:8px;padding:6px 8px;min-height:35px;color:var(--ink);font:inherit;font-size:13px}.filters label,.date-fields label{font-size:12px;font-weight:700;display:grid;gap:3px;color:var(--muted);min-width:0}.filters .search{flex:1}.filters .strict{display:flex;gap:6px;align-items:center}.filters .strict[hidden]{display:none}.rank-summary,.page-label{font-size:12px;color:var(--muted)}.pagination{justify-content:space-between;margin-top:9px}.pagination input{width:68px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit}.pagination button:disabled{color:var(--muted);opacity:.52;cursor:default}.rank-zero{padding:20px 5px;color:var(--muted)}.detail-top{display:block}.date-fields{margin-top:12px}.route-meta strong{color:var(--dark)}.chart{margin-top:13px;padding-top:13px}.chart .axis:first-child{height:100px}.plot.period{grid-template-columns:repeat(var(--bins),minmax(0,1fr))}.ticks.period{grid-template-columns:repeat(var(--bins),minmax(0,1fr))}.hour[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--green);background:#deeee4}.table-note button{border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin-left:7px;color:var(--dark);font:inherit}.inventory-links{margin-top:11px}.related-links{margin-top:12px}.loading{color:var(--muted);font-size:13px;min-height:25px;padding-top:12px}.loading:empty{display:none}.chart-grid{grid-template-columns:43px minmax(0,1fr)}.select-day{font-size:11px}.action button{padding:0;color:var(--dark);text-decoration:underline;text-align:left}.chart-find:empty{display:none}.sr{white-space:normal}.rank-bar i{transition:width .15s ease}@media(max-width:980px){.wrap{width:calc(100% - 26px)}.board{grid-template-columns:1fr}.rank-list{grid-template-columns:repeat(2,minmax(0,1fr))}.rank-head{display:none}}@media(max-width:570px){.rank-list{grid-template-columns:1fr}.rank-row,.rank-head{grid-template-columns:32px minmax(0,1fr) 56px}.wrap{width:calc(100% - 20px)}.ticks.period span{display:block}.filters .search{flex-basis:100%}.kpi dd{font-size:clamp(16px,5.05vw,25px);white-space:nowrap}.hero{padding-top:14px}.hero aside{padding:10px 12px}}@media(prefers-reduced-motion:reduce){.rank-bar i{transition:none}}
+@font-face{font-family:Pretendard;src:url("../pulse-theme/fonts/PretendardVariable.woff2") format("woff2");font-display:swap;font-weight:45 920}
+:root{
+  color-scheme:light;
+  --surface:#fff;--page:#f2f5fa;--ink:#192b42;--muted:#516580;--line:#dce5f0;
+  --blue:#004191;--accent:#005aaa;--soft:#eef5ff;--teal:#11736f;--teal-soft:#e5f3f1;
+  --amber:#8b480e;--radius:9px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+body.embedded{overflow:hidden}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2,h3{line-height:1.25;letter-spacing:-.025em}
+h2{font-size:17px;font-weight:750}
+h3{font-size:15px;font-weight:720}
+a{color:var(--blue)}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button{border:0;background:none}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+small,.muted{color:var(--muted)}
+.wrap{width:min(1440px,100%);margin-inline:auto;padding:0 0 16px}
+body:not(.embedded) .wrap{width:min(1440px,calc(100% - 36px));padding-top:12px}
+.overview-head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;min-height:40px;padding:0 1px 9px}
+.overview-head>div{display:flex;gap:7px 12px;align-items:baseline;flex-wrap:wrap}
+.overview-head h1,.embedded-label{font-size:17px;font-weight:780;letter-spacing:-.025em}
+.embedded-label,.embedded .overview-head h1{display:none}
+.embedded .embedded-label{display:block}
+.scope,.overview-head nav a{font-size:12px;color:var(--muted)}
+.overview-head nav{display:flex;gap:12px;white-space:nowrap}
+.overview-head nav a{text-decoration:none;font-weight:650}
+.overview-head nav a:hover{text-decoration:underline}
+
+.kpi,.panel,.filters,.disclosure{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+
+
+
+
+
+.info{display:inline-grid;place-items:center;min-width:20px;width:20px;height:20px;padding:0;border:1px solid #bccce0;border-radius:50%;font-size:11px;font-weight:750;color:var(--blue);flex:none}
+.filters{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px}
+.filter-title{font-size:13px;font-weight:740}
+.modes{display:flex;gap:2px;padding:2px;background:var(--page);border-radius:6px}
+.modes button{height:30px;padding:0 9px;border-radius:5px;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.modes button[aria-pressed=true]{background:var(--blue);color:var(--surface)}
+.filter-fields,.date-fields,.pagination,.inventory-links,.related-links{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.filter-fields{flex:1}
+.filter-fields .search{flex:1}
+.filters label,.date-fields label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:650}
+.filters input[type=search],.filters select,.date-fields input,.date-fields select,.pagination input{min-width:0;border:1px solid #bfcede;border-radius:6px;background:var(--surface);height:32px;padding:4px 7px;color:var(--ink);font-size:12px}
+.filters input[type=search]{width:100%;min-width:100px;max-width:310px}
+.filters .strict{white-space:nowrap}
+
+.panel{padding:12px;min-width:0}
+.panel-header{display:flex;align-items:start;justify-content:space-between;gap:6px}
+.panel-header p,.route-meta,.rank-summary{color:var(--muted);font-size:11px}
+.panel-header p,.route-meta{margin-top:3px}
+.rank-summary{margin:8px 0 4px;min-height:16px}
+.rank-head,.rank-row{display:grid;grid-template-columns:34px minmax(0,1fr) 64px;gap:7px;align-items:center}
+.rank-head{padding:5px 6px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:660}
+.rank-head span:last-child,.rank-value{text-align:right}
+.rank-row{min-height:43px;width:100%;padding:5px 6px;text-align:left;border-bottom:1px solid #e9eef5}
+.rank-row:hover{background:#f4f8fd}
+.rank-row[aria-pressed=true]{background:var(--soft);box-shadow:inset 2px 0 var(--blue)}
+.rank-index,.rank-name,.rank-value{font-size:12px}
+.rank-name,.rank-row small{display:block;line-height:1.22}
+.rank-name,.rank-value{font-weight:730}
+.rank-index,.rank-row small{color:var(--muted)}
+.rank-row small{font-size:10px;margin-top:2px}
+.rank-index,.rank-value,.route-stat b,.stock-table{font-variant-numeric:tabular-nums}
+.rank-bar{display:block;margin-top:4px;height:3px;background:#e8eff8;border-radius:3px}
+.rank-bar i{height:100%;display:block;background:#8daed4;border-radius:3px}
+.rank-row[aria-pressed=true] i{background:var(--blue)}
+.rank-zero{padding:14px 3px;color:var(--muted)}
+.pagination{justify-content:space-between;margin-top:8px}
+.pagination button,.date-fields button,.inventory-links a,.related-links a{border:1px solid var(--line);border-radius:6px;min-height:30px;background:var(--surface);padding:4px 7px;font-size:11px;font-weight:700;color:var(--blue);text-decoration:none}
+.pagination button:disabled,.date-fields button:disabled{color:var(--muted);opacity:.55;cursor:default}
+.pagination input{height:28px;width:64px}
+.page-label{font-size:11px;color:var(--muted)}
+.date-fields{margin-top:8px}
+.route-kpis{margin:9px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#f5f8fc;border:1px solid #e4edf8;border-radius:6px}
+.route-stat{padding:6px 8px;min-width:0}
+.route-stat+.route-stat{border-left:1px solid #e4edf8}
+.route-stat span,.route-stat b{display:block;line-height:1.3}
+.route-stat span{font-size:10px;color:var(--muted)}
+.route-stat b{font-size:13px;margin-top:2px;color:var(--blue);font-weight:780}
+.loading{padding:7px 0;font-size:12px;color:var(--muted)}
+.loading:empty{display:none}
+
+
+.chart,.window-panel{min-width:0;border:1px solid var(--line);border-radius:7px;padding:9px}
+.chart h3,.window-panel h3{font-size:14px}
+.legend{display:flex;gap:2px 10px;flex-wrap:wrap;margin:4px 0 8px;color:var(--muted);font-size:10px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:8px;height:8px;border-radius:1px;display:inline-block}
+.legend .goal-key{width:14px;height:0;border-top:2px dashed var(--muted);border-radius:0}
+.chart-grid{display:grid;grid-template-columns:31px minmax(0,1fr)}
+.axis{height:76px;position:relative;color:var(--muted);font-size:10px;text-align:right;margin-right:5px;font-variant-numeric:tabular-nums}
+.axis span{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap}
+.plot{display:grid;grid-template-columns:repeat(var(--bins),minmax(0,1fr));height:76px;background:repeating-linear-gradient(to bottom,#e8eef5 0 1px,transparent 1px 25%);border-bottom:1px solid #cbd8e6}
+.hour{display:flex;position:relative;align-items:end;justify-content:center;gap:1px;min-width:0;height:100%;padding:0 1px}
+.hour.peak{background:#eaf0f84f}
+.hour:hover,.hour:focus-visible,.hour[aria-pressed=true]{background:#dceaff;z-index:1}
+.hour:focus-visible{outline-offset:-2px}
+.hour i{display:block;flex:1;max-width:14px;border-radius:1px 1px 0 0}
+.hour i.missing{height:3px;background:repeating-linear-gradient(90deg,#7386a2 0 1px,transparent 1px 3px)}
+.hour i.goal{position:absolute;width:43%;max-width:15px;left:2%;height:auto;border-top:2px dashed currentColor;z-index:1;pointer-events:none}
+.hour i.goal-b{left:auto;right:2%}
+.hour i.goal-a{color:var(--blue)}.hour i.goal-b{color:var(--teal)}
+.ticks{grid-column:2;display:grid;grid-template-columns:repeat(var(--bins),minmax(0,1fr));margin-top:2px;color:var(--muted);font-size:10px;text-align:center;font-variant-numeric:tabular-nums}
+.flow-a,.stock-a{background:#3473bd}
+.flow-b,.stock-b{background:#26978d}
+.chart-find{margin-top:5px;padding-top:5px;border-top:1px solid #edf1f6;color:#334e70;font-size:11px;line-height:1.35}
+.chart-find:empty{display:none}
+
+.stock-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;margin-top:5px}
+.stock-table th,.stock-table td{text-align:right;padding:4px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+.stock-table th:first-child,.stock-table td:first-child{width:31%;text-align:left}
+.stock-table th{font-size:10px;color:var(--muted)}
+.stock-table td b{color:var(--blue)}
+.table-note{color:var(--muted);font-size:10px;margin-top:6px}
+.inventory-links,.related-links{margin-top:8px}
+.disclosure{margin-top:9px;padding:0 12px}
+.disclosure summary{padding:9px 0;font-weight:730;color:var(--ink)}
+.actions,.method-grid{display:grid;gap:14px;margin:5px 0 12px}
+.actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.eyebrow{font-size:11px;font-weight:760;color:var(--accent)}
+.action h3{margin:3px 0 5px}
+.action p,.method-grid p{font-size:12px;color:var(--muted)}
+.method-grid p{margin-top:5px}
+.action button{padding:0;color:var(--blue);text-decoration:underline;text-align:left}
+.source-line{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;margin-bottom:10px}
+.footer{margin-top:9px;color:var(--muted);font-size:11px}
+.tip{position:fixed;z-index:10;max-width:min(335px,calc(100vw - 20px));padding:8px 10px;border-radius:7px;background:#182e4e;color:var(--surface);white-space:pre-line;font-size:11px;line-height:1.45;box-shadow:0 6px 14px #18304a33;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);border:0}
+@media(max-width:1080px){
+  .panel{padding:9px}.filter-title{display:none}
+  .route-stat{padding:5px}.route-stat b{font-size:12px}
+}
+@media(max-width:860px){
+  .rank-list{max-height:192px;overflow-y:auto;scrollbar-color:#aabaD0 var(--page)}
+  .filters{gap:6px 10px}
+}
+@media(max-width:570px){
+  .overview-head{gap:4px 10px;padding-bottom:6px}.overview-head>div{gap:0 6px}.overview-head h1,.embedded-label{font-size:14px}.scope{font-size:10px}
+  .overview-head nav{gap:7px}.overview-head nav a{font-size:10px}
+  
+  
+  
+  .filters{padding:7px;margin-bottom:7px;gap:6px}.filters label{font-size:11px}.filter-fields{flex-basis:100%}
+  .rank-list{max-height:148px}.rank-row{min-height:41px}
+  .hourly-pair,.chart,.window-panel{padding:7px}
+  .route-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#e4edf8}.route-stat{background:#f5f8fc}.route-stat+.route-stat{border-left:0}
+  .date-fields{gap:5px}.date-fields label{font-size:11px;gap:3px}.date-fields input,.date-fields select{height:30px;padding:3px 4px}
+  .actions,.method-grid{grid-template-columns:1fr;gap:9px}
+}
+.analysis-guide{margin:0 0 10px}
+.analysis-guide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;list-style:none;counter-reset:steps;margin:0;padding:0}
+.analysis-guide li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:9px;align-content:center;padding:9px 11px;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);counter-increment:steps}
+.analysis-guide li::before{content:counter(steps);grid-row:1/3;align-self:center;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:var(--blue);background:var(--soft);font-size:12px;font-weight:800}
+.analysis-guide li:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-54%);color:var(--accent);font-weight:750}
+.analysis-guide strong{font-size:13px;color:var(--blue)}
+.analysis-guide span{font-size:12px;color:var(--muted)}
+.full-layout,.route-panel,#route-content{display:grid;gap:9px;min-width:0}
+.full-layout{
+  grid-template-columns:minmax(265px,.6fr) minmax(0,1.4fr);
+  align-items:start;
+}
+.route-panel,#route-content{grid-template-columns:minmax(0,1fr)}
+.ranking-panel .rank-head,.ranking-panel .rank-row{grid-template-columns:30px minmax(0,1fr) 65px}
+.ranking-panel .rank-summary{white-space:nowrap}
+@media(max-width:900px){
+  .full-layout{grid-template-columns:minmax(0,1fr)}
+}
+.route-controls{padding:10px 12px;display:flex;gap:7px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.route-controls .date-fields{margin-top:0}
+.route-controls .loading:not(:empty){flex-basis:100%}
+.expandable{padding:0 12px}
+.expandable>summary{padding:10px 0;font-size:14px;font-weight:740;color:var(--ink)}
+.expandable>summary::marker{color:var(--accent)}
+.expandable[open]{padding-bottom:10px}
+.expandable>summary .rank-summary{display:inline;font-size:11px;margin:0 0 0 8px;font-weight:550}
+.rank-head,.rank-row{grid-template-columns:42px minmax(0,1fr) 82px}
+.rank-row .rank-name{font-size:13px}
+.rank-list{max-height:none;overflow:visible}
+.rank-detail{align-items:center}
+.view-panel .chart,.view-panel .window-panel{padding:0;border:0}
+.view-panel .chart .panel-header{align-items:center}
+.view-panel .legend{font-size:11px;margin-bottom:10px}
+.view-panel .chart .axis,.view-panel .chart .plot{height:118px}
+#recommended-panel .chart .axis,#recommended-panel .chart .plot{height:clamp(145px,20vw,230px)}
+#recommended-chart .plot{position:relative}
+#recommended-chart .hour i:not(.goal){max-width:24px;opacity:.83}
+#recommended-chart .goal-lines{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+#recommended-chart .goal-lines path{fill:none;stroke-width:2.2;stroke-dasharray:5 3;stroke-linecap:round;stroke-linejoin:round}
+#recommended-chart .goal-lines .goal-a{stroke:#002f6d}
+#recommended-chart .goal-lines .goal-b{stroke:#07544f}
+#recommended-chart .hour i.goal{width:5px;height:5px;border:1px solid white;border-radius:50%;background:currentColor;transform:translate(-50%,50%);left:25%;right:auto;z-index:3}
+#recommended-chart .hour i.goal-b{left:75%}
+.chart-find{font-size:12px}
+.table-wrap{overflow-x:auto}
+.recommendation-table{min-width:590px}
+.stock-table{font-size:12px}
+.stock-table th,.stock-table td{padding:6px 8px}
+.recommendation-table th:first-child,.recommendation-table td:first-child{width:auto}
+.recommendation-table colgroup:first-child{width:72px}
+.recommendation-table thead tr:first-child th:not(:first-child){text-align:center}
+.recommendation-table thead tr:nth-child(2) th{text-align:right}
+.recommendation-table th,.recommendation-table td{border-bottom:1px solid var(--line)}
+.recommendation-table tr:nth-child(even){background:#f7fafe}
+.recommendation-table .target{color:var(--blue);font-weight:770}
+.recommendation-table .short{color:var(--amber);font-weight:750}
+@media(max-width:650px){
+  .analysis-guide ol{grid-template-columns:1fr;gap:4px}
+  .analysis-guide li{grid-template-columns:22px minmax(0,.75fr) minmax(0,1.25fr);align-items:center;gap:5px;padding:6px 7px}
+  .analysis-guide li::before{grid-row:auto;width:20px;height:20px}
+  .analysis-guide li:not(:last-child)::after{content:none}
+  .analysis-guide strong,.analysis-guide span{font-size:11px;line-height:1.25}
+  .route-controls{padding:8px}
+  .expandable{padding-inline:8px}
+  .expandable>summary{font-size:13px}
+  .rank-head,.rank-row{grid-template-columns:33px minmax(0,1fr) 56px}
+  .view-panel .chart .axis,.view-panel .chart .plot{height:100px}
+  #recommended-panel .chart .axis,#recommended-panel .chart .plot{height:145px}
+}
 </style>
 </head>
 <body>
 <main class="wrap">
-<section class="hero" aria-labelledby="title">
-  <div><span class="eyebrow">서울 · 2025년 1–12월 · 한국 표준시</span><h1 id="title">당일 양방향 이동</h1>
-  <p>어느 대여소 쌍에서 한 방향으로 대여가 몰리고, 어느 쌍에서 반대 방향 출발이 이어졌을까요? 경로 순위에서 월·일·시간으로 내려가고 양쪽 대여소의 재고를 함께 확인합니다.</p></div>
-  <aside><strong>순위와 재고를 함께 확인</strong><p>방향별 거래 차이 또는 매칭 건수로 경로를 고른 뒤, 출발 시간과 정시 0대율이 겹치는지 확인합니다.</p></aside>
-</section>
-<dl class="kpis" id="kpis" aria-label="서울 전체 대여소 쌍 연간 지표"></dl>
-<section id="evidence" aria-labelledby="evidence-title">
-  <div class="section-head"><div><h2 id="evidence-title">경로 순위와 시간대별 상세</h2><p>순위는 2025년 연간 기준입니다. 경로 상세에서 기간과 요일을 바꿀 수 있습니다.</p></div></div>
-  <div class="board">
-    <section class="panel" aria-labelledby="rank-title">
-      <div class="panel-header"><div><h3 id="rank-title">대여소 쌍 순위</h3><p id="rank-description"></p></div><button type="button" class="info" id="rank-help" aria-label="순위 계산법">?</button></div>
-      <div class="filters">
+<header class="overview-head">
+  <div><h1>당일 양방향 이동</h1><p class="embedded-label">분석 흐름</p><p class="scope">2025년 1–12월 · 한국 표준시</p></div>
+  <nav aria-label="분석 안내"><a href="#decision">운영 시사점</a><a href="#method">방법·출처</a></nav>
+</header>
+<figure class="analysis-guide" aria-label="대여 방향을 비교하고 당일 거래를 연결해 대여소 재고를 점검하는 순서">
+  <ol>
+    <li><strong>방향별 대여 비교</strong><span>A → B와 B → A 대여 건수</span></li>
+    <li><strong>당일 양방향 매칭</strong><span>A → B 도착 후 같은 날 B → A 출발</span></li>
+    <li><strong>두 대여소 재고 점검</strong><span>시간별 0대 관측과 실제·권장 재고 비교</span></li>
+  </ol>
+</figure>
+<section id="evidence" aria-label="경로 탐색">
+  <div class="filters" role="group" aria-label="연간 경로 순위 필터">
+    <span class="filter-title">연간 경로 필터</span>
         <div class="modes" aria-label="순위 기준">
           <button type="button" data-mode="one" aria-pressed="false">단방향 우세</button>
           <button type="button" data-mode="two" aria-pressed="true">양방향 매칭</button>
@@ -39,58 +260,105 @@
           <label>자치구<select id="district"><option value="">서울 전체</option></select></label>
         </div>
         <label class="strict" id="strict-field" hidden><input id="strict" type="checkbox">역방향 거래 0건만</label>
-        <p class="rank-summary" id="rank-summary" aria-live="polite"></p>
       </div>
+  <div class="full-layout">
+    <details class="panel ranking-panel expandable" id="rank-panel">
+      <summary id="rank-title">대여소 쌍 순위 <span id="rank-summary" class="rank-summary" aria-live="polite"></span></summary>
+      <div class="panel-header rank-detail"><p id="rank-description"></p><button type="button" class="info" id="rank-help" aria-label="순위 계산법">?</button></div>
       <div class="rank-head" aria-hidden="true"><span>순위</span><span>대여소 쌍</span><span id="rank-unit"></span></div>
       <div class="rank-list" id="ranking" aria-label="대여소 쌍 선택"></div>
       <nav class="pagination" aria-label="순위 페이지"><button id="prev" type="button">이전</button><label class="page-label">쪽 <input type="number" id="page-number" min="1" value="1" aria-label="순위 쪽 번호"> <span id="page-label"></span></label><button id="next" type="button">다음</button></nav>
-    </section>
-    <section class="panel" id="route-detail" aria-labelledby="route-title">
-      <div class="detail-top"><h3 id="route-title">경로 상세</h3><p class="route-meta" id="route-meta"></p></div>
+    </details>
+    <section class="route-panel" id="route-detail" aria-labelledby="route-title">
+      <div class="panel route-controls"><div class="detail-top"><h2 id="route-title">경로 상세</h2><p class="route-meta" id="route-meta"></p></div>
       <div class="date-fields">
         <label>월<select id="month"><option value="0">연간</option></select></label>
         <label>요일<select id="week"><option value="all">전체 요일</option><option value="wd">월–금</option><option value="we">토·일</option></select></label>
         <label>날짜<input id="date" type="date" min="2025-01-01" max="2025-12-31"></label>
         <button id="clear-date" type="button">날짜 해제</button>
       </div>
-      <p class="loading" id="status" role="status">경로를 불러오는 중입니다.</p>
+      <p class="loading" id="status" role="status">경로를 불러오는 중입니다.</p></div>
       <div id="route-content" hidden>
-        <div class="route-kpis" id="route-kpis" aria-live="polite"></div>
-        <figure class="chart" aria-labelledby="calendar-title">
-          <div class="panel-header"><div><h3 id="calendar-title">언제 거래가 많았나?</h3><p id="calendar-subtitle"></p></div><button type="button" class="info" id="calendar-help" aria-label="기간별 거래 출처와 계산법">?</button></div>
-          <div class="legend"><span><i class="flow-a"></i>A → B 출발</span><span><i class="flow-b"></i>B → A 출발</span></div>
-          <div id="calendar-chart"></div><figcaption class="chart-find" id="calendar-finding"></figcaption>
+        <details class="panel expandable view-panel" id="recommended-panel" open>
+          <summary>시간대별 실제·권장 재고</summary>
+          <figure class="chart" aria-labelledby="recommended-title">
+          <div class="panel-header"><div><h3 id="recommended-title" class="sr">실제·권장 재고</h3><p id="recommended-subtitle">정시 재고 · 대</p></div><button type="button" id="recommended-help" class="info" aria-label="권장 재고 산식과 표본">?</button></div>
+          <div class="legend"><span><i class="stock-a"></i>A 실제 재고</span><span><i class="stock-b"></i>B 실제 재고</span><span><i class="goal-key"></i>권장 재고 · P90</span></div>
+          <div id="recommended-chart"></div><figcaption class="chart-find" id="recommended-finding" aria-live="polite"></figcaption>
         </figure>
-        <figure class="chart" aria-labelledby="flow-title">
-          <div class="panel-header"><div><h3 id="flow-title">몇 시에 출발이 몰렸나?</h3><p id="flow-subtitle"></p></div><button type="button" class="info" id="flow-help" aria-label="시간대별 거래 출처와 계산법">?</button></div>
-          <div class="legend"><span><i class="flow-a"></i>A → B 출발</span><span><i class="flow-b"></i>B → A 출발</span></div>
-          <div id="flow-chart"></div><figcaption class="chart-find" id="flow-finding"></figcaption>
-        </figure>
-        <figure class="chart" aria-labelledby="stock-title">
-          <div class="panel-header"><div><h3 id="stock-title">어느 대여소의 재고가 비었나?</h3><p id="stock-subtitle"></p></div><button type="button" class="info" id="stock-help" aria-label="재고 출처와 계산법">?</button></div>
+<nav class="inventory-links" id="inventory-links" aria-label="대여소별 재고 드릴다운"></nav>
+        </details>
+        <details class="panel expandable view-panel" id="recommendation-table-panel">
+          <summary>권장 재고 상세표 · 24시간</summary>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="A·B 대여소 권장 재고 상세표">
+  <table class="stock-table recommendation-table">
+    <caption class="sr">시간별 실제 재고와 P90 권장 재고의 차이, 단위 대</caption>
+    <colgroup span="1"></colgroup><colgroup span="3"></colgroup><colgroup span="3"></colgroup>
+    <thead>
+      <tr><th rowspan="2" scope="col">정시</th><th colspan="3" scope="colgroup" id="stock-table-a">A 대여소</th><th colspan="3" scope="colgroup" id="stock-table-b">B 대여소</th></tr>
+      <tr><th scope="col">실제</th><th scope="col">권장</th><th scope="col">차이</th><th scope="col">실제</th><th scope="col">권장</th><th scope="col">차이</th></tr>
+    </thead>
+    <tbody id="recommendation-rows"></tbody>
+  </table>
+</div>
+<p class="table-note">단위는 대입니다. 차이 = 실제 − 권장. 음수는 권장 재고 미달입니다.</p>
+        </details>
+        <details class="panel expandable view-panel" id="stock-panel" open>
+          <summary>시간대별 0대 관측</summary>
+          <figure class="chart" aria-labelledby="stock-title">
+          <div class="panel-header"><div><h3 id="stock-title" class="sr">시간대별 0대 관측</h3><p id="stock-subtitle"></p></div><button type="button" class="info" id="stock-help" aria-label="재고 출처와 계산법">?</button></div>
           <div class="legend"><span><i class="stock-a"></i>A 대여소</span><span><i class="stock-b"></i>B 대여소</span><span>음영 07–09시 · 17–19시</span></div>
           <div id="stock-chart"></div><figcaption class="chart-find" id="stock-finding"></figcaption>
         </figure>
+
+        </details>
+        <details class="panel expandable view-panel" id="flow-panel" open>
+          <summary>시간대별 대여</summary>
+          <figure class="chart" aria-labelledby="flow-title">
+          <div class="panel-header"><div><h3 id="flow-title" class="sr">시간대별 대여</h3><p id="flow-subtitle"></p></div><button type="button" class="info" id="flow-help" aria-label="시간대별 거래 출처와 계산법">?</button></div>
+          <div class="legend"><span><i class="flow-a"></i>A → B 출발</span><span><i class="flow-b"></i>B → A 출발</span></div>
+          <div id="flow-chart"></div><figcaption class="chart-find" id="flow-finding"></figcaption>
+        </figure>
+
+        </details>
+        <details class="panel expandable view-panel" id="calendar-panel">
+          <summary>기간별 대여 · 월·일 드릴다운</summary>
+          <figure class="chart" aria-labelledby="calendar-title">
+          <div class="panel-header"><div><h3 id="calendar-title" class="sr">기간별 대여</h3><p id="calendar-subtitle"></p></div><button type="button" class="info" id="calendar-help" aria-label="기간별 거래 출처와 계산법">?</button></div>
+          <div class="legend"><span><i class="flow-a"></i>A → B 출발</span><span><i class="flow-b"></i>B → A 출발</span></div>
+          <div id="calendar-chart"></div><figcaption class="chart-find" id="calendar-finding"></figcaption>
+        </figure>
+
+        </details>
+        <details class="panel expandable view-panel" id="window-panel">
+          <summary>아침·저녁 재고 비교표</summary>
+          <section class="window-panel" aria-label="아침과 저녁의 재고 비교표">
         <table class="stock-table">
           <caption class="sr">아침과 저녁의 정시 0대율·관측률·순대여</caption>
           <thead><tr><th scope="col">정시 구간</th><th scope="col">0대율<br>0대/유효</th><th scope="col">관측률</th><th scope="col">순대여<br>대/관측시간</th></tr></thead><tbody id="windows"></tbody>
         </table>
         <p class="table-note">순대여 = 유효 재고 정시부터 1시간의 전체 대여 − 전체 반납. 양수는 대여가 더 많았음을 뜻합니다.</p>
-        <nav class="inventory-links" id="inventory-links" aria-label="대여소별 재고 드릴다운"></nav>
+        
+          </section>
+        </details>
+        <details class="panel expandable view-panel" id="statistics-panel">
+          <summary>선택 경로의 거래·매칭 지표</summary>
+          <div class="route-kpis" id="route-kpis" aria-live="polite"></div>
+        </details>
       </div>
     </section>
   </div>
 </section>
-<section class="blocks" id="decision" aria-labelledby="decision-title">
-  <h2 id="decision-title">운영 시사점</h2>
+<details class="disclosure" id="decision">
+  <summary>운영 시사점</summary>
   <div class="actions">
     <article class="action"><span class="eyebrow">관측 사실</span><h3>매칭 간격은 공급 시간과 다릅니다</h3><p>기존 상위 12쌍의 당일 매칭 96,144쌍 중 13.1%가 순서 매칭에서 60분 안에 이어졌습니다. 60분 제한으로 다시 연결할 때 가능한 최대치는 당일 매칭의 52.4%였습니다.</p></article>
     <article class="action"><span class="eyebrow">운영 가설</span><h3>0대율과 순대여를 함께 봅니다</h3><p>강서구청사거리(SH타워)의 월–금 07–09시에는 0대율이 14.1%(109/773), 시간당 순대여가 +7.3대였습니다. <button id="example" type="button">해당 경로·요일 보기</button></p></article>
     <article class="action"><span class="eyebrow">검증 제안</span><h3>사전 배치 효과를 시범 측정합니다</h3><p>운영 중인 대여소를 확인한 뒤 작은 규모로 시험합니다. 비슷한 시간·기상·수요의 미개입 대여소와 0대 지속시간, 앱 대여 실패, 이동 대수당 비용을 비교합니다.</p></article>
   </div>
-</section>
-<section class="blocks" id="method" aria-labelledby="method-title">
-  <h2 id="method-title">분석 방법과 한계</h2>
+</details>
+<details class="disclosure" id="method">
+  <summary>분석 방법·한계·출처</summary>
   <div class="method-grid">
     <article><h3>순위에 포함된 거래</h3><p>서울 D01에서 같은 날 출발·도착한 유효 거래 중 서로 다른 대여소를 연결한 거래를 집계합니다. 단방향 우세는 많은 방향의 거래−적은 방향의 거래입니다. 양방향은 방향별로 계산한 당일 순서 매칭 중 큰 값을 순위에 사용합니다. 기존 표 12의 거래·매칭일 하한을 해제했습니다.</p></article>
     <article><h3>매칭과 기간 선택</h3><p>같은 날짜에 A → B 도착 후 B → A 출발을 선입선출로 연결하며 동시각에는 도착이 먼저입니다. 60분 제한 분석은 60분이 지나면 후보에서 제외하고 다시 매칭합니다. 월–금에는 공휴일이 포함됩니다. 기간 일평균은 거래가 없는 날도 포함합니다.</p></article>
@@ -98,7 +366,7 @@
     <article><h3>개인 행동과 역방향</h3><p>매칭은 거래 발생 시각의 대응을 보여줍니다. 개인별 왕복, 같은 자전거의 이동, 재배치 작업을 식별할 수 없습니다. 다른 경로를 거치거나 다른 날짜에 일어난 복귀는 해당 쌍의 당일 순위에 반영되지 않습니다.</p></article>
   </div>
   <div class="source-line"><a target="_blank" rel="noopener" href="https://data.seoul.go.kr/dataList/OA-15182/F/1/datasetView.do">D01 서울시 대여이력</a><a target="_blank" rel="noopener" href="https://data.seoul.go.kr/dataList/OA-13252/F/1/datasetView.do">D03 서울시 대여소 정보</a><a target="_blank" rel="noopener" href="https://data.seoul.go.kr/dataList/OA-22382/F/1/datasetView.do">D04 서울시 대여 가능 수량</a><span>D09 · D01의 대여소별 정시 거래 집계</span></div>
-</section>
+</details>
 <nav class="related-links" aria-label="기존 수치표"><a href="../index.html#topic=F01&amp;table=12&amp;classic=1" target="_parent">기존 상위 12개 수치표</a><a href="../index.html#topic=F01&amp;table=14" target="_parent">영등포구청역권 양방향</a></nav>
 <p class="footer">2025년 서울 따릉이 · 00–23시 한국 표준시</p>
 <noscript>차트와 필터를 사용하려면 브라우저에서 JavaScript를 켜세요.</noscript>

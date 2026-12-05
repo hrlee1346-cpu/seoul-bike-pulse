@@ -68,16 +68,6 @@ function element(tag, text, classes) {
   if(classes) node.className = classes;
   return node;
 }
-function kpi(label,value,description,method) {
-  const group = element('div',undefined,'kpi');
-  const term = element('dt',label);
-  const info = element('button','?','info');
-  info.type = 'button';
-  addTip(info, method, label+' 지표 설명');
-  term.append(info);
-  group.append(term,element('dd',value),element('p',description));
-  byId('kpis').append(group);
-}
 
 const meta = window.F01_META;
 const stationKeys = meta.stations.map(([id,name,district])=>[id,name,district].join(' ').toLocaleLowerCase('ko'));
@@ -191,9 +181,13 @@ function drawList() {
     desc.append(element('span',label,'rank-name'),element('small','A→B '+n(r[2+dir])+' · B→A '+n(r[3-dir])),bar);
     button.append(element('span',n(start+index+1),'rank-index'),desc,element('span',n(value),'rank-value'));
     addTip(button,title+'\nA→B '+n(r[2+dir])+'건 · B→A '+n(r[3-dir])+'건\n당일 '+n(r[4+dir])+'쌍 · 발생 '+n(r[6+dir])+'일\n'+matchMethod);
-    button.addEventListener('click',event=>{
+    button.addEventListener('click',()=>{
       selectRoute(id);
-      if(event.detail&&matchMedia('(max-width:980px)').matches) scrollToDetail();
+      if(singleColumn.matches){
+        byId('rank-panel').open=false;
+        byId('route-title').focus({preventScroll:true});
+        scrollToDetail();
+      }
     });
     buttons.push(button);
   }
@@ -261,6 +255,7 @@ async function selectRoute(id) {
   state.orientation=dir;
   const token=++state.revision;
   state.detail=null;
+  byId('route-title').tabIndex=-1;
   byId('route-title').textContent=meta.stations[a][1]+' → '+meta.stations[b][1];
   byId('route-meta').textContent='A '+meta.stations[a][0]+' · '+(meta.stations[a][2]||'자치구 미연결')+'  /  B '+meta.stations[b][0]+' · '+(meta.stations[b][2]||'자치구 미연결');
   for(const button of byId('ranking').querySelectorAll('button'))
@@ -346,6 +341,30 @@ function ceilScale(values) {
   const unit=10**Math.floor(Math.log10(max/4));
   return 4*unit*Math.ceil(max/(4*unit));
 }
+function recommendationLines(series,max) {
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.classList.add('goal-lines');
+  svg.setAttribute('viewBox','0 0 24 100');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  series.forEach((values,i)=>{
+    let penUp=true;
+    const points=values.flatMap((value,h)=>{
+      if(value===null){penUp=true;return [];}
+      const point=(penUp?'M':'L')+(h+(i===0?.25:.75))+' '+(100-100*value/max);
+      penUp=false;
+      return [point];
+    });
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('d',points.join(' '));
+    path.setAttribute('vector-effect','non-scaling-stroke');
+    path.classList.add(i===0?'goal-a':'goal-b');
+    svg.append(path);
+  });
+  return svg;
+}
+
 function drawChart(host, spec) {
   const grid=element('div',undefined,'chart-grid');
   grid.setAttribute('role','group');
@@ -379,11 +398,20 @@ function drawChart(host, spec) {
       bar.setAttribute('aria-hidden','true');
       button.append(bar);
     }
+      for(const [series,goals] of (spec.goals??[]).entries()){
+      const value=goals[index];
+      if(value===null)continue;
+      const mark=element('i',undefined,'goal '+(series===0?'goal-a':'goal-b'));
+      mark.style.bottom=100*value/spec.max+'%';
+      mark.setAttribute('aria-hidden','true');
+      button.append(mark);
+    }
     plot.append(button);
     const label=element('span',spec.labels[index]);
     label.style.gridColumn=index+1;
     ticks.append(label);
   }
+  if(spec.goals)plot.append(recommendationLines(spec.goals,spec.max));
   grid.append(axis,plot,ticks);
   host.replaceChildren(grid);
 }
@@ -403,8 +431,8 @@ function renderDetail() {
     ['60분 이내 / 제한 재매칭',match[0]?pct(match[1],match[0])+' / '+pct(match[2],match[0]):'—']
   ];
   byId('route-kpis').replaceChildren(...result.map(([key,value])=>{
-    const item=element('span',key+' ');
-    item.append(element('b',value));
+    const item=element('div',undefined,'route-stat');
+    item.append(element('span',key),element('b',value));
     return item;
   }));
   byId('clear-date').disabled=!q.date;
@@ -433,12 +461,12 @@ function renderDetail() {
     detail:h=>time(h)+'시 · A→B '+d(hourly[0][h])+' · B→A '+d(hourly[1][h])+(q.date?'건':'건/일'),
     method:flowMethod});
   const peaks=hourly.map(series=>series.indexOf(Math.max(...series)));
-  byId('flow-finding').textContent=hourly.map((series,i)=>['A → B','B → A'][i]+(series[peaks[i]]?' '+peaks[i]+'시가 가장 많았습니다('+d(series[peaks[i]])+(q.date?'건':'건/일')+').':'의 거래가 없습니다.')).join(' ');
+  byId('flow-finding').textContent=hourly.map((series,i)=>['A → B','B → A'][i]+(series[peaks[i]]?' '+peaks[i]+'시 최대 '+d(series[peaks[i]])+(q.date?'건':'건/일'):' 거래 0건')).join(' · ');
 
   const stock=detail.stocks.map(value=>stockSummary(value,q.days));
-  const observations=stock.map(hours=>hours.map(v=>v.obs?(q.date?v.qty:100*v.zero/v.obs):null));
-  byId('stock-subtitle').textContent=q.date?'정시 가용 자전거 · 대':'유효 정시 관측 중 가용 자전거 0대 · %';
-  drawChart(byId('stock-chart'),{ariaLabel:'양쪽 대여소 시간별 재고',labels:hourLabels,values:observations,max:q.date?ceilScale(observations):100,hourly:true,percent:!q.date,colors:['stock-a','stock-b'],
+  const observations=stock.map(hours=>hours.map(v=>v.obs?(100*v.zero/v.obs):null));
+  byId('stock-subtitle').textContent=q.date?'정시 가용 자전거 0대 여부':'유효 정시 관측 중 가용 자전거 0대 · %';
+  drawChart(byId('stock-chart'),{ariaLabel:'양쪽 대여소 시간별 재고',labels:hourLabels,values:observations,max:Math.min(100,Math.max(20,ceilScale(observations))),hourly:true,percent:true,colors:['stock-a','stock-b'],
     detail:h=>time(h)+'시 정시\n'+stock.map((series,i)=>{
       const v=series[h];
       return ['A','B'][i]+' · '+(!v.obs?'미관측':q.date?n(v.qty)+'대':pct(v.zero,v.obs)+' ('+n(v.zero)+'/'+n(v.obs)+'회)')+' · 관측률 '+pct(v.obs,days);
@@ -458,6 +486,7 @@ function renderDetail() {
     tr.append(th,zero,element('td',pct(w.obs,w.expected)),element('td',w.obs?signed(w.net/w.obs):'—'));
     return tr;
   }));
+  refreshRecommendation();
   byId('inventory-links').replaceChildren(...detail.stations.flatMap((station,i)=>{
     const code=meta.stations[station][0];
     if(stockLinks&&!stockLinks.has(code))return [];
@@ -469,24 +498,29 @@ function renderDetail() {
     return [a];
   }));
 }
-function scrollToDetail() {
-  const target=byId('route-detail');
+function scrollToPanel(target) {
   if(parent===window)target.scrollIntoView({block:'start'});
   else parent.postMessage({type:'pulse-f01-scroll',offset:target.getBoundingClientRect().top},'*');
 }
+function scrollToDetail() {
+  scrollToPanel(byId('route-detail'));
+}
+const singleColumn=matchMedia('(max-width:900px)');
+function syncRankingLayout(){
+  byId('rank-panel').open=!singleColumn.matches;
+}
+singleColumn.addEventListener('change',syncRankingLayout);
+syncRankingLayout();
+
 async function start() {
-  const [pairs,trips,matched,strict]=meta.summary;
-  kpi('전체 경로',n(pairs)+'개','대여가 기록된 대여소 쌍',flowMethod);
-  kpi('당일 대여',n(trips)+'건','서로 다른 대여소의 두 방향 합계',flowMethod);
-  kpi('양방향 매칭 경로',n(matched)+'개','당일 순서 매칭이 한 건 이상',matchMethod);
-  kpi('역방향 0건 경로',n(strict)+'개','한쪽 방향에서만 기록된 대여소 쌍',flowMethod);
   addTip(byId('rank-help'),matchMethod+'\n단방향 우세는 많은 방향 거래−적은 방향 거래. 양방향은 두 방향 중 큰 순서 매칭값.');
   addTip(byId('calendar-help'),flowMethod+'\n월·일 차트는 선택 요일 합계. 월이나 날짜를 눌러 상세를 바꿀 수 있습니다.');
   addTip(byId('flow-help'),flowMethod);
-  addTip(byId('stock-help'),stockMethod+'\n특정 날짜 선택 시 시간별 가용 대수를 표시합니다.');
+  addTip(byId('recommended-help'),recommendationMethod);
+  addTip(byId('stock-help'),stockMethod+'\n특정 날짜 선택 시 0대 관측 여부를 표시합니다.');
   try {
     const blob=await loadAsset('index',0);
-    const size=pairs*8;
+    const size=meta.summary[0]*8;
     rankData=new Uint32Array(blob,0,size);
     orders={};
     let index=size;
@@ -497,12 +531,16 @@ async function start() {
     const districts=[...new Set(meta.stations.map(r=>r[2]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
     for(const district of districts)byId('district').append(new Option(district,district));
     for(let month=1;month<=12;month++)byId('month').append(new Option(month+'월',month));
+    function showRanking() {
+      byId('rank-panel').open=true;
+      rankRows();
+    }
     for(const button of document.querySelectorAll('.modes button'))
-      button.addEventListener('click',()=>{state.mode=button.dataset.mode;rankRows();});
-    for(const id of ['district','strict'])byId(id).addEventListener('change',rankRows);
+      button.addEventListener('click',()=>{state.mode=button.dataset.mode;showRanking();});
+    for(const id of ['district','strict'])byId(id).addEventListener('change',showRanking);
     byId('station-search').addEventListener('input',()=>{
       clearTimeout(searchTimer);
-      searchTimer=setTimeout(rankRows,100);
+      searchTimer=setTimeout(showRanking,100);
     });
     for(const [id,delta] of [['prev',-1],['next',1]])
       byId(id).addEventListener('click',()=>{state.page+=delta;drawList();});
@@ -532,6 +570,97 @@ async function start() {
     byId('status').textContent='경로 순위를 열 수 없습니다. 페이지와 함께 제공된 데이터 폴더를 확인해 주세요.';
     console.error(error);
   }
+}
+const recommendationMethod='출처 · 재고 계획(D01 대여이력, D04 정시 재고).\n2025년 KST. 한 시간 안에서 누적 대여가 누적 반납을 가장 많이 앞선 대수의 90번째 백분위수(P90). 품절 의심 표본 제외. 월 표본 12개 미만이면 계절, 이후 연간으로 넓힙니다. 날짜 선택 시 그날은 권장 산출에서 제외됩니다.';
+let recommendationKey='';
+let recommendationResult=null;
+let recommendationRequest=0;
+
+function refreshRecommendation(){
+  const q=requested(), detail=state.detail;
+  if(!detail)return;
+  const codes=detail.stations.map(id=>meta.stations[id][0]);
+  const date=q.date?.iso??'';
+  const key=[...codes,q.month,q.week,date].join('|');
+  byId('stock-table-a').textContent='A · '+meta.stations[detail.stations[0]][1];
+  byId('stock-table-b').textContent='B · '+meta.stations[detail.stations[1]][1];
+  byId('recommended-subtitle').textContent=q.date?'실제 정시 재고와 P90 권장 · 대':'실제 정시 재고 중앙값과 P90 권장 · 대';
+  if(key!==recommendationKey){
+    recommendationKey=key;
+    recommendationResult=null;
+    recommendationRequest++;
+    if(parent!==window)parent.postMessage({type:'pulse-f01-recommend',id:recommendationRequest,codes,month:q.month,week:q.week,date},'*');
+  }
+  drawRecommendation();
+}
+function renderRecommendationTable(table,series){
+  const rows=hourLabels.map((_,hour)=>{
+    const row=element('tr');
+    const timeCell=element('th',time(hour)+'시');
+    timeCell.scope='row';
+    row.append(timeCell);
+    for(const values of series){
+      const [actual,target]=values?.[hour]??[null,null];
+      const difference=actual===null||target===null?null:actual-target;
+      row.append(element('td',actual===null?'—':d(actual)));
+      row.append(element('td',target===null?'—':d(target),'target'));
+      row.append(element('td',difference===null?'—':signed(difference),difference<0?'short':''));
+    }
+    return row;
+  });
+  table.replaceChildren(...rows);
+}
+
+function drawRecommendation(){
+  const chart=byId('recommended-chart');
+  const table=byId('recommendation-rows');
+  if(!recommendationResult||recommendationResult.error)table.replaceChildren();
+  const finding=byId('recommended-finding');
+  if(!recommendationResult){
+    chart.replaceChildren();
+    finding.textContent=parent===window?'통합 대시보드의 당일 양방향 이동에서 권장 재고를 조회할 수 있습니다.':'재고 계획의 권장값을 불러오는 중입니다.';
+    return;
+  }
+  if(recommendationResult.error){
+    chart.replaceChildren();
+    finding.textContent='권장 재고 자료를 열 수 없습니다.';
+    return;
+  }
+  const series=recommendationResult.rows;
+  renderRecommendationTable(table,series);
+  const actual=series.map(rows=>hourLabels.map((_,i)=>rows?.[i][0]??null));
+  const goals=series.map(rows=>hourLabels.map((_,i)=>rows?.[i][1]??null));
+  drawChart(chart,{ariaLabel:'대여소별 실제·권장 정시 재고',labels:hourLabels,values:actual,goals,max:ceilScale([...actual,...goals]),hourly:true,colors:['stock-a','stock-b'],
+    detail:h=>time(h)+'시 정시\n'+series.map((rows,i)=>{
+      const tag=['A','B'][i];
+      if(!rows)return tag+' · 재고 계획 자료 없음';
+      const [observed,goal,sample,scope,observations]=rows[h];
+      const real=observed===null?'미관측':d(observed)+'대 ('+n(observations)+'회)';
+      const recommended=goal===null?'산출 표본 없음':n(goal)+'대 ('+scope+' · '+n(sample)+'개 표본)';
+      const diff=observed!==null&&goal!==null?' · 실제 − 권장 '+signed(observed-goal)+'대':'';
+      return tag+' · 실제 '+real+' · 권장 '+recommended+diff;
+    }).join('\n'),method:recommendationMethod});
+  const comparable=series.flatMap((rows,station)=>(rows??[]).flatMap(([actual,goal],hour)=>
+    actual!==null&&goal!==null?[{station,hour,short:goal-actual}]:[]));
+  const biggest=comparable.sort((a,b)=>b.short-a.short)[0];
+  finding.textContent=!biggest?'실제와 권장을 함께 비교할 수 있는 정시가 없습니다.':
+    biggest.short<=0?'실제와 권장이 확인된 시간대에서 권장 미달이 없었습니다.':
+    ['A','B'][biggest.station]+' 대여소 '+time(biggest.hour)+'시, 실제가 권장보다 '+d(biggest.short)+'대 적었습니다.';
+}
+window.addEventListener('message',event=>{
+  if(event.source!==parent||event.data?.type!=='pulse-f01-recommend-result'||event.data.id!==recommendationRequest)return;
+  recommendationResult=event.data;
+  drawRecommendation();
+});
+
+for(const link of document.querySelectorAll('.overview-head nav a')){
+  link.addEventListener('click',event=>{
+    event.preventDefault();
+    const section=byId(link.hash.slice(1));
+    section.open=true;
+    scrollToPanel(section);
+    section.querySelector('summary').focus({preventScroll:true});
+  });
 }
 window.addEventListener('message',event=>{
   if(event.source!==parent||event.data?.type!=='pulse-f01-stations'||!Array.isArray(event.data.ids))return;
