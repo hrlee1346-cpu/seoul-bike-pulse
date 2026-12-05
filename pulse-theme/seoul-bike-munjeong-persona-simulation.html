@@ -1,0 +1,221 @@
+<!doctype html>
+<html data-pulse-report lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문정역권 따릉이 · 퍼소나별 재배치 시뮬레이션</title>
+<style>
+:root{color-scheme:light;--ink:#13273c;--muted:#3e5771;--green:#204c7c;--border:#cedae6;--bg:#ebf0f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+header{background:#13273c;color:#ebf2f9;padding:24px max(22px,calc((100% - 1070px)/2))}header p{margin:.4rem 0 0;color:#d0deed}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(1.55rem,4vw,2.3rem);margin-bottom:.25rem}h2{font-size:1.17rem;margin-bottom:.55rem}
+main{max-width:1100px;margin:auto;padding:16px}section,details{background:#f8fafd;border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:12px}
+.filters{display:flex;flex-wrap:wrap;gap:12px}label{display:grid;gap:3px;color:var(--muted);font-size:.86rem}select{background:white;border:1px solid #9fb4ca;border-radius:6px;padding:.45rem;max-width:100%;color:var(--ink);font:inherit}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:13px}.summary div{background:#e4ecf4;padding:9px 11px;border-radius:6px}.summary strong{display:block;font-size:1.33rem}small,.note{color:var(--muted)}.note{margin:.65rem 0 0;font-size:.85rem}.table{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.5rem .55rem;vertical-align:top;border-bottom:1px solid #dce5ee;min-width:84px}th{color:var(--muted);font-size:.83rem}td:nth-child(1){font-weight:650}.barrow{display:flex;align-items:center;gap:6px}.track{height:7px;background:#dde5ee;flex:1;min-width:22px;border-radius:8px}.bar{display:block;background:var(--green);height:7px;border-radius:8px}.empty{font-weight:normal;color:var(--muted)}summary{cursor:pointer;font-weight:bold}.examples th:nth-child(3){min-width:206px}li+li{margin-top:.2rem}
+</style>
+<style>@font-face {
+  font-family: Pretendard;
+  src: url("fonts/PretendardVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root {
+  --pulse-brand-dark: #004191;
+  --pulse-brand-medium: #005aaa;
+  --pulse-brand-blue: #1487c8;
+  --pulse-brand-light: #5fbeeb;
+  --pulse-surface: #f2f5fa;
+  --pulse-card: #fff;
+  --pulse-text: #192b42;
+  --pulse-text-muted: #52647b;
+  --pulse-border: #e2e8f0;
+  --pulse-field-border: #d7dfea;
+  --pulse-selected: #e9f3fd;
+  --pulse-radius: 5px;
+  --pulse-font: Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+[data-pulse-report] body {
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  font-family: var(--pulse-font);
+}
+[data-pulse-report] :is(.panel, .card, .kpi, .metric, .chart-card, main > section, main > details) {
+  border-radius: var(--pulse-radius);
+  box-shadow: 0 1px 2px #20334b0a;
+}
+[data-pulse-report] :is(.panel, .card, .chart-card) { border-color: var(--pulse-border); }
+[data-pulse-report] a { color: var(--pulse-brand-dark); }
+[data-pulse-report] :is(header, .hero) a { color: inherit; }
+:is([data-pulse-report], .pulse-body, #pulseSearchDialog) :is(select, input:where(:not([type="checkbox"], [type="radio"], [type="range"])), textarea) {
+  font: 500 14px/1.35 var(--pulse-font);
+  color: var(--pulse-text);
+  box-sizing: border-box;
+  min-height: 36px;
+  background-color: var(--pulse-card);
+  border: 1px solid var(--pulse-field-border);
+  border-radius: 4px;
+  padding: 6px 11px;
+}
+:is([data-pulse-report], .pulse-body, #pulseSearchDialog) select {
+  appearance: none;
+  padding-inline-end: 31px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #53667f 50%),
+    linear-gradient(135deg, #53667f 50%, transparent 50%);
+  background-position: right 15px center, right 10px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+[data-pulse-report] :is(select, input, a, button):focus-visible {
+  outline: 2px solid var(--pulse-brand-dark);
+  outline-offset: 2px;
+}
+[data-pulse-report] th {
+  background-color: #f4f7fb;
+  color: #394d66;
+}
+[data-pulse-report] :is(th, td) { border-color: var(--pulse-border); }
+[data-pulse-report] .filters select { min-inline-size: min(140px, 100%); }
+
+:is(.pulse-body, [data-pulse-report]) table {
+  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+:is(.pulse-body, [data-pulse-report]) table :is(th, td) {
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--pulse-border);
+  vertical-align: middle;
+}
+:is(.pulse-body, [data-pulse-report]) table thead th {
+  background-color: #f5f7fb;
+  color: #52647b;
+  font-weight: 620;
+}
+:is(.pulse-body, [data-pulse-report]) table tbody tr:last-child td {
+  border-bottom-color: transparent;
+}
+:is(.pulse-body, [data-pulse-report]) table tbody tr:hover > td {
+  background-color: #f7faff;
+}
+.pulse-body :is(th, td)[data-pulse-number] { text-align: right; white-space: nowrap; }
+.pulse-body table th button,
+.pulse-body table td > button:not(.access-metric-help) {
+  border: 0;
+  border-radius: 2px;
+  padding: 0;
+  font-size: inherit;
+  background: none;
+  color: var(--pulse-brand-dark);
+  text-align: inherit;
+}
+.pulse-body table th button:hover,
+.pulse-body table td > button:not(.access-metric-help):hover { text-decoration: underline; }
+
+[data-pulse-report] {
+  font-size: 16px;
+}
+[data-pulse-report] body {
+  font: 400 15px/1.55 var(--pulse-font);
+}
+[data-pulse-report] :is(header, .hero) h1 {
+  font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -.018em;
+}
+[data-pulse-report] :is(h2, h3) { font-weight: 640; letter-spacing: -.012em; }
+[data-pulse-report] h2 { font-size: 1.08rem; }
+[data-pulse-report] h3 { font-size: .975rem; }
+[data-pulse-report] main > :is(section, details) {
+  border-color: var(--pulse-border);
+  background-color: var(--pulse-card);
+}
+[data-pulse-report] :is(.summary, .kpis) > div {
+  background: var(--pulse-card);
+  border: 1px solid var(--pulse-border);
+  border-radius: 3px;
+}
+[data-pulse-report] :is(.summary, .kpis) b { font-variant-numeric: tabular-nums; }
+[data-pulse-report] body > header {
+  background: var(--pulse-card);
+  color: var(--pulse-text);
+  border-bottom: 1px solid var(--pulse-border);
+}
+[data-pulse-report] body > header :is(p, small) { color: var(--pulse-text-muted); }
+[data-pulse-report] body > header :is(nav a, a.download) {
+  color: var(--pulse-brand-dark);
+  background: var(--pulse-selected);
+  border-color: var(--pulse-border);
+}
+</style>
+<header><h1>문정역권 따릉이 재배치 시뮬레이션</h1><p>2025년 9~12월 평일 09:00~22:59 · 실제 대여 기록과 가상 이용자 유형</p></header>
+<main>
+<section aria-label="시뮬레이션 조건">
+<div class="filters">
+<label>지역<select id="region"></select></label>
+<label>제안 대상 시각<select id="policy"><option value="open">조건을 충족한 0대 시각 전체</option><option value="priority">500m 안에 5대 이상 대체지가 없는 시각만</option></select></label>
+<label>참여율 가정<select id="scenario"><option value="low">낮음 · 기본의 0.5배</option><option value="base" selected>기본</option><option value="high">높음 · 기본의 1.5배</option></select></label>
+</div><div class="summary" id="summary" aria-live="polite"></div>
+</section>
+<section><h2>이용자 유형별 결과</h2><div class="table"><table id="profiles"></table></div><p class="note">기대값은 각 제안의 참여율을 더한 값입니다. 옆 대여소가 0대가 되는 경우는 별도로 집계했습니다.</p></section>
+<section><h2>실제 거래에 적용한 코스 예시</h2><div class="table"><table id="examples" class="examples"></table></div><p class="note">자전거 출발과 원 반납은 실제 기록입니다. 지하철 이용 여부와 변경 반납은 모의 설정입니다. 추정 추가 시간은 직선거리와 가정 속도 기준입니다.</p></section>
+<details open><summary>분석 기준과 사용한 데이터</summary>
+<ol>
+<li>2025년 1~8월 재고로 대여소·시각별 다음 정시 재고 변화의 하위 25% 값을 구했습니다. 이를 9~12월의 현재 재고에 더한 뒤 반납 1대를 빼도 원 반납소에 5대 이상 남을 것으로 예상된 후보만 남겼습니다.</li>
+<li>실제 대여 건을 원 반납소 주변 부족 대여소에 대조했습니다. 유형마다 우회 시간과 직선거리 한도를 적용하고, 다음 정시 전 도착이 가능한 후보 중 추가 시간이 가장 짧은 대여를 택했습니다. 한 정시에 같은 대여소에 제안을 겹쳐 배정하지 않았습니다.</li>
+<li>다음 정시의 원래 관측 재고에서 원 반납소는 1대를 빼고 변경 반납소는 1대를 더했습니다. 이 계산은 해당 정시의 재고 효과를 보여줍니다. 실제 참여, 추가 대여 발생, 대중교통 환승, 도로 경로 및 다음 정시 이후 효과는 별도 검증이 필요합니다.</li>
+</ol>
+<p class="note">서울 따릉이 D01 건별 대여·반납, D03 대여소 좌표·거치대, D04 정시 재고, D08 대여소–지하철역 거리. 분석 단위는 개별 대여 건이며 이용자 식별 정보는 포함하지 않습니다.</p></details>
+</main>
+<script type="application/json" id="data">{"regions":{"문정역 500m 권역":{"slots":320,"remain":125,"noAlt":1,"unknownAlt":0,"personas":{"open":{"toRail":{"eligible":42,"offers":42,"outcomes":{"low":[5.25,1.62,0.0,0.0,0.0],"base":[10.5,3.25,0.0,0.0,0.0],"high":[15.75,4.88,0.0,0.0,0.0]},"examples":[{"persona":"toRail","target":"4478","original":"1265","start":"2627","t":"2025-09-03 17:00:00","arrival":"2025-09-03 17:59:43","distance":169,"extra":2.35,"metro":"문정","nextTarget":0,"nextOriginal":7,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"toRail","target":"4478","original":"1265","start":"1207","t":"2025-09-22 10:00:00","arrival":"2025-09-22 10:14:34","distance":169,"extra":2.35,"metro":"문정","nextTarget":0,"nextOriginal":11,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"toRail","target":"4478","original":"1265","start":"1229","t":"2025-11-14 10:00:00","arrival":"2025-11-14 10:06:46","distance":169,"extra":2.35,"metro":"문정","nextTarget":0,"nextOriginal":8,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false}],"median":2.35},"fromRail":{"eligible":83,"offers":49,"outcomes":{"low":[9.8,3.4,0.0,0.4,0.0],"base":[19.6,6.8,0.0,0.8,0.0],"high":[29.4,10.2,0.0,1.2,0.0]},"examples":[{"persona":"fromRail","target":"4478","original":"1265","start":"1229","t":"2025-09-11 16:00:00","arrival":"2025-09-11 16:01:33","distance":169,"extra":2.35,"metro":"거여","nextTarget":0,"nextOriginal":7,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"fromRail","target":"4478","original":"1265","start":"4872","t":"2025-11-24 16:00:00","arrival":"2025-11-24 16:46:18","distance":169,"extra":2.35,"metro":"개롱","nextTarget":0,"nextOriginal":13,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"fromRail","target":"4478","original":"1265","start":"1229","t":"2025-12-01 22:00:00","arrival":"2025-12-01 22:02:52","distance":169,"extra":2.35,"metro":"거여","nextTarget":0,"nextOriginal":30,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false}],"median":3.0},"local":{"eligible":220,"offers":163,"outcomes":{"low":[44.83,20.62,0.0,0.83,0.0],"base":[89.65,41.25,0.0,1.65,0.0],"high":[134.48,61.88,0.0,2.48,0.0]},"examples":[{"persona":"local","target":"4478","original":"1265","start":"1256","t":"2025-09-02 14:00:00","arrival":"2025-09-02 14:01:25","distance":169,"extra":2.35,"metro":null,"nextTarget":0,"nextOriginal":8,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"local","target":"4478","original":"1265","start":"4474","t":"2025-09-03 14:00:00","arrival":"2025-09-03 14:00:55","distance":169,"extra":2.35,"metro":null,"nextTarget":0,"nextOriginal":9,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"local","target":"4478","original":"1265","start":"4499","t":"2025-09-03 15:00:00","arrival":"2025-09-03 15:02:56","distance":169,"extra":2.35,"metro":null,"nextTarget":0,"nextOriginal":11,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false}],"median":4.36}},"priority":{"toRail":{"eligible":0,"offers":0,"outcomes":{"low":[0.0,0.0,0.0,0.0,0.0],"base":[0.0,0.0,0.0,0.0,0.0],"high":[0.0,0.0,0.0,0.0,0.0]},"examples":[],"median":null},"fromRail":{"eligible":0,"offers":0,"outcomes":{"low":[0.0,0.0,0.0,0.0,0.0],"base":[0.0,0.0,0.0,0.0,0.0],"high":[0.0,0.0,0.0,0.0,0.0]},"examples":[],"median":null},"local":{"eligible":0,"offers":0,"outcomes":{"low":[0.0,0.0,0.0,0.0,0.0],"base":[0.0,0.0,0.0,0.0,0.0],"high":[0.0,0.0,0.0,0.0,0.0]},"examples":[],"median":null}}}},"문정시영아파트 별도 사례":{"slots":392,"remain":263,"noAlt":270,"unknownAlt":0,"personas":{"open":{"toRail":{"eligible":0,"offers":0,"outcomes":{"low":[0.0,0.0,0.0,0.0,0.0],"base":[0.0,0.0,0.0,0.0,0.0],"high":[0.0,0.0,0.0,0.0,0.0]},"examples":[],"median":null},"fromRail":{"eligible":17,"offers":17,"outcomes":{"low":[3.4,1.8,0.0,0.4,0.0],"base":[6.8,3.6,0.0,0.8,0.0],"high":[10.2,5.4,0.0,1.2,0.0]},"examples":[{"persona":"fromRail","target":"2627","original":"4499","start":"1243","t":"2025-09-26 14:00:00","arrival":"2025-09-26 14:06:56","distance":188,"extra":2.61,"metro":"문정","nextTarget":0,"nextOriginal":12,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"fromRail","target":"2627","original":"4499","start":"1203","t":"2025-10-16 13:00:00","arrival":"2025-10-16 13:37:55","distance":188,"extra":2.61,"metro":"가락시장","nextTarget":0,"nextOriginal":10,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"fromRail","target":"2627","original":"4499","start":"1246","t":"2025-12-25 17:00:00","arrival":"2025-12-25 17:13:23","distance":188,"extra":2.61,"metro":"장지","nextTarget":0,"nextOriginal":11,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false}],"median":2.61},"local":{"eligible":19,"offers":15,"outcomes":{"low":[4.12,2.48,0.0,0.28,0.0],"base":[8.25,4.95,0.0,0.55,0.0],"high":[12.38,7.43,0.0,0.83,0.0]},"examples":[{"persona":"local","target":"2627","original":"4499","start":"4852","t":"2025-09-09 09:00:00","arrival":"2025-09-09 09:24:43","distance":188,"extra":2.61,"metro":null,"nextTarget":0,"nextOriginal":7,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"local","target":"2627","original":"4499","start":"4475","t":"2025-12-19 17:00:00","arrival":"2025-12-19 17:19:09","distance":188,"extra":2.61,"metro":null,"nextTarget":0,"nextOriginal":8,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false},{"persona":"local","target":"2627","original":"4499","start":"2655","t":"2025-12-24 17:00:00","arrival":"2025-12-24 17:18:09","distance":188,"extra":2.61,"metro":null,"nextTarget":0,"nextOriginal":12,"feasible":true,"recovered":true,"originalZero":false,"lowOriginal":false}],"median":2.62}},"priority":{"toRail":{"eligible":0,"offers":0,"outcomes":{"low":[0.0,0.0,0.0,0.0,0.0],"base":[0.0,0.0,0.0,0.0,0.0],"high":[0.0,0.0,0.0,0.0,0.0]},"examples":[],"median":null},"fromRail":{"eligible":0,"offers":0,"outcomes":{"low":[0.0,0.0,0.0,0.0,0.0],"base":[0.0,0.0,0.0,0.0,0.0],"high":[0.0,0.0,0.0,0.0,0.0]},"examples":[],"median":null},"local":{"eligible":0,"offers":0,"outcomes":{"low":[0.0,0.0,0.0,0.0,0.0],"base":[0.0,0.0,0.0,0.0,0.0],"high":[0.0,0.0,0.0,0.0,0.0]},"examples":[],"median":null}}}}},"profiles":{"toRail":{"name":"환승 전 반납형","path":"따릉이 → 도보 → 지하철","minutes":3,"radius":250,"rate":0.25,"rule":"원 반납소에서 가장 가까운 역이 300m 이내이며, 반납 시간이 09~10시 또는 17~20시 정시 구간"},"fromRail":{"name":"역 하차 후 이동형","path":"지하철 → 따릉이 → 목적지 방향 도보","minutes":5,"radius":350,"rate":0.4,"rule":"환승 전 반납형을 제외하고, 실제 대여소에서 가장 가까운 역이 300m 이내"},"local":{"name":"생활권 이동형","path":"따릉이 → 변경 반납소 → 원 반납소 방향 도보","minutes":7,"radius":500,"rate":0.55,"rule":"앞의 두 조건에 해당하지 않는 이동"}},"scenarios":{"low":0.5,"base":1,"high":1.5},"names":{"1203":"밀리아나2빌딩 앞","1207":"마천중앙시장","1229":"송파체육문화회관 앞","1243":"문정 법조단지7","1246":"문정 법조단지10","1256":"문정현대아파트 교차로","1265":"문정동 근린공원","2627":"문정시영아파트 5동 앞 공원","2655":"송이공원","4474":"가락현대 1차 11동 앞","4475":"송파파인타운 4단지 403동","4478":"문정근린공원2","4499":"세양청마루 101동 앞","4852":"서울복합물류 게이트 1","4872":"개롱역 3번 출구 뒤"}}</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const f=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
+function el(tag,text){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node}
+function table(id,labels,rows){
+ const head=el('thead'),tr=el('tr'),body=el('tbody');
+ for(const label of labels){const cell=el('th',label);cell.scope='col';tr.append(cell)}
+ head.append(tr);
+ if(!rows.length){const tr=el('tr'),cell=el('td','선택한 조건에 해당하는 거래 예시가 없습니다.');cell.colSpan=labels.length;cell.className='empty';tr.append(cell);body.append(tr)}
+ for(const row of rows){const tr=el('tr');for(const value of row){const cell=el('td');if(typeof value==='string')cell.textContent=value;else cell.append(value);tr.append(cell)}body.append(tr)}
+ $(id).replaceChildren(head,body);
+}
+function card(label,value){const node=el('div');node.append(el('small',label),el('strong',value));return node}
+function bar(value,max){
+ const cell=el('span'),track=el('span'),fill=el('i');cell.className='barrow';track.className='track';fill.className='bar';
+ fill.style.width=(max?100*value/max:0)+'%';track.setAttribute('aria-hidden','true');track.append(fill);cell.append(el('span',f.format(value)+'회'),track);return cell;
+}
+function render(){
+ const region=d.regions[$('region').value],scenario=$('scenario').value,policy=$('policy').value,selected=region.personas[policy];
+ const entries=Object.entries(selected);
+ const totals=[0,1,3].map(i=>entries.reduce((n,[,r])=>n+r.outcomes[scenario][i],0));
+ const offers=entries.reduce((n,[,r])=>n+r.offers,0),max=Math.max(...entries.map(([,r])=>r.outcomes[scenario][1]));
+ $('summary').replaceChildren(card('다음 정시에도 0대였던 관측',region.remain+'회'),card('배정된 제안',offers+'건'),
+   card('참여 가정',f.format(totals[0])+'건'),card('다음 정시 0대 해소 기대값',f.format(totals[1])+'회'),
+   card('원 반납소 5대 미만 기대값',f.format(totals[2])+'회'));
+ table('profiles',['이용자 유형','코스와 허용 범위','가정 참여율','조건 충족 시각 / 실제 배정','추가 시간 중앙값','0대 해소 기대값','원 반납소 신규 0대'],entries.map(([key,r])=>{
+  const p=d.profiles[key],v=r.outcomes[scenario];
+  return [p.name,p.path+' · '+p.rule+' · 최대 '+p.minutes+'분 / '+p.radius+'m',f.format(p.rate*d.scenarios[scenario]*100)+'%',
+    f.format(r.eligible)+'회 / '+f.format(r.offers)+'건',r.median==null?'—':f.format(r.median)+'분',bar(v[1],max),f.format(v[2])+'회'];
+ }));
+ table('examples',['유형','부족 관측 시각','코스와 원 반납소','변경 거리 / 추가 시간','다음 정시 재고 변화'],entries.flatMap(([key,r])=>r.examples.slice(0,1).map(x=>{
+  const m=d.profiles[key],metro=x.metro?x.metro+'역':'';
+  let route='따릉이 '+d.names[x.start]+' → '+d.names[x.target]+'에 반납 → ';
+  if(key==='toRail')route+=metro+'까지 도보 → 지하철';
+  else if(key==='fromRail')route=metro+' 하차 가정 → '+route+'목적지 방향 도보';
+  else route+='원래 방향으로 도보';
+  return [m.name,x.t.slice(0,16),route+' (원 반납 '+d.names[x.original]+')',
+    f.format(x.distance)+'m / '+f.format(x.extra)+'분','변경 반납소 0→1대 · 원 반납소 '+x.nextOriginal+'→'+(x.nextOriginal-1)+'대'];
+ })));
+}
+for(const name of Object.keys(d.regions)){const option=el('option',name);option.value=name;$('region').append(option)}
+for(const id of ['region','scenario','policy'])$(id).addEventListener('change',render);
+render();
+</script>
+</html>
