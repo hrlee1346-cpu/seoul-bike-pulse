@@ -1,0 +1,52 @@
+/* Controls, panel rhythm and page hierarchy shared by the movement views. */
+:is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) {
+  --bg:var(--pulse-surface);
+  --ink:var(--pulse-text);
+  --muted:var(--pulse-text-muted);
+  --rule:var(--pulse-border);
+  --line:var(--pulse-border);
+  --soft:var(--pulse-selected);
+  --focus:var(--pulse-brand-dark);
+  --blue:var(--pulse-brand-dark);
+  --jade:var(--pulse-brand-dark);
+  --radius:var(--pulse-radius);
+  font:400 14px/1.55 var(--pulse-font);
+}
+:is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) :is(.panel,.chart,.case,.summary>div,main>header,.method,main>section) {
+  border-radius:var(--pulse-radius);
+  border-color:var(--pulse-border);
+}
+:is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) h2 {font-size:1.08rem;letter-spacing:-.02em}
+:is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) h3 {font-size:.96rem}
+:is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) :is(select,input:not([type=range])) {
+  border:1px solid var(--pulse-field-border);
+  border-radius:var(--pulse-radius);
+  min-height:34px;
+  font:500 14px/1.35 var(--pulse-font);
+}
+:is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) :is(th,td) {padding:8px 10px;border-color:var(--pulse-border)}
+:is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) thead th {background:#f5f7fb;color:var(--pulse-text-muted)}
+.pulse-movement :is(.figure,.route-detail,.related-grid article,.note-box) {background:#f5f8fc;border-color:var(--pulse-border)}
+.pulse-movement :is(.topbar .brand em,.quiet) {background:var(--pulse-selected);color:var(--pulse-brand-dark)}
+.pulse-movement :is(.fig-node.center,.route-button[aria-pressed=true],.day-bar[aria-pressed=true]) {background:var(--pulse-selected)}
+.pulse-movement :is(.eyebrow,a,.info) {color:var(--pulse-brand-dark)}
+.pulse-movement h1,.pulse-stock-balance h1 {font-size:clamp(1.25rem,2.2vw,1.55rem);font-weight:650}
+.pulse-flow-report>header {padding:14px 0}
+.pulse-flow-report>header nav {margin:9px 0 0}
+.pulse-flow-report>header p {margin:5px 0}
+.pulse-flow-report section {margin-top:12px}
+.pulse-flow-report .panel {padding:14px}
+.pulse-flow-report :is(.pair,.split) {grid-template-columns:minmax(0,1fr)}
+.pulse-stock-balance .columns {grid-template-columns:minmax(0,1fr)}
+.pulse-stock-balance .stations {grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.pulse-stock-balance .stations button[aria-pressed=true] {background:var(--pulse-selected)}
+.pulse-stock-balance .formula,.pulse-stock-balance .callout {background:var(--pulse-selected)}
+.pulse-stock-balance main {padding:12px}
+.pulse-embedded :is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) {background:transparent}
+.pulse-embedded :is(.pulse-movement,.pulse-flow-report) .wrap {width:100%;max-width:none}
+.pulse-embedded .pulse-movement>.topbar {display:none}
+.pulse-embedded :is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) main {padding:1px 1px 8px}
+.pulse-embedded .pulse-flow-report>header {padding:12px 14px;border:1px solid var(--pulse-border);border-radius:var(--pulse-radius)}
+@media(max-width:720px) {
+  .pulse-embedded :is(.pulse-movement,.pulse-flow-report,.pulse-stock-balance) main {padding-inline:1px}
+}

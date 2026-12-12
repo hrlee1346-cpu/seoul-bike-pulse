@@ -1,0 +1,22 @@
+@font-face {
+  font-family: Pretendard;
+  src: url("fonts/PretendardVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root {
+  --pulse-brand-dark: #004191;
+  --pulse-brand-medium: #005aaa;
+  --pulse-brand-blue: #1487c8;
+  --pulse-brand-light: #5fbeeb;
+  --pulse-surface: #f2f5fa;
+  --pulse-card: #fff;
+  --pulse-text: #192b42;
+  --pulse-text-muted: #52647b;
+  --pulse-border: #e2e8f0;
+  --pulse-field-border: #d7dfea;
+  --pulse-selected: #e9f3fd;
+  --pulse-radius: 5px;
+  --pulse-font: Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif;
+}

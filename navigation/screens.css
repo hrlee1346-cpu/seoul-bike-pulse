@@ -1,0 +1,31 @@
+.pulse-advice[hidden]{display:none}
+.pulse-advice {
+  grid-column:1/-1;
+  position:relative;
+  margin:0 0 12px;
+  padding:10px 12px;
+  color:var(--pulse-text);
+  background:var(--pulse-card);
+  border:1px solid var(--pulse-border);
+  border-left:3px solid var(--pulse-brand-medium);
+  border-radius:var(--pulse-radius);
+  scroll-margin-top:78px;
+}
+.pulse-advice h2,.pulse-advice h3 {margin:0;padding-right:60px;font-size:.92rem;line-height:1.5}
+.pulse-insight-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 20px;margin:4px 0 0;padding-left:16px;font-size:.81rem;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.pulse-insight-list li::marker {color:var(--pulse-brand-medium)}
+.pulse-advice details {margin:0;padding:0;border:0}
+.pulse-advice summary {position:absolute;right:12px;top:9px;color:var(--pulse-brand-dark);cursor:pointer;font-size:.8rem;font-weight:650}
+.pulse-advice dl {display:grid;grid-template-columns:1fr 1.25fr .9fr;gap:8px 14px;margin:9px 0 0;padding-top:8px;border-top:1px solid var(--pulse-border)}
+.pulse-advice dd {margin:3px 0 0;font-size:.81rem;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.pulse-advice dt {color:var(--pulse-text-muted);font-size:.74rem;font-weight:700}
+.pulse-advice details a,.pulse-advice details>p {display:inline-block;margin-top:6px;font-size:.8rem;color:var(--pulse-brand-dark)}
+.pulse-advice details a[hidden] {display:none}
+#pulseGuideFrame, #pulseFrame.pulse-inline-frame {display:block;width:100%;height:720px;min-height:0;border:0;border-radius:0;background:transparent}
+#pulseViewer:has(.pulse-inline-frame) {padding:0;border:0;background:transparent;box-shadow:none}
+#pulseViewer:has(.pulse-inline-frame) .pulse-view-toolbar:first-child {margin:0 0 12px;background:var(--pulse-card);border:1px solid var(--pulse-border);border-radius:var(--pulse-radius);padding:12px 14px}
+@media(max-width:800px) {
+  .pulse-insight-list,.pulse-advice dl {grid-template-columns:1fr}
+  #pulseViewer .pulse-view-toolbar {flex-wrap:wrap}
+  .pulse-advice dd {margin-top:1px}
+}
