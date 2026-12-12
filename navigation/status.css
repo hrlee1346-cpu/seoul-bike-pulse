@@ -1,0 +1,111 @@
+#summaryPane[data-status-view="access"] :is(#pulseStatus, #statusReference),
+#summaryPane:not([data-status-view="access"]) [data-status-reference="access"],
+#summaryPane:not([data-status-view="overview"]) [data-status-reference="overview"],
+#summaryPane:not([data-status-view="stock"]) [data-status-reference="stock"],
+#pulseStatus [hidden] { display: none; }
+#pulseStatus { display: grid; gap: 14px; min-width: 0; }
+#pulseStatus > .panel { min-width: 0; padding: 16px 18px; }
+.status-header, .status-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.status-header h1 { margin: 0; font-size: clamp(1.35rem, 2.2vw, 1.9rem); }
+#pulseStatus h2 { margin: 0; font-size: 1rem; }
+.status-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 12px;
+}
+.status-fields > label, .status-fields fieldset {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--pulse-text);
+  font-size: .8rem;
+  font-weight: 650;
+}
+.status-fields fieldset { grid-column: span 2; }
+.status-fields legend { padding: 0; margin-bottom: 4px; }
+.status-fields legend span { color: var(--pulse-text-muted); font-weight: 500; }
+.status-fields :is(input, select), .status-month-picker summary {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  border: 1px solid var(--pulse-border);
+  border-radius: 7px;
+  background: var(--pulse-card);
+  color: var(--pulse-text);
+  font-size: .86rem;
+  font-weight: 500;
+  padding: 7px 9px;
+}
+.status-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
+.status-range > label { min-width: 0; }
+.status-month-picker { position: relative; margin: 0; border: 0; padding: 0; min-width: 0; }
+.status-month-picker summary { cursor: pointer; }
+.status-month-grid {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 5px);
+  left: 0;
+  width: max(100%, 138px);
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  border: 1px solid var(--pulse-border);
+  border-radius: 8px;
+  background: var(--pulse-card);
+  box-shadow: 0 5px 16px #182b4c24;
+}
+.status-month-grid button { padding: 5px 0; white-space: nowrap; }
+.status-month-grid button[aria-pressed="true"] { background: var(--pulse-brand-dark); color: white; }
+.status-heading p { margin: 0; font-size: .82rem; color: var(--pulse-text-muted); }
+.status-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.status-cards:not(:empty) { margin-top: 12px; }
+.status-cards > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--pulse-bg, #f3f6fa);
+}
+.status-cards span, .status-cards small { color: var(--pulse-text-muted); font-size: .78rem; }
+.status-cards strong { color: var(--pulse-brand-dark); font-size: clamp(1rem, 2vw, 1.24rem); overflow-wrap: anywhere; }
+#statusLegend { margin: 0; }
+#statusPlot { margin-top: 10px; }
+#statusChart { display: block; width: 100%; height: clamp(190px, 26vw, 295px); }
+.status-axis, .status-chart-detail { font-size: .78rem; color: var(--pulse-text-muted); }
+#statusXAxis { text-align: center; }
+.status-chart-detail { margin: 4px 0 0; min-height: 1.5em; }
+.status-tooltip {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: #172e51;
+  color: white;
+  font-size: .82rem;
+}
+.status-reference { font-size: .95rem; margin: 22px 0 10px; color: var(--pulse-text-muted); }
+.status-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 550px) {
+  #pulseStatus > .panel { padding: 12px; }
+  .status-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .status-fields fieldset { grid-row: 2; }
+  .status-cards { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .status-cards > :last-child { grid-column: 1 / -1; }
+}

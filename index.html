@@ -397,10 +397,6 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 .pulse-body .hero-metric-entry > .access-metric-help { position: absolute; top: 10px; right: 8px; }
 .pulse-body .hero-metric > span:first-child { color: #505a71; font-size: 13px; }
 .pulse-body .hero-metric-entry > .hero-metric:hover { background: #f7f8fc; }
-.pulse-overview-main #monthRentalPeak { color: var(--pulse-blue); }
-.pulse-overview-main #monthZeroPeak { color: var(--pulse-mid); }
-.pulse-overview-main .heading button { background: #f3f5fa; border-color: #e4e8f3; color: #415781; }
-#summaryMonthDetail:empty { display: none; }
 
 /* Give all interactive analysis panes the same control and card treatment. */
 .pulse-body select:hover,
@@ -705,6 +701,8 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 <link rel="stylesheet" href="ax-enhanced/styles.css">
 <script src="ax-enhanced/city.js"></script>
 <script src="ax-enhanced/app.js"></script>
+<link rel="stylesheet" href="navigation/status.css">
+<script src="navigation/status.js"></script>
 </head>
 <body>
 <aside id="pulseSidebar" class="pulse-sidebar" aria-label="서울 따릉이 탐색">
@@ -716,8 +714,9 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 <a href="#view=guide&amp;area=operations"><span aria-hidden="true">◈</span><span data-screen="operations">현장 조치</span></a>
 <div class="pulse-nav-label">이용·재고 현황</div>
 <div class="view-tabs" role="tablist" aria-label="기본 분석">
-<button id="summaryTab" role="tab" aria-selected="true" aria-controls="summaryPane"><span aria-hidden="true">◫</span><span data-screen="overview">서울 대여·재고 현황</span></button>
-<button id="dateTab" role="tab" aria-selected="false" aria-controls="datePane"><span aria-hidden="true">▦</span><span data-screen="date">날짜별 대여·재고</span></button>
+<button id="summaryTab" role="tab" aria-selected="true" aria-controls="summaryPane"><span aria-hidden="true">◫</span><span data-screen="overview">이용 현황</span></button>
+<button id="stockTab" role="tab" aria-selected="false" aria-controls="summaryPane"><span aria-hidden="true">▥</span><span data-screen="stock">재고 현황</span></button>
+<button id="dateTab" role="tab" aria-selected="false" aria-controls="datePane"><span aria-hidden="true">▦</span><span data-screen="date">날짜별 상세 기록</span></button>
 <button id="weatherTab" role="tab" aria-selected="false" aria-controls="weatherPane"><span aria-hidden="true">◒</span><span data-screen="weather">날씨별 대여 변화</span></button>
 <button id="hubTab" hidden role="tab" aria-selected="false" aria-controls="hubPane"><span aria-hidden="true">◎</span><span data-screen="hub">역권별 재고·대체</span></button>
 </div>
@@ -762,27 +761,64 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
   </details>
 </aside>
 <div id="summaryPane" role="tabpanel" aria-labelledby="summaryTab">
-<p class="presentation-context"><a href="#view=presentation&amp;topic=overview">발표 4·22·23쪽 · 운영 지표와 주변 대체의 분모 확인</a></p>
-<div class="hero-metrics" id="heroMetrics"></div>
+<section id="pulseStatus" aria-labelledby="statusTitle">
+  <header class="status-header">
+    <h1 id="statusTitle">이용 현황</h1>
+    <button type="button" id="statusReset">필터 초기화</button>
+  </header>
+  <section class="panel status-controls" aria-labelledby="statusFilterTitle">
+    <h2 id="statusFilterTitle">검색 및 필터</h2>
+    <div class="status-fields">
+      <label>보기 방식<select id="statusGrain"><option value="month">월별</option><option value="day">일자별</option></select></label>
+      <fieldset id="statusDaily" hidden>
+        <legend>기간</legend><div class="status-range">
+          <label><span class="status-sr">시작일</span><input id="statusStartDate" type="date" min="2025-01-01" max="2025-12-31" value="2025-01-01" required></label>
+          <span aria-hidden="true">–</span>
+          <label><span class="status-sr">종료일</span><input id="statusEndDate" type="date" min="2025-01-01" max="2025-12-31" value="2025-12-31" required></label>
+        </div>
+      </fieldset>
+      <fieldset id="statusMonthly">
+        <legend>기간 <span>· 2025년</span></legend><div class="status-range">
+          <details class="status-month-picker"><summary id="statusStartMonth" aria-label="시작 월 1월">1월</summary><div class="status-month-grid" role="group" aria-label="시작 월"></div></details>
+          <span aria-hidden="true">–</span>
+          <details class="status-month-picker"><summary id="statusEndMonth" aria-label="종료 월 12월">12월</summary><div class="status-month-grid" role="group" aria-label="종료 월"></div></details>
+        </div>
+      </fieldset>
+      <label>자치구<select id="statusDistrict"></select></label>
+      <label>대여소 검색<input id="statusSearch" type="search" placeholder="대여소 이름 또는 번호" aria-controls="statusStation"></label>
+      <label>대여소<select id="statusStation" aria-describedby="statusMatches"></select><span class="status-sr" id="statusMatches" aria-live="polite"></span></label>
+      <label><span id="statusMetricLabel">거래 지표</span><select id="statusMetric"></select></label>
+    </div>
+  </section>
+  <section class="panel status-insights" aria-labelledby="statusInsightTitle">
+    <div class="status-heading"><h2 id="statusInsightTitle">핵심 인사이트</h2><p id="statusScope" role="status"></p></div>
+    <div id="statusCards" class="status-cards"></div>
+  </section>
+  <section class="panel status-trend" aria-labelledby="statusTrendTitle">
+    <div class="status-heading"><h2 id="statusTrendTitle">이용 추이</h2><div id="statusLegend" class="graph-legend"></div></div>
+    <div id="statusPlot">
+      <div id="statusYAxis" class="status-axis"></div>
+      <canvas id="statusChart" tabindex="0" aria-label="추이 그래프" aria-describedby="statusChartHint"></canvas>
+      <div id="statusXAxis" class="status-axis"></div>
+      <div id="statusChartHover" class="status-tooltip" hidden></div>
+      <p id="statusChartHint" class="status-sr">왼쪽과 오른쪽 방향키로 상세 지표를 확인할 수 있습니다.</p>
+      <p id="statusChartDetail" class="status-chart-detail" aria-live="polite"></p>
+    </div>
+  </section>
+</section>
+<h2 id="statusReference" class="status-reference">2025년 연간 참고 지표</h2>
 <div class="pulse-overview-grid">
-<section class="panel overview-tile pulse-overview-main"><div class="heading"><div><div class="dashboard-heading-help"><h2>월별 대여·재고 0대율</h2><span data-dashboard-help="monthly"></span></div><p class="pulse-note-source" data-pulse-note>서울 전체 · 2025년 · 월을 누르면 해당 월의 일자별 지표가 열립니다.</p></div><button id="summaryToDates" class="small">일자별 지표</button></div>
-<div class="monthly-visuals">
-<div><div class="viz-title"><span>대여 완료</span><b id="monthRentalPeak"></b></div><canvas class="overview-chart" id="summaryMonthlyRent" role="img" aria-label="월별 서울 대여 건수"></canvas></div>
-<div><div class="viz-title"><span>재고 0대율</span><b id="monthZeroPeak"></b></div><canvas class="overview-chart" id="summaryMonthlyZero" role="img" aria-label="월별 서울 정시 재고 0대율"></canvas></div>
-</div><p class="small" id="summaryMonthDetail">월을 누르면 해당 월의 일자별 지표가 열립니다.</p></section>
-
-
-<section class="panel overview-tile pulse-overview-side"><div class="dashboard-heading-help"><h2>주변 대여 가능성</h2><span data-dashboard-help="annualAccess"></span></div><p class="small" id="summaryStockLegend"></p><div id="summaryStockBar" class="stock-compare"></div><p class="pulse-note-source" data-pulse-note>주변 대여소에 5대 이상 확인된 관측입니다. 분모는 두 반경 모두 서울 연간 전체 0대 관측입니다. 연속 24회 이상 0대는 대체 판정에서 제외했고, 막대에 따로 표시했습니다.</p></section>
-<section class="panel overview-tile"><div class="heading"><div><div class="dashboard-heading-help"><h2>요일·시간별 재고</h2><span data-dashboard-help="heat"></span></div><p class="small">서울 전체 · 요일 × 정시</p></div><label class="small"><span>지표</span> <select id="heatMetric"><option value="zero">0대율</option><option value="rent">시간당 대여</option><option value="near">500m 대체 없음률</option></select></label></div>
+<section class="panel overview-tile" data-status-reference="stock"><div class="dashboard-heading-help"><h2>주변 대여 가능성</h2><span data-dashboard-help="annualAccess"></span></div><p class="small" id="summaryStockLegend"></p><div id="summaryStockBar" class="stock-compare"></div><p class="pulse-note-source" data-pulse-note>주변 대여소에 5대 이상 확인된 관측입니다. 분모는 두 반경 모두 서울 연간 전체 0대 관측입니다. 연속 24회 이상 0대는 대체 판정에서 제외했고, 막대에 따로 표시했습니다.</p></section>
+<section class="panel overview-tile" data-status-reference="stock"><div class="heading"><div><div class="dashboard-heading-help"><h2>요일·시간별 재고</h2><span data-dashboard-help="heat"></span></div><p class="small">서울 전체 · 요일 × 정시</p></div><label class="small"><span>지표</span> <select id="heatMetric"><option value="zero">0대율</option><option value="rent">시간당 대여</option><option value="near">500m 대체 없음률</option></select></label></div>
 <div class="ov-heat-scroll"><div id="overviewHeat" class="ov-heat" aria-label="요일과 시각별 히트맵"></div></div><p class="small ov-detail" id="overviewHeatDetail"></p></section>
-<section class="panel overview-tile"><div class="heading"><div><div class="dashboard-heading-help"><h2>25개 자치구 비교</h2><span data-dashboard-help="districtMap"></span></div><p class="small">2025년 서울 전역</p></div><label class="small"><span>지표</span> <select id="summaryMapMetric"><option value="zero">재고 0대율</option><option value="near">500m 대체 없음</option><option value="rides">대여</option><option value="move">순유입 후보</option></select></label></div>
+<section class="panel overview-tile" data-status-reference="overview"><div class="heading"><div><div class="dashboard-heading-help"><h2>25개 자치구 비교</h2><span data-dashboard-help="districtMap"></span></div><p class="small">2025년 서울 전역</p></div><label class="small"><span>지표</span> <select id="summaryMapMetric"><option value="zero">재고 0대율</option><option value="near">500m 대체 없음</option><option value="rides">대여</option><option value="move">순유입 후보</option></select></label></div>
 <canvas class="overview-map" id="summaryMap" role="img" aria-label="서울 자치구 지도"></canvas><p class="small ov-detail" id="summaryMapDetail"></p><button type="button" id="summaryJung" class="small">중구 대여소 상세 보기 →</button></section>
-<section class="panel overview-tile"><div class="heading"><div><div class="dashboard-heading-help"><h2>시간별 위치 변경 후보</h2><span data-dashboard-help="moves"></span></div><p class="pulse-note-source" data-pulse-note>같은 자전거의 직전 반납소와 다음 대여소가 달라진 기록</p></div></div>
+<section class="panel overview-tile" data-status-reference="overview"><div class="heading"><div><div class="dashboard-heading-help"><h2>시간별 위치 변경 후보</h2><span data-dashboard-help="moves"></span></div><p class="pulse-note-source" data-pulse-note>같은 자전거의 직전 반납소와 다음 대여소가 달라진 기록</p></div></div>
 <div class="hub-filters"><label>시각 기준<select id="summaryMoveBasis"><option value="0">다음 대여 (유입)</option><option value="1">직전 반납 (유출)</option><option value="2">두 기록이 같은 한 시간</option></select></label><label>직선거리<select id="summaryDistance"></select></label><label>기록 간격<select id="summaryGap"></select></label><label>지역<select id="summaryMoveArea"></select></label></div>
 <div id="summaryMoveLegend" class="graph-legend"></div><canvas class="overview-chart" id="summaryMoves" role="img" aria-label="평일과 주말 위치 변경 후보의 1시간 단위 차트"></canvas><p class="small ov-detail" id="summaryMoveDetail"></p><p class="small" id="summaryMoveScope" data-pulse-note hidden></p>
 <details class="hub-details"><summary>00시~23시 건수 표</summary><div id="summaryMoveTable" class="table" style="max-height:260px"></div></details><details class="hub-details"><summary>거리와 간격의 분포 따로 보기</summary><div class="monthly-visuals"><div><h3>거리 분포 · 선택 간격 적용</h3><div id="summaryDistanceTable" class="table"></div></div><div><h3>간격 분포 · 선택 거리 적용</h3><div id="summaryGapTable" class="table"></div></div></div></details></section>
 
-<section class="panel overview-tile overview-wide access-panel" aria-labelledby="accessTitle">
+<section class="panel overview-tile overview-wide access-panel" data-status-reference="access" aria-labelledby="accessTitle">
 <nav class="ax-access-nav" aria-label="0대와 주변 대체 하위 화면"><a href="#view=overview&amp;focus=access" aria-current="page">주변 대체</a><a href="#view=axhub">개별 역권</a><a href="#view=hub&amp;mode=classic">기존 역권 분석</a></nav>
 <div class="heading"><div><div class="dashboard-heading-help"><h2 id="accessTitle">재고 부족과 주변 대체 가능성</h2><span data-dashboard-help="access"></span></div><p class="pulse-note-source" data-pulse-note>대여소가 0대였던 같은 정시에 주변에서 빌릴 수 있었는지 비교합니다.</p></div><button id="accessDates" class="small">선택 자치구 일자별 지표 →</button></div>
 <div class="hub-filters">
@@ -1511,8 +1547,8 @@ function restore(){
   }
   if(p.get('view')==='date'){restoreDates(p);return}
   if(p.get('view')==='weather'){restoreWeather(p);return}
-  if(p.get('view')==='overview'||!location.hash){
-    showExplorer('overview');
+  if(p.get('view')==='overview'||p.get('view')==='stock'||!location.hash){
+    showExplorer(p.get('view')==='stock'?'stock':'overview');
     const jung=p.get('district')==='jung';
     if(jung)$('accessDistrict').value='중구';
     renderSummary();
@@ -2085,39 +2121,6 @@ function renderGraphic(table,rows){
   if(show.length)paintPlot(mode,show,ss);
   else $('chartDetail').textContent='현재 행 검색과 차트 지표를 함께 확인해 주세요.';
 }
-function paintHero(){
-  const annual=byTable.get('1').rows;
-  const get=title=>annual.find(row=>row[0]===title);
-  const plainInt=x=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:0}).format(x);
-  const asPercent=x=>x.toFixed(2)+'%';
-  const m=byTable.get('2').rows;
-  const maxMonth=m.reduce((a,b)=>firstAt(a,4)>firstAt(b,4)?a:b);
-  const next=get('신규 0대와 다음 정시 회복');
-  const [trans,rec,pairs]=numbers(next[1]);
-  const long=byTable.get('6').rows.find(row=>row[0]==='24회 이상');
-  const peak=byTable.get('18').rows.filter(r=>r[0]==='평일').reduce((a,b)=>firstAt(a,2)>firstAt(b,2)?a:b);
-  const values=[
-    ['서울 연간 대여',plainInt(firstAt(annual[0],1))+'건','2025년 대여 시작','2',0],
-    ['정시 재고 0대율',asPercent(ratioAt(annual[1],1)),'0대 / 유효 정시 관측','1',0],
-    ['월간 최고 0대율',asPercent(firstAt(maxMonth,4)),maxMonth[0]+' · 서울 전체','2',2],
-    ['신규 0대 전환',plainInt(trans)+'회','직전 정시 양수 → 0대','1',0],
-    ['다음 정시 회복률',asPercent(100*rec/pairs),'신규 전환 중 후속 관측 기준','1',0],
-    ['500m 대체 없음',asPercent(ratioAt(get('500m 대체 없음 / 판정'),1)),'단기 0대 · 대체 판정 가능 관측','1',0],
-    ['장기 0대 비중',long[3],'전체 0대 중 연속 24정시 이상','6',0],
-    ['위치 변경 후보',plainInt(firstAt(get('위치 변경 후보'),1))+'건','직전 반납소와 다음 대여소가 다름','15',0],
-    ['300m·6시간 후보',plainInt(firstAt(get('300m 이상·6시간 / 1시간'),1))+'건','직선 300m 이상 · 간격 6시간 이내','15',0],
-    ['평일 후보 최다 구간',peak[1],peak[2]+'건 · 같은 3시간 구간','18',0]
-  ];
-  $('heroMetrics').replaceChildren(...values.map(([label,value,note,eid,mode])=>{
-    const c=button('',()=>{
-      showExplorer('catalog');selectTable(eid,true,true);
-      chartUI.key=mode;renderEvidence();
-    });
-    c.className='hero-metric';const icon=create('span',pulseMetricIcon(label));icon.className='pulse-metric-icon';icon.setAttribute('aria-hidden','true');c.append(create('span',label),icon,create('b',value),create('small',note));
-    const entry=create('div');entry.className='hero-metric-entry';
-    entry.append(c,pulseHelpButton(label,note+' · '+dashboardMetrics[dashboardMetricAliases[label]][1]+' 자료 '+dashboardMetrics[dashboardMetricAliases[label]][2].split(' ').map(k=>dashboardSources[k]).join(' / ')));return entry;
-  }));
-}
 $('chartMode').addEventListener('change',()=>{
   chartUI.key=+$('chartMode').value;chartUI.off.clear();chartUI.picked=null;renderEvidence();
 });
@@ -2315,7 +2318,7 @@ function hLine(id,detail,labels,series,unit,pick,selected=null,describe=null,sty
   }
   if(selected!==null){ctx.fillStyle='#ddeaf7';ctx.fillRect(x(selected)-6,top,12,bottom-top)}
   labels.forEach((l,i)=>{
-    const tick=labels.length<=12?1:labels.length<=31?Math.ceil(labels.length/8):Math.ceil(labels.length/9);
+    const tick=style.adaptiveTicks?Math.max(1,Math.ceil(labels.length/Math.max(2,Math.floor((right-left)/46)))):labels.length<=12?1:labels.length<=31?Math.ceil(labels.length/8):Math.ceil(labels.length/9);
     const last=labels.length-1;
     if(i!==last&&(i%tick!==0||(i>0&&x(last)-x(i)<36)))return;
     ctx.fillStyle='#445d77';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(l,x(i),bottom+7);
@@ -2328,10 +2331,17 @@ function hLine(id,detail,labels,series,unit,pick,selected=null,describe=null,sty
       values.forEach((v,i)=>{if(v!=null)ctx.fillRect(x(i)-barWidth/2,y(v),barWidth,bottom-y(v));});
       return;
     }
-    let gap=true;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.beginPath();
+    let gap=true;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;
+    if(style.dashSecondary&&j>0)ctx.setLineDash([5,4]);
+    ctx.beginPath();
     values.forEach((v,i)=>{if(v===null){gap=true;return}if(gap)ctx.moveTo(x(i),y(v));else ctx.lineTo(x(i),y(v));gap=false});
     ctx.stroke();
-    values.forEach((v,i)=>{if(v==null)return;ctx.beginPath();ctx.arc(x(i),y(v),2.8,0,Math.PI*2);ctx.fill()});
+    ctx.setLineDash([]);
+    values.forEach((v,i)=>{
+      if(v==null)return;
+      ctx.beginPath();ctx.arc(x(i),y(v),2.8,0,Math.PI*2);
+      if(style.dashSecondary&&j>0)ctx.stroke();else ctx.fill();
+    });
   });
   const choose=e=>Math.max(0,Math.min(labels.length-1,Math.round((e.clientX-node.getBoundingClientRect().left-left-inset)*(labels.length-1)/(right-left-2*inset))));
   const labelAt=i=>{
@@ -2351,7 +2361,19 @@ function hLine(id,detail,labels,series,unit,pick,selected=null,describe=null,sty
     }
   };
   node.onpointerleave=()=>{if(hover)hover.hidden=true;labelAt(selected)};
-  node.onclick=pick?e=>pick(choose(e)):null;labelAt(selected);
+  node.onclick=pick?e=>pick(choose(e)):null;
+  if(style.keyboard){
+    let active=null;
+    node.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();
+      if(hover)hover.hidden=true;
+      active=e.key==='Home'?0:e.key==='End'?labels.length-1:active===null?0:
+        Math.max(0,Math.min(labels.length-1,active+(e.key==='ArrowRight'?1:-1)));
+      labelAt(active);
+    };
+  }
+  labelAt(selected);
 }
 function renderHubTrend(result){
   const value=$('hubTrendMetric').value, rows=result.hourly;
@@ -2473,9 +2495,11 @@ function showExplorer(view){
   hState.view=view;
   for(const [key,pane,tab] of [['overview','summaryPane','summaryTab'],['date','datePane','dateTab'],
       ['catalog','catalogPane','catalogTab'],['hub','hubPane','hubTab'],['weather','weatherPane','weatherTab']]){
-    $(pane).hidden=view!==key;
+    $(pane).hidden=view!==key && !(key==='overview'&&view==='stock');
     $(tab).setAttribute('aria-selected',String(view===key));
   }
+  $('stockTab').setAttribute('aria-selected',String(view==='stock'));
+  $('summaryPane').setAttribute('aria-labelledby',view==='stock'?'stockTab':'summaryTab');
   syncPulseShell(view);
 }
 function hubLink(){
@@ -2550,19 +2574,6 @@ function magnitude(value,max,colors){
   return colors[Math.min(colors.length-1,Math.floor(colors.length*value/Math.max(1,max)))];
 }
 const heatColors=['#e1e9f2','#bdd0e4','#8aabcf','#5684b6','#315e8e','#1b3e63'];
-function renderSummaryMonthly(){
-  const rows=byTable.get('2').rows, labs=rows.map(r=>r[0]);
-  const rentals=rows.map(r=>firstAt(r,1)),zero=rows.map(r=>firstAt(r,4));
-  const peak=(a,v)=>{
-    const i=a.indexOf(Math.max(...a));
-    return labs[i]+' · '+v(a[i]);
-  };
-  $('monthRentalPeak').textContent='최다 '+peak(rentals,n=>hn(n)+'건');
-  $('monthZeroPeak').textContent='최고 '+peak(zero,n=>n.toFixed(2)+'%');
-  const jump=i=>openDates(0,i+1,hDates.findIndex((_,d)=>hMonths[d]===i+1));
-  hLine('summaryMonthlyRent','summaryMonthDetail',labs,[['대여',rentals]],'건',jump,null,null,{bars:true,color:'#004191',idle:''});
-  hLine('summaryMonthlyZero','summaryMonthDetail',labs,[['0대율',zero]],'%',jump,null,null,{color:'#1487c8',idle:''});
-}
 function renderSummaryHeat(source){
   const model=$('heatMetric').value;
   const matrix=Array.from({length:7},()=>Array.from({length:24},()=>({x:oVec(),n:0})));
@@ -2708,10 +2719,13 @@ function renderSummaryStock(source){
 }
 async function renderSummary(){
   const ticket=++dateState.summarySeq;
-  renderSummaryMonthly();renderSummaryMap();renderSummaryMoves();renderAccess();
+  const mode=$('summaryPane').dataset.statusView;
+  if(mode==='access'){renderAccess();return;}
+  PulseStatus.render(mode);
+  if(mode==='overview'){renderSummaryMap();renderSummaryMoves();return;}
   try{
     const source=await loadOverviewArea(0);
-    if(ticket!==dateState.summarySeq||hState.view!=='overview')return;
+    if(ticket!==dateState.summarySeq||hState.view!=='stock')return;
     renderSummaryHeat(source);renderSummaryStock(source);
   }catch(e){$('overviewHeatDetail').textContent='히트맵 데이터를 읽지 못했습니다.';console.error(e)}
 }
@@ -2861,9 +2875,15 @@ $('summaryTab').addEventListener('click',()=>{
   if(location.hash!=='#view=overview')history.pushState(null,'','#view=overview');
   showExplorer('overview');
   renderSummary();
+  window.scrollTo(0,0);
 });
 $('dateTab').addEventListener('click',()=>openDates());
-$('summaryToDates').addEventListener('click',()=>openDates(0,chooseMonth(),chooseDate()));
+$('stockTab').addEventListener('click',()=>{
+  if(location.hash!=='#view=stock')history.pushState(null,'','#view=stock');
+  showExplorer('stock');
+  renderSummary();
+  window.scrollTo(0,0);
+});
 $('summaryMapMetric').addEventListener('change',renderSummaryMap);
 $('summaryJung').addEventListener('click',()=>accessPlace('중구'));
 options('summaryMoveArea',overviewData.areas.map(([name])=>[name,name]),'서울 전체');
@@ -2890,7 +2910,7 @@ $('dateExport').addEventListener('click',exportDates);
 window.addEventListener('resize',()=>{
   clearTimeout(dateState.resize);
   dateState.resize=setTimeout(()=>{
-    if(hState.view==='overview')renderSummary();
+    if(hState.view==='overview'||hState.view==='stock')renderSummary();
     else if(hState.view==='date')renderDates();
   },105);
 });
@@ -3109,13 +3129,14 @@ function accessScore(r,view){
   return r.zeroRate??-1;
 }
 function accessPlace(name){
-  $('accessDistrict').value=name;renderAccess();
+  $('accessDistrict').value=name;
   if(name==='중구'){
     const hash=pulseScreens.jung.href;
     if(location.hash!==hash)history.pushState(null,'',hash);
     syncPulseShell('overview');
-    $('pulseAdvice').scrollIntoView({behavior:'smooth',block:'start'});
   }
+  renderAccess();
+  if(name==='중구')$('pulseAdvice').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function percentAccess(value){return value===null?'—':value.toFixed(2)+'%'}
 function accessNum(n){return hn(n)+'회'}
@@ -4078,14 +4099,6 @@ $('zeroDates').addEventListener('click',()=>{
   const area=overviewData.areas.findIndex(a=>a[0]===zeroAreaValue());
   if(area>=0)openDates(area,chooseMonth(),chooseDate());
 });
-paintHero();
-function pulseMetricIcon(label){
-  return ({
-    '서울 연간 대여':'↗','정시 재고 0대율':'◌','월간 최고 0대율':'▥','신규 0대 전환':'↓',
-    '다음 정시 회복률':'↻','500m 대체 없음':'⊘','장기 0대 비중':'≋','위치 변경 후보':'⇄',
-    '300m·6시간 후보':'↔','평일 후보 최다 구간':'◷'
-  })[label]??'◫';
-}
 function pulseKpi(label,value,note){
   const card=create('div');
   const key=dashboardMetricAliases[label];
@@ -4159,7 +4172,10 @@ function syncPulseShell(view){
   const title=view==='axhub'?'0대와 주변 대체 · 개별 역권':view==='axmap'?'지도 시간 개선형':
     view==='hub'?'0대와 주변 대체 · 기존 역권 분석':pulseScreens[screen]?.title;
   $('pulseSectionLabel').textContent=title??'상세 분석';
-  renderPulseAdvice(view==='guide'||view==='axhub'||view==='axmap'?null:view==='hub'?'hub':screen, p);
+  if(view==='overview'||view==='stock'){
+    $('summaryPane').dataset.statusView=['access','jung'].includes(screen)?'access':view;
+  }
+  renderPulseAdvice(screen==='overview'||screen==='stock'||view==='guide'||view==='axhub'||view==='axmap'?null:view==='hub'?'hub':screen, p);
   document.querySelectorAll?.('.pulse-sidebar nav>a').forEach(a=>{
     const selected=a.querySelector('[data-screen]')?.dataset.screen===screen;
     if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');

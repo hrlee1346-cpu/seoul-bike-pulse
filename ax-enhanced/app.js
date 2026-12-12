@@ -122,5 +122,5 @@ const AX=(()=>{
   if(changed)E('axRadius').value=radius;
   if(!hubResult||changed)hubRefresh();else hubRender()
  }else{mapInit();showExplorer(view);let changed=false;for(const [key,id] of [['area','axMapArea'],['radius','axMapRadius'],['month','axMapMonth'],['week','axMapDow'],['window','axMapWindow'],['weather','axMapWeather']])if(p.has(key)&&[...E(id).options].some(o=>o.value===p.get(key))){E(id).value=p.get(key);changed=true}if(!mapResult||changed||p.has('station'))mapRefresh(p.get('station'));else if(target){calendar();frameRefresh()}}window.scrollTo(0,0)}
- return {open};
+ return {open, loadStation: cityLoad};
 })();
