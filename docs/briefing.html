@@ -1,0 +1,77 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>서울 따릉이 수급 불균형 진단과 운영 개선안</title>
+<style>
+*{box-sizing:border-box}html{scroll-snap-type:y proximity;background:#101930}body{margin:0;font-family:"Apple SD Gothic Neo",sans-serif;color:#132d51;word-break:keep-all;font-variant-numeric:tabular-nums}
+section{scroll-snap-align:start;position:relative;width:100vw;height:56.25vw;background:#f7faff;margin:0 auto 2vw;padding:3.3vw 5.4vw;overflow:hidden}
+header,footer{display:flex;justify-content:space-between;align-items:center;color:#436181;font-size:1.32vw;font-weight:650}header a{font-size:1.2vw;color:#0058a4;text-decoration:none}h1,h2,h3,p{margin:0}h2{font-size:3.25vw;letter-spacing:-.045em;line-height:1.25;margin:2.8vw 0 1.25vw}p{font-size:1.93vw;line-height:1.5;color:#39546e}
+article{display:grid;grid-template-columns:56fr 39fr;gap:5vw;align-items:center;height:30.2vw}
+aside{font-size:1.85vw;line-height:1.55}aside strong{display:block;font-size:3.9vw;letter-spacing:-.045em;color:#0055a4;line-height:1.2;margin-bottom:1.4vw}aside p{margin-top:1vw;font-size:1.68vw}
+.plot{display:grid;gap:1.5vw}.plot h3{font-size:1.55vw;font-weight:600;margin-bottom:.6vw}.plot div{display:grid;grid-template-columns:26% auto 17%;gap:1vw;align-items:center;font-size:1.58vw}.plot em{font-style:normal;font-weight:bold;text-align:right;color:#064a8b}.plot i{display:block;background:#e0eaf4;height:2vw}.plot span{display:block;background:#238ac3;height:100%}.plot div:last-child span{background:#024c98}.plot small{color:#52677d;font-size:1.32vw}
+table{width:100%;border-collapse:collapse;line-height:1.4;font-size:1.64vw}
+td,th{border-bottom:1px solid #b9cbdd;padding:1.14vw .68vw;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:1.38vw;color:#48637f}tr:last-child td{color:#00468a;font-weight:bold;background:#e5f1fc}
+footer{position:absolute;bottom:2.4vw;left:5.4vw;right:5.4vw;font-size:1.07vw;color:#465e78;font-weight:500}
+.cover{background:#0f0c30;color:white;display:flex;flex-direction:column;justify-content:center}
+.cover h1{font-size:5.15vw;line-height:1.25;letter-spacing:-.04em;margin:2vw 0 2.3vw}.cover p{color:#cbdcf2;font-size:2vw}.cover a{color:#64dafa;text-decoration:none;font-size:1.6vw}
+.cover figure{margin:0;position:absolute;right:1vw;top:14vw;width:44vw;height:20.1vw;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 92%,transparent)}
+figure img{width:100%}.map{display:block;max-height:26vw;margin:auto;border:1px solid #b7ccdf}
+b{color:#0073b8}a:focus-visible{outline:2px solid #1994ce}
+@media print{@page{size:1280px 720px;margin:0}html{background:white;scroll-snap-type:none}section{margin:0;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}section:last-of-type{break-after:auto}a{visibility:hidden}.cover a{visibility:visible;pointer-events:none}}
+</style>
+<section class="cover"><figure><img src="cover-bike.png" alt="서울 공공자전거"></figure><a href="../index.html#view=briefing&page=A1&tour=4">서울 공공자전거 운영 분석</a><h1>따릉이가 부족한 곳에<br>언제 보충할까?</h1><p>2025년 대여와 재고로 본 수급 불균형<br>반납 안내 시범 운영 제안</p></section>
+<script>
+const pages=[
+['운영 과제','이용은 줄고 건당 적자는 471원으로 늘었습니다','2023년부터 2025년까지 대여는 약 754만 건 줄고 연간 적자는 67억 원 늘었습니다',
+[['연도','대여 건수','운영 적자','건당 적자'],['2023','4,491만','109억 원','243원'],['2024','4,385만','127억 원','290원'],['2025','3,737만','176억 원','471원']],
+'시범 운영의 목표','이용자가 자전거를 구하기 어려운 곳을 먼저 찾고, 반납 안내가 트럭 출동을 줄일 수 있는지 확인합니다.','건당 적자는 연간 적자를 대여 건수로 나눈 평균입니다. 한 건이 늘 때 드는 비용과는 다릅니다.','기존 운영비 절감 방안 2~3쪽. 요금 인상 시 이용 포기 의향 40%는 설문 응답이며 광고 시범 공모는 2022년에 유찰됐습니다.','S1'],
+['분석 기준','빈 대여소를 세고, 다음 정시의 회복을 확인했습니다','대여 건수는 실제 이용을, 정시 재고는 특정 시각에 빌릴 수 있었던 자전거 수를 보여 줍니다',
+[['2025년 서울','분석 규모'],['대여 이력','37,372,654건'],['유효한 대여소별 정시 관측','24,188,026회'],['재고가 0대인 관측','2,585,440회'],['정시 0대율','10.69%']],
+'8.24%','연속 24회 이상 0대였던 구간을 분자와 분모에서 제외한 비율입니다.','오래 비어 있던 곳은 휴지나 정비 이력부터 확인합니다. 0대 관측만으로 이용을 포기한 사람 수는 알 수 없습니다.','따릉이 대여 이력과 정시 재고 관측. 기록이 없는 시각은 분모에서 제외했습니다.','A1'],
+['시간대별 진단','저녁에 더 많이 빌렸지만 아침에 더 자주 비었습니다','대여량은 6월, 재고 0대율은 9월에 가장 높았습니다. 평일에도 수요와 부족의 정점이 달랐습니다',
+[['평일','대여 건수','0대율','회복률'],['저녁 18~20시','6,492,117','9.85%','48.92%'],['아침 07~09시','5,827,755','11.47%','39.47%']],
+'9.45%p','아침의 다음 정시 회복률이 저녁보다 낮은 폭입니다.','아침에 반복해서 비는 곳부터 주변에서도 자전거를 구하기 어려운지 확인합니다.','시간대별 부족과 회복. 회복률은 새로 0대가 된 뒤 다음 정시 관측이 있는 경우 중 재고가 다시 생긴 비율입니다.','A1'],
+['주변 대체','500m 안에서 네 번 중 한 번은 대안을 찾지 못했습니다','단기 0대가 발생한 같은 시각에 자전거가 5대 이상 남은 이웃 대여소를 찾았습니다',
+[['직선 반경','대체 가능','대체 없음'],['300m','42.90%','57.10%'],['500m','74.86%','25.14%'],['1km','97.61%','2.39%']],
+'81.01%','1km 안에 대안이 없고 다음 정시까지 확인한 45,009회 중 36,460회에서 원래 대여소가 계속 비어 있었습니다.','대안을 찾기 어렵고 회복도 느린 지점부터 사전 보충을 검토합니다.','세 반경 공통 판정 1,886,956회 기준. 500m만 판정한 1,906,365회의 대체 없음률은 25.02%입니다.','A2'],
+['대여소 지도','노원구에서 빈 대여소 주변의 재고를 확인했습니다','온곡초교 교차로는 2025년 12월 31일 16시에 0대였지만, 1km 안에 대체지가 다섯 곳 있었습니다',
+'map','5곳 중 2곳','지도에서 파란 점은 재고가 5대 이상인 대여소입니다. 그중 두 곳은 당시 10대 이상, 다음 정시에도 8대 이상이었습니다.','우선 보행 경로와 도착 시점의 재고를 안내합니다. 공급 가능 여부는 실제 출동 전에 다시 확인합니다.','노원구 1692번 대여소 정시 재고. 점 안의 숫자는 자전거 대수이며 지도 거리는 직선 기준입니다.','A2'],
+['거치대 배분','대여 상위 10%가 전체 대여의 30.7%를 차지합니다','상위 대여소가 보유한 거치대는 전체 등록 칸의 12.8%입니다',
+[['연간 대여 순위','칸당 하루 대여'],['하위 20%','0.69회'],['상위 10%','7.24회']],
+'약 10.5배','상위군과 하위군의 칸당 이용량 차이입니다.','반납이 몰려 거치 공간이 부족한 곳과 자전거가 모자라 대여가 적은 곳을 구분해야 이전 후보를 고를 수 있습니다.','연말 등록 대여소 2,799곳. 집단별 연간 대여를 등록 칸 수와 365일로 나눈 값이며 사업안의 거치대 집계와 기준이 다릅니다.','A3'],
+['거치대 이전 검토','대여 하위군의 절반 이상은 평균보다 자주 비었습니다','관측률 90% 이상인 대여소에서 장기 0대를 제외하고, 서울 비교 표본의 평균 8.24%를 기준으로 삼았습니다',
+[['대여 순위','판정 가능','평균 초과','초과 비율'],['상위 10%','279곳','63곳','22.58%'],['중간 70%','1,925곳','639곳','33.19%'],['하위 20%','505곳','284곳','56.24%']],
+'206곳 / 395곳','장기 0대를 제외한 뒤에도 연간 90% 이상 기록이 남는 조건으로 좁혀도 하위군의 절반 이상이 새 평균을 넘었습니다.','이곳은 거치대를 옮기기 전에 보충 기록과 실제 운영 기간을 확인합니다.','연말 등록 기준 하위 560곳 중 55곳은 첫 비교에서 보류했습니다. 더 엄격한 조건의 비교 표본 평균은 7.77%입니다.','A3'],
+['날씨와 수요','비가 오면 대여량과 재고 부족은 얼마나 달라질까요?','강수 365시간 중 기온과 요일 유형, 시각 등 조건이 비슷한 건조 시간과 짝지은 287시간을 비교했습니다',
+[['강수량','비교 시간','대여 변화','0대율 차이'],['1mm 미만','143','−74.7%','−1.84%p'],['1~3mm 미만','74','−87.0%','−1.91%p'],['3~10mm 미만','60','−87.5%','−1.39%p'],['10mm 이상','10','−76.6%','−1.03%p']],
+'−1.74%p','비가 온 시간의 0대율과 건조 비교군의 차이입니다. 시간당 대여량은 80.8% 줄었습니다.','교대 조정 폭은 실제 유급시간과 미처리 작업을 비교한 뒤 정합니다.','서울 ASOS 108과 따릉이 시간별 대여. 08~23시 기본 조건에서 비교했으며 일평균 강수일 비교와는 표본이 다릅니다.','A4'],
+['재배치 추정','오전 9시에 거래와 재고가 가장 자주 어긋났습니다','같은 자전거의 반납지와 다음 대여지를 연결하고, 거래로 예상한 재고 증감을 실제 변화와 비교했습니다',
+[['확인한 기록','2025년 서울'],['직전 반납지와 다음 대여지가 다름','1,708,708건'],['그중 300m 이상, 6시간 이내','252,116건'],['연속 정시 재고 비교 가능','24,165,567회'],['예상과 실제가 1대 이상 차이','1,725,911회']],
+'11.29%','오전 9시 재고 불일치율입니다. 연간 비율은 7.14%입니다.','배차와 정비 기록을 대조해 실제 운반을 확인합니다. 이동 후보에는 회수나 기록 지연도 포함될 수 있습니다.','자전거별 이동 후보와 대여소별 정시 관측의 단위가 다릅니다. 두 수치를 합치거나 트럭 운행 횟수로 해석할 수 없습니다.','A5'],
+['반납 안내 시범','추천지와 원래 반납할 곳의 재고를 함께 봅니다','평일 08~09시, 마곡역 7번 출구에서 공항초등학교 건너편으로 반납지를 바꾸는 경로를 모의했습니다',
+[['추천지 재고','정시 0대율'],['기존','50.6%'],['반납지 변경 모의','27.3%'],['개선 폭','23.3%p']],
+'완료 시 150원','원래 반납할 곳의 0대율은 모의에서 늘지 않았습니다. 실제 시범에서는 추천지에 반납한 경우에만 보상합니다.','평일 출퇴근 6시간과 넘침 추정 상위 220곳을 후보로 두고 700m 안에서 추천합니다.','반납지 변경 모의 1번 경로, 85일 기준. 150원은 운영 제안이며 모의 개선 폭을 서울 전체로 확대할 수 없습니다.','M1'],
+['사업성 검토','세 대안의 연간 순효과는 기본안에서 약 23.4억 원입니다','반납 안내, 거치대 이전, 교대 조정이 모두 계획대로 작동한다고 가정한 결과입니다',
+[['연간 항목','금액'],['재배치 인건비와 차량비','+19.05억 원'],['교대 조정과 추가 요금 수입','+6.80억 원'],['포인트와 앱 운영비','−2.50억 원'],['연간 순효과','23.35억 원']],
+'52.6%','첫해에 초기 투자 11.1억 원을 회수하려면 총편익의 약 52.6%를 실현해야 합니다.','기본안은 약 5.7개월, 편익이 절반만 발생하면 약 12.8개월이 걸립니다.','통합 손익 기본안. 앱 5억 원과 거치대 2,023칸 이전안 6.1억 원을 합산했습니다. 인건비 중복과 실제 운행 감소는 검증이 필요합니다.','M4'],
+['운영과 검증','첫 6개월은 반납 안내부터 시험합니다','안내 지역과 비슷한 비교 지역을 정하고, 도입 전후 두 지역의 변화 차이를 확인합니다',
+[['점검 주기','운영팀이 확인할 기록'],['매일','0대율과 다음 정시 회복률'],['매주','추천지 반납 완료와 실제 출동'],['매월','순절감액과 인접 지역의 부족']],
+'확대 조건','트럭 출동과 비용이 줄고 인접 대여소의 부족이 악화되지 않는지 확인합니다.','조건을 충족할 때 6~12개월에 거치대 이전과 교대 조정을 시험합니다. 표본이 부족하면 관측 기간을 연장합니다.','시범 운영 평가 계획. 완료율은 안내 노출 대비 추천지 반납 완료 비율로 계산합니다. 비교 전에 허용 악화 폭과 최소 표본을 정합니다.','O4']
+]
+function graph(name,values,max,note=''){
+ return '<div class="plot"><h3>'+name+'</h3>'+values.map(([label,val,n])=>'<div>'+label+'<i><span style="width:'+100*val/max+'%"></span></i><em>'+n+'</em></div>').join('')+'<small>'+note+'</small></div>'
+}
+const plots={
+ 5:graph('같은 정시에 5대 이상 남은 대여소가 있는 비율',[['300m 이내',42.9,'42.90%'],['500m 이내',74.86,'74.86%'],['1km 이내',97.61,'97.61%']],100,'300m에서 500m로 넓히면 31.96%p 더 많은 관측에서 대안을 찾습니다.'),
+ 7:graph('대여 상위 10%가 차지하는 비중',[['등록 거치대',12.8,'12.8%'],['연간 대여',30.7,'30.7%']],35,'칸당 하루 대여는 상위 10%가 7.24회, 하위 20%가 0.69회입니다.'),
+ 11:graph('추천지의 정시 0대율',[['기존',50.6,'50.6%'],['변경 모의',27.3,'27.3%']],60,'추천지의 0대율은 23.3%p 낮아졌습니다.')
+}
+pages.forEach(([topic,title,sub,rows,kpi,body,extra,source,id],i)=>{
+ const url=({A2:i===4?'axmap&area=d노원구&station=1692':'overview&focus=access',A4:'weather&scatter=day'})[id]||'briefing&page='+id
+ const section=document.createElement('section')
+ const exhibit=plots[i+2]||(rows==='map'?'<img class="map" src="nowon-map.png" alt="온곡초교 교차로 1km 주변 재고 지도">':'<table>'+rows.map((row,j)=>'<tr>'+row.map(v=>j?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table>')
+ section.innerHTML='<header>'+topic+'<a href="../index.html#view='+url+'">'+id+' 분석 열기 ↗</a></header><h2>'+title+'</h2><p>'+sub+'</p><article>'+exhibit+'<aside><strong>'+kpi+'</strong>'+body+'<p>'+extra+'</p></aside></article><footer><span>'+source+'</span><span>'+(i+2)+' / 13</span></footer>'
+ document.body.append(section)
+})
+window.addEventListener('keydown',e=>{
+ const inc=['ArrowRight','PageDown','ArrowDown'].includes(e.key)?1:['ArrowLeft','PageUp','ArrowUp'].includes(e.key)?-1:0
+ if(inc){e.preventDefault();const slides=[...document.querySelectorAll('section')];slides[Math.max(0,Math.min(12,Math.round(scrollY/slides[1].offsetTop)+inc))].scrollIntoView()}
+})
+</script></html>

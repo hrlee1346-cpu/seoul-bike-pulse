@@ -30,8 +30,9 @@ const PulseStatus = (() => {
   let revision = 0;
   let ready = false;
 
+  function activeView(){return !archiveMode&&hState.view==='date'?'overview':hState.view}
   function refresh() {
-    if ($("summaryPane").dataset.statusView === hState.view && metrics[hState.view]) render(hState.view);
+    if ($("summaryPane").dataset.statusView === activeView() && metrics[activeView()]) render(activeView());
   }
 
   function chooseMonth(edge, month, updateDate) {
@@ -132,7 +133,7 @@ const PulseStatus = (() => {
     });
     $("statusStation").addEventListener("change", refresh);
     $("statusMetric").addEventListener("change", event => {
-      selectedMetric[hState.view] = event.target.value;
+      selectedMetric[activeView()] = event.target.value;
       refresh();
     });
     $("statusReset").addEventListener("click", () => {
@@ -142,7 +143,7 @@ const PulseStatus = (() => {
       $("statusDistrict").value = "0";
       $("statusSearch").value = "";
       $("statusStation").value = "";
-      selectedMetric[hState.view] = metrics[hState.view][0].key;
+      selectedMetric[activeView()] = metrics[activeView()][0].key;
       stationOptions();
       switchGrain();
       refresh();
@@ -181,7 +182,7 @@ const PulseStatus = (() => {
     return [...buckets];
   }
 
-  function showInsights(view, metric, rows) {
+  function showInsights(view, metric, rows, days) {
     const total = rows.reduce((a, [, day]) => sum(a, day), tally());
     const [metricName, value] = metric.series[0];
     const peak = rows.reduce((best, row) => {
@@ -199,6 +200,11 @@ const PulseStatus = (() => {
           ["유효 정시 관측", count(total.observed, "회")],
           [peakTitle, peakValue, peakDetail],
         ];
+    const net = total.returns - total.rent;
+    $("statusInterpretation").textContent = view === "overview"
+      ? "달력일 기준 하루 평균 대여 "+hn(Math.round(total.rent/days))+"건, 반납 "+hn(Math.round(total.returns/days))+"건입니다."
+      : !total.observed ? "유효한 재고 관측이 없습니다. 기간을 넓혀 확인하세요."
+      : "재고가 0대였던 정시 관측의 비율입니다. 관측 수가 다른 기간은 횟수보다 비율로 비교하고, 미관측 시간과 장기 휴지 여부를 확인하세요.";
     $("statusCards").replaceChildren(...cards.map(([title, value, note]) => {
       const card = create("div");
       card.append(create("span", title), create("strong", value));
@@ -227,6 +233,7 @@ const PulseStatus = (() => {
     install();
     const ticket = ++revision;
     const [title, filter] = labels[view];
+    $("statusCards").parentElement.querySelectorAll('.story-more a').forEach(a=>a.hidden=a.hash==='#view='+view);
     const daily = $("statusGrain").value === "day";
     const start = daily ? dateNum($("statusStartDate").value) : hMonths.indexOf(months[0]);
     const end = daily ? dateNum($("statusEndDate").value) : hMonths.lastIndexOf(months[1]);
@@ -248,6 +255,8 @@ const PulseStatus = (() => {
       return;
     }
     current = null;
+    $("statusInterpretation").textContent = "";
+    AnalysisStory.render($("statusCards").parentElement,null);
     $("statusCards").replaceChildren();
     $("statusLegend").replaceChildren();
     $("statusChartHover").hidden = true;
@@ -259,16 +268,27 @@ const PulseStatus = (() => {
     $("statusScope").textContent = "선택 범위의 지표를 불러오는 중…";
     try {
       const days = await loadDays(area, station);
-      if (ticket !== revision || hState.view !== view || $("summaryPane").dataset.statusView !== view) return;
+      if (ticket !== revision || activeView() !== view || $("summaryPane").dataset.statusView !== view) return;
       const rows = group(days, start, end, daily);
       const scope = station === null ? overviewData.areas[area][0] : $("statusStation").selectedOptions[0].textContent;
       $("statusScope").textContent = scope + " · " + hDates[start] + " ~ " + hDates[end] + " · " + rows.length + (daily ? "일" : "개월");
-      showInsights(view, metric, rows);
+      showInsights(view, metric, rows, end-start+1);
+      const totals=rows.reduce((a,[,v])=>sum(a,v),tally());
+      const stock=view==='stock', delta=totals.returns-totals.rent;
+      const highest=days.slice(start,end+1).reduce((best,v,i)=>v.observed&&(!best||v.empty/v.observed>best.rate)?{day:start+i,rate:v.empty/v.observed}:best,null);
+      const date=highest?.day??start;
+      AnalysisStory.render($('statusCards').parentElement,[
+        stock?'재고가 자주 바닥나는지 확인하려고 관측 횟수가 다른 기간을 0대율로 비교했습니다.':'대여량만 보고 보충을 결정하지 않도록 같은 기간에 반납으로 돌아온 물량을 함께 봤습니다.',
+        stock?(totals.observed?scope+'의 0대율은 '+hPct(totals.empty,totals.observed)+'입니다. 하루 중 반복 소진인지 휴지 기간인지 확인한 뒤 보충을 결정해야 합니다.':'재고 관측이 없어 소진 여부를 판단할 수 없습니다.'):
+        scope+'에서 '+(delta===0?'대여와 반납의 합계가 같습니다.':(delta>0?'반납이 대여보다 ':'대여가 반납보다 ')+hn(Math.abs(delta))+'건 많습니다.')+' 기간 합계만 보면 시간대별 부족을 놓칠 수 있습니다.',
+        highest?'0대율이 가장 높은 날을 같은 요일과 비교합니다. '+(station===null?'':'일별 비교는 지역 단위로 전환합니다.'):'재고 자료가 누락된 구간을 먼저 확인합니다.',
+        highest?hDates[date]+' 기록 보기':'데이터 정리 보기',highest?'#view=date&area='+area+'&month='+hMonths[date]+'&date='+hDates[date]:'#topic=A06&table=30'
+      ]);
       $("statusPlot").hidden = false;
       draw(view, metric, rows, daily);
       current = { key, rows };
     } catch (error) {
-      if (ticket === revision && hState.view === view) $("statusScope").textContent = "선택한 범위의 데이터를 읽지 못했습니다.";
+      if (ticket === revision && activeView() === view) $("statusScope").textContent = "선택한 범위의 데이터를 읽지 못했습니다.";
       console.error(error);
     }
   }

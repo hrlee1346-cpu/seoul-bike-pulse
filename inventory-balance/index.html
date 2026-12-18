@@ -19,10 +19,41 @@
     <p>같은 대여소의 두 정시 사이에서 재고가 얼마나 바뀌었는지, 그 사이 실제 대여·반납이 설명하는 대수와 비교합니다.</p>
     <p class="formula"><strong>차이 대수</strong> = 다음 정시 재고 − 시작 정시 재고 − (반납 − 대여)</p>
   </header>
+  <section aria-labelledby="daily-title">
+    <div class="section-heading">
+      <h2 id="daily-title">일자별 재고 차이가 난 대여소</h2>
+      <div class="daily-tools">
+        <label>집계 월 <select id="month"><option value="0">연간</option></select></label>
+        <label>최소 차이 <select id="daily-minimum"></select></label>
+        <label>차이 방향
+          <select id="daily-direction"><option value="both">전체 방향</option><option value="extra">실제 재고가 더 많음</option><option value="missing">실제 재고가 더 적음</option></select>
+        </label>
+        <button id="daily-export" type="button">일별 집계 CSV</button>
+      </div>
+    </div>
+    <p id="daily-rule"></p>
+    <p class="muted">양쪽 방향에 모두 해당하는 대여소도 합계에는 한 번만 포함됩니다. 실제 이동 여부는 작업 기록으로 확인해야 합니다.</p>
+    <p id="daily-summary" class="callout daily-summary" aria-live="polite"></p>
+    <figure class="daily-figure">
+      <figcaption id="daily-chart-caption"><strong>일별 대여소 수 추이</strong><span id="daily-chart-scale" class="muted"></span></figcaption>
+      <div class="daily-chart-scroll" tabindex="0" role="region" aria-labelledby="daily-chart-caption">
+        <div id="daily-chart" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <div class="section-heading daily-table-heading">
+      <h3>일자별 집계표</h3>
+      <label>날짜 정렬 <select id="daily-sort"><option value="count">대여소 수 많은 순</option><option value="date">날짜 빠른 순</option></select></label>
+    </div>
+    <div class="table-wrap daily-table" tabindex="0" role="region" aria-label="선택 조건별 일자별 재고 차이 대여소 집계">
+      <table>
+        <thead><tr id="daily-head"></tr></thead>
+        <tbody id="daily-data"></tbody>
+      </table>
+    </div>
+  </section>
   <section aria-labelledby="city-title">
     <div class="section-heading">
       <div><h2 id="city-title">비교 범위와 차이 규모</h2><p class="muted" id="scope"></p></div>
-      <label>집계 월 <select id="month"><option value="0">연간</option></select></label>
     </div>
     <dl class="metrics" id="metrics"></dl>
     <p id="thresholds" class="muted"></p>
@@ -52,7 +83,7 @@
       <div class="controls" id="detail-controls">
         <label>날짜 <input id="date" type="date" min="2025-01-01" max="2025-12-31"></label>
         <label>방향 <select id="sign"><option value="both">모두</option><option value="pos">실제가 더 많음</option><option value="neg">실제가 더 적음</option></select></label>
-        <label>최소 차이 <select id="minimum"><option value="1">1대 이상</option><option value="5">5대 이상</option><option value="10">10대 이상</option></select></label>
+        <label>최소 차이 <select id="minimum"><option value="1">1대 이상</option><option value="3">3대 이상</option><option value="5">5대 이상</option><option value="10">10대 이상</option></select></label>
         <label>정렬 <select id="detail-sort"><option value="largest">큰 차이부터</option><option value="latest">최근 시각부터</option></select></label>
       </div>
       <p id="detail-status" class="muted" aria-live="polite"></p>

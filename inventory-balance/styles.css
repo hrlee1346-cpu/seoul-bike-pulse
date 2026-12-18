@@ -48,3 +48,21 @@ thead th{background:#edf3fb}
 .heat-table :is(td,th){padding:4px;text-align:center!important;font-size:11px}
 .heat-0{background:#f3f8ff}.heat-1{background:#e6f0fd}.heat-2{background:#d1e3f9}
 .heat-3{background:#aecef1}.heat-4{background:#84addc}.heat-5{background:#155196;color:#fff}
+.daily-tools{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.daily-summary{margin:8px 0}
+.daily-figure{margin:10px 0}
+.daily-figure figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}
+.daily-chart-scroll{overflow-x:auto;margin-top:5px}
+#daily-chart{display:flex;gap:4px;padding:2px 1px;min-width:260px}
+#daily-chart.daily-chart-year{min-width:570px}
+.daily-chart-group{flex-basis:0;min-width:0}
+.daily-chart-bars{height:110px;display:flex;gap:1px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,#f0f4f9 0 1px,transparent 1px 25%)}
+.daily-chart-day{flex:1 1 0;display:flex;align-items:flex-end;min-width:0}
+.daily-chart-day span{display:block;width:100%;background:#6b9bd0}
+.daily-chart-day .daily-chart-peak{background:var(--pulse-brand-dark)}
+.daily-chart-day .daily-chart-missing{background:#e4eaf0}
+.daily-chart-tick{display:block;text-align:center;font-size:11px;color:var(--muted);white-space:nowrap}
+.daily-table-heading{margin:10px 0 5px}
+.daily-table{max-height:330px}
+.daily-table thead th{position:sticky;top:0;z-index:1}
+.daily-total{font-weight:750;color:var(--pulse-brand-dark)}

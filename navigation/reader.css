@@ -1,0 +1,41 @@
+#reader[hidden]{display:none}
+#reader{margin:18px 22px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:20px 34px;background:white;border:1px solid var(--pulse-border);border-radius:8px;padding:24px 28px 0;color:#142f4a;word-break:keep-all;line-height:1.55}
+#reader small{font-size:13px;font-weight:600;color:#09539e}
+#reader h2{font-size:clamp(21px,1.7vw,27px);font-weight:700;letter-spacing:-.035em;line-height:1.4;margin:8px 0 10px;text-wrap:balance}
+#reader p{font-size:15px;margin:0;color:#435971;line-height:1.7}
+#reader figure{margin:0;padding:18px 20px;border-radius:6px;background:#f3f7fc;min-width:0}
+#reader figcaption{font-size:14px;font-weight:650;margin-bottom:15px}
+#reader figure p{font-size:13px;margin-top:13px}
+.rd-row{display:grid;grid-template-columns:100px 1fr 60px;gap:8px;font-size:14px;align-items:center;margin-top:9px}
+.rd-row b{text-align:right;font-variant-numeric:tabular-nums}
+.rd-row i,.rd-row em,.rd-strip{display:block;border-radius:3px;background:#dce8f4;height:13px}
+.rd-row em,.rd-strip span{background:#0757aa}
+.rd-row+.rd-row em,.rd-strip{background:#76acd9}
+.rd-row+.rd-row i{background:#dce8f4}
+.rd-strip span{display:block;width:var(--share);height:100%;border-right:2px solid white}
+.rd-strip{overflow:hidden;height:20px}
+.rd-label,.rd-path,.rd-equation{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:14px;gap:9px;margin-top:9px}
+.rd-path{justify-content:flex-start}
+.rd-equation{justify-content:space-around;text-align:center}
+.rd-bikes{display:inline-flex;gap:1px;color:#09539e}
+.rd-bikes+.rd-bikes{color:#ae5619}
+.rd-bikes svg{width:clamp(15px,1.45vw,22px)}
+.rd-equation b{display:block}
+#reader footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;border-top:1px solid var(--pulse-border);padding:9px 0;font-size:14px}
+#reader button{border:0;padding:7px 0;background:transparent;font:inherit;color:#004191;font-weight:600;cursor:pointer}
+#reader button:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1020px){
+ #reader{grid-template-columns:1fr;gap:15px;margin:14px;padding:18px 18px 0}
+ #reader figure{padding:15px}
+ #reader p{font-size:14px}
+ #reader footer{gap:0 15px;font-size:13px}
+ .rd-bikes svg{width:clamp(14px,4vw,22px)}
+}
+@media(max-width:500px){
+ #reader{margin:10px;padding:15px 13px 0}
+ #reader footer b{width:100%}
+ .rd-row{grid-template-columns:86px 1fr 48px;font-size:12px}
+ .rd-label,.rd-equation{font-size:12px}
+}
+#pulseMain .local-finding{font-size:14px;line-height:1.65;color:#263f59;margin:7px 0 0;word-break:keep-all}
+@media(min-width:800px){#pulseMain .story-grid.reading-notes{grid-template-columns:1fr 1fr}}

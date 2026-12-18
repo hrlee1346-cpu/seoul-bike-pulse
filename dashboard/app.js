@@ -212,7 +212,7 @@ function catalogResults(areaId, input) {
   return `<p class="results-count" role="status">${query ? "검색 결과" : escapeHTML(selected[1])} · 주제 ${items.length}개 · 파일 ${keys.length}개</p>
     ${items.length ? `<ul class="topics">${items.map(topic => `<li><a href="#topic/${topic.id}">
       <span class="topic-id">${topic.id}</span><strong>${escapeHTML(topic.title)}</strong>
-      <span class="topic-status">${escapeHTML(topic.status)}</span><span class="topic-scope">${escapeHTML(topic.scope)}</span>
+      <span class="topic-status">${topic.id==="A06"?"":escapeHTML(topic.status)}</span><span class="topic-scope">${escapeHTML(topic.scope)}</span>
       <span class="topic-arrow" aria-hidden="true">↗</span>
     </a></li>`).join("")}</ul>` : ""}
     ${keys.length ? `<div class="source-files">${fileCards(keys)}</div>` : ""}${extras}
@@ -263,8 +263,8 @@ function topicScreen(id) {
   return `<div class="breadcrumb"><a href="#home">홈</a><span aria-hidden="true">/</span><a href="#analysis/${group[0]}">${group[1]}</a></div>
     ${insightCard(data)}
     ${localNav("analysis", group[0])}
-    <header class="page-header"><p class="eyebrow"><span></span> ${id} · ${escapeHTML(topic.status)}</p>
-      <h1>${escapeHTML(topic.title)}</h1><p>${escapeHTML(topic.scope)}</p><div class="related">${link(source, "원본의 방법과 범위 보기")}</div></header>
+    <header class="page-header"><p class="eyebrow"><span></span> ${id}${id==="A06"?"":" · "+escapeHTML(topic.status)}</p>
+      <h1>${escapeHTML(topic.title)}</h1><details class="topic-read"><summary>해석 방법</summary><p>${escapeHTML(AnalysisHelp.topic(topic))}</p></details><p>${escapeHTML(topic.scope)}</p><div class="related">${link(source, "원본의 방법과 범위 보기")}</div></header>
     <div class="topic-detail"><section class="panel topic-tables"><h2>원본 분석 수치</h2>
       ${hasEvidence ? tableIds.map(tableMarkup).join("") : '<p class="empty">아직 연결된 수치표가 없는 주제입니다. 자료를 확보한 뒤 운영 판단에 반영하세요.</p>'}</section>
     </div>`;

@@ -25,7 +25,7 @@ const pulseScreens = {
     action: "두 반경에서 공통으로 부족이 반복되는 대여소부터, 출입구별 보행 동선과 도착 시간대의 재고를 점검하세요.",
     check: "포함 대여소, 유효 재고 관측과 보행 경로",
     next: ["#view=inventory","대여소별 권장 재고 보기"] },
-  map: { title: "지도 시간 개선형", href: "#view=workbench&section=map", legacy: "지도·시간 드릴다운",
+  map: { title: "대여소 진단과 공급 지도", href: "#view=workbench&section=map", legacy: "지도·시간 드릴다운",
     evidence: "같은 날짜와 시각의 대여소별 재고를 비교할 수 있습니다.",
     action: "0대가 모인 곳에서 가까운 대여소의 잔량을 확인하고, 공급 후보는 자체 대여 수요를 남길 수 있는 곳부터 검토하세요.",
     check: "동일 정시 관측 여부, 공급지 잔량, 실제 이동 경로",
@@ -60,9 +60,9 @@ const pulseScreens = {
     action: "한 방향의 출발 피크에 0대나 권장 미달이 반복되는 대여소·시각을 골라 사전 배치 후보로 점검하세요.",
     check: "점검 시간의 실제 대여 실패와 주변 대여소 재고",
     next: ["#view=inventory","대여소별 배치 기준 확인"] },
-  presentation: { title: "발표 수치 검증", href: "#view=presentation", legacy: "발표 근거·수치 검증",
-    evidence: "발표 수치 대조표에 원자료로 확인된 값, 분모가 다른 값, 모형 원표가 필요한 값이 표시됩니다.",
-    action: "발표에서 수치를 인용할 때 기간·분모를 먼저 맞추고, 모형 결과에는 가정과 검증 대기 상태를 함께 적으세요.",
+  presentation: { title: "세부 근거표", href: "#view=presentation", legacy: "집계 근거·수치 검증",
+    evidence: "수치 대조표에 원자료로 확인된 값, 분모가 다른 값, 모형 원표가 필요한 값이 표시됩니다.",
+    action: "수치를 비교할 때 기간·분모를 먼저 맞추고, 모형 결과에는 가정과 검증 대기 상태를 함께 적으세요.",
     check: "2월 권종별 시간대 파일, 91일 모형 원표, 셔틀 정류장 근거",
     next: ["#view=presentation&topic=checks","슬라이드별 수치 대조"] },
   simulation: { title: "시민 재배치 효과 모의", href: "#view=workbench&section=simulation", legacy: "시민 재배치 모의 이용자 시뮬레이션",
@@ -84,7 +84,7 @@ const pulseScreens = {
     evidence: "원천별 적재 정보와 분석 스크립트를 통해 자료 범위와 버전을 확인할 수 있습니다.",
     action: "결과를 재현할 때 원본 파일과 SQL의 버전, 수록기간·단위를 기록하고 같은 조건으로 집계하세요.",
     check: "누락 일자, 표본 수, 원천별 교차 집계",
-    next: ["#view=presentation&topic=checks","발표 근거 적용 예시"] },
+    next: ["#view=presentation&topic=checks","집계 근거 적용 예시"] },
 };
 
 const pulseInsights = {
@@ -168,7 +168,9 @@ function renderPulseAdvice(key, params) {
   }
   const context = [key, params.get("doc"), presentationTopic].join("/");
   if (box.dataset.context !== context) {
-    box.querySelector("details").open = false;
+    const detail = box.querySelector("details");
+    detail.open = ["access","weather","inventory","date"].includes(key);
+    detail.querySelector("summary").textContent = detail.open ? "해석과 제언" : "더보기";
     box.dataset.context = context;
   }
   setPulseInsights(box, flow?.insights ?? pulsePresentationInsights[presentationTopic] ?? pulseInsights[key], data);

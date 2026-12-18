@@ -1,5 +1,5 @@
 "use strict";
-const {stations,city,stationMonths,week,quality,shardSize}=window.pulseBalance;
+const {stations,city,stationMonths,week,daily,dailyThresholds,quality,shardSize}=window.pulseBalance;
 const el=id=>document.getElementById(id);
 const nf=new Intl.NumberFormat("ko-KR");
 const n=value=>nf.format(value);
@@ -32,6 +32,108 @@ function button(text,cb){
   element.type="button";
   element.addEventListener("click",cb);
   return element;
+}
+function dailyFilters(){
+  return {minimum:+el("daily-minimum").value,direction:el("daily-direction").value};
+}
+function currentDays({minimum,direction}){
+  const offset=dailyThresholds.indexOf(minimum)*3;
+  const days=state.month ? daily.filter(([date])=>Number(date.slice(5,7))===state.month) : daily;
+  return days.map(([date,compared,counts])=>{
+    const [total,extra,missing]=counts?.slice(offset,offset+3)??[null,null,null];
+    if(direction==="extra")return [date,compared,extra];
+    if(direction==="missing")return [date,compared,missing];
+    return [date,compared,total,extra,missing];
+  });
+}
+function dailyHeadings({minimum,direction}){
+  const extra="실제가 "+minimum+"대 이상 많음";
+  const missing="실제가 "+minimum+"대 이상 적음";
+  const count=direction==="both"?[minimum+"대 이상 차이",extra,missing]:[direction==="extra"?extra:missing];
+  return ["날짜 (KST)",...count,"비교 가능 대여소","비교 가능 중 비율"];
+}
+function showDailyChart(days,peak){
+  const scale=peak?.[2]??0;
+  const chartScale=el("daily-chart-scale");
+  if(!peak)chartScale.textContent="비교 가능한 날짜가 없습니다.";
+  else if(!scale)chartScale.textContent="조건 충족 0곳 · 회색은 비교 불가";
+  else chartScale.textContent="0~"+n(scale)+"곳 · 진한 막대는 최다 날짜 · 회색은 비교 불가";
+  const groups=new Map();
+  for(const row of days){
+    const date=new Date(row[0]+"T00:00:00Z");
+    const key=state.month?Math.floor((date.getUTCDate()-1)/7)*7+1:date.getUTCMonth()+1;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(row);
+  }
+  const chart=el("daily-chart");
+  chart.classList.toggle("daily-chart-year",!state.month);
+  chart.replaceChildren(...Array.from(groups,([key,rows])=>{
+    const group=node("div",undefined,"daily-chart-group");
+    group.style.flexGrow=String(rows.length);
+    const bars=node("div",undefined,"daily-chart-bars");
+    bars.append(...rows.map(([date,,count])=>{
+      const bar=node("div",undefined,"daily-chart-day");
+      const fill=node("span",undefined,count===null?"daily-chart-missing":date===peak?.[0]?"daily-chart-peak":"");
+      fill.style.height=count===null?"9px":100*count/Math.max(1,scale)+"%";
+      bar.title=date+" · "+(count===null?"비교 불가":n(count)+"곳");
+      bar.append(fill);
+      return bar;
+    }));
+    group.append(bars,node("span",state.month?key+"일":key+"월","daily-chart-tick"));
+    return group;
+  }));
+}
+function sortedDays(days){
+  if(el("daily-sort").value==="date")return days;
+  return [...days].sort((a,b)=>(b[2]??-1)-(a[2]??-1)||a[0].localeCompare(b[0]));
+}
+function showDailyTable(filters,days){
+  el("daily-head").replaceChildren(...dailyHeadings(filters).map(text=>{
+    const cell=node("th",text);
+    cell.scope="col";
+    return cell;
+  }));
+  el("daily-data").replaceChildren(...sortedDays(days).map(([date,compared,total,...breakdown])=>{
+    const row=node("tr");
+    const day=node("th",date);
+    day.scope="row";
+    row.append(day,node("td",total===null?"—":n(total)+"곳","daily-total"),
+      ...breakdown.map(value=>node("td",value===null?"—":n(value)+"곳")),
+      node("td",n(compared)+"곳"),node("td",pct(total,compared)));
+    return row;
+  }));
+  el("daily-data").closest(".daily-table").scrollTop=0;
+}
+function showDaily(){
+  const filters=dailyFilters();
+  const {minimum,direction}=filters;
+  const days=currentDays(filters);
+  const rule=direction==="both" ? "재고 차이가 +"+minimum+"대 이상 또는 −"+minimum+"대 이하"
+    : direction==="extra" ? "실제 재고가 예상보다 "+minimum+"대 이상 많았던"
+    : "실제 재고가 예상보다 "+minimum+"대 이상 적었던";
+  el("daily-rule").textContent="한 시간이라도 "+rule+(direction==="both"?"였던":"")+" 대여소를 날짜별로 한 번씩 셉니다. 날짜는 구간 시작 시각(KST) 기준입니다.";
+  const comparedDays=days.filter(([,compared])=>compared>0);
+  const peak=comparedDays.reduce((best,day)=>!best||day[2]>best[2]?day:best,null);
+  const mean=comparedDays.length&&comparedDays.reduce((total,day)=>total+day[2],0)/comparedDays.length;
+  let concentration="";
+  if(!state.month&&comparedDays.length){
+    const monthly=new Map();
+    for(const [date,,count] of comparedDays){
+      const month=Number(date.slice(5,7));
+      const totals=monthly.get(month)??{sum:0,days:0};
+      totals.sum+=count;
+      totals.days++;
+      monthly.set(month,totals);
+    }
+    const [month,average]=[...monthly].map(([m,{sum,days}])=>[m,sum/days]).sort((a,b)=>b[1]-a[1])[0];
+    concentration=" · 월별 일평균 최고 "+month+"월 "+n(Math.round(average*10)/10)+"곳";
+  }
+  const summary=el("daily-summary");
+  if(!peak)summary.textContent="선택 기간에 비교 가능한 정시 재고 구간이 없습니다.";
+  else if(!peak[2])summary.textContent="선택 조건에 해당하는 대여소가 없습니다.";
+  else summary.textContent="비교 가능 "+n(comparedDays.length)+"/"+n(days.length)+"일 · 일평균 "+n(Math.round(mean*10)/10)+"곳 · 최다 "+peak[0]+" "+n(peak[2])+"곳"+concentration;
+  showDailyChart(days,peak);
+  showDailyTable(filters,days);
 }
 function showCity(){
   const [valid,unequal,,,plus,minus,five,ten]=citySums[state.month];
@@ -188,22 +290,37 @@ function changeMonth(){
   el("date").value="";
   state.rankPage=0;
   state.detailPage=0;
-  showCity();renderRanking(true);renderDetail();
+  showDaily();showCity();renderRanking(true);renderDetail();
 }
 for(let month=1;month<=12;month++)el("month").append(new Option(month+"월",month));
+for(const minimum of dailyThresholds)el("daily-minimum").append(new Option(minimum+"대 이상",minimum,false,minimum===3));
 for(const name of [...new Set(stations.map(row=>row[2]??"미연결"))].sort((a,b)=>a.localeCompare(b,"ko")))el("district").append(new Option(name,name));
 el("month").addEventListener("change",changeMonth);
+for(const id of ["daily-minimum","daily-direction"])el(id).addEventListener("change",showDaily);
+el("daily-sort").addEventListener("change",()=>{
+  const filters=dailyFilters();
+  showDailyTable(filters,currentDays(filters));
+});
 for(const id of ["search","district","rank-by"])el(id).addEventListener(id==="search"?"input":"change",()=>{state.rankPage=0;renderRanking(true);});
 for(const id of ["date","sign","minimum","detail-sort"])el(id).addEventListener("change",()=>{state.detailPage=0;renderDetail();});
 for(const [prefix,draw] of [["rank",renderRanking],["detail",renderDetail]]){
   for(const [dir,amount] of [["prev",-1],["next",1]])el(prefix+"-"+dir).addEventListener("click",()=>{state[prefix+"Page"]+=amount;draw();});
 }
+function downloadCSV(filename,rows){
+  const url=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"}));
+  const a=node("a");a.href=url;a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 el("export").addEventListener("click",()=>{
   const [code]=stations[state.station];
   const rows=[["대여소번호","KST 시작","시작 재고","다음 재고","대여","반납","거래 기준 예상 재고","차이"],...state.filtered.map(r=>[code,label(r.slot),r.start,r.end,r.rent,r.returned,r.expected,r.delta])];
-  const url=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"}));
-  const a=node("a");a.href=url;a.download="stock-balance-"+code+".csv";a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  downloadCSV("stock-balance-"+code+".csv",rows);
+});
+el("daily-export").addEventListener("click",()=>{
+  const filters=dailyFilters();
+  const rows=sortedDays(currentDays(filters)).map(([date,compared,total,...breakdown])=>[date,total,...breakdown,compared,compared?pct(total,compared):""]);
+  const period=state.month?"2025-"+String(state.month).padStart(2,"0"):"2025";
+  downloadCSV("stock-balance-daily-"+period+"-"+filters.minimum+"-"+filters.direction+".csv",[dailyHeadings(filters),...rows]);
 });
 function showHeat(){
   const dayNames=["월","화","수","목","금","토","일"];
@@ -239,6 +356,14 @@ function showHeat(){
 
 const [observed,duplicate,invalid]=quality;
 el("quality").textContent="정시 재고 키 "+n(observed)+"개 가운데 중복 키 "+n(duplicate)+"개와 값이 유효하지 않은 단일 키 "+n(invalid)+"개를 비교에 사용하지 않았습니다. "+n(stations.length)+"곳의 재고 키를 검토했습니다.";
+showDaily();
 showCity();
 showHeat();
-renderRanking(true);
+const requestParams=new URLSearchParams(location.search);
+const requestedStation=stations.findIndex(([id])=>id===requestParams.get('station'));
+if(requestedStation>=0){
+  el('search').value=stations[requestedStation][0];
+  if(/^2025-\d{2}-\d{2}$/.test(requestParams.get('date')))el('date').value=requestParams.get('date');
+  selectStation(requestedStation).then(()=>el('detail').scrollIntoView({block:'start'}));
+  renderRanking();
+}else renderRanking(true);

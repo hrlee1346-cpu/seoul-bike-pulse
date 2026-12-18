@@ -81,6 +81,28 @@ def summaries(keys):
 city=summaries("month")
 station=summaries("i,month")
 week=summaries("isodow(ts),hour(ts)")
+daily_thresholds = (1, 2, 3, 5, 10, 20, 50)
+daily_counts = ",\n       ".join(
+    f"count_if(greatest(extra, missing)>={threshold}), "
+    f"count_if(extra>={threshold}), count_if(missing>={threshold})"
+    for threshold in daily_thresholds
+)
+daily = db.execute(f"""
+WITH station_days AS (
+  SELECT ts::DATE AS day, i,
+         max(residual) AS extra, max(-residual) AS missing
+  FROM aligned GROUP BY 1,2
+), totals AS (
+  SELECT day, count(*) AS compared, [{daily_counts}] AS counts
+  FROM station_days GROUP BY day
+)
+SELECT strftime(calendar.day, '%Y-%m-%d'), coalesce(compared,0),
+       counts
+FROM generate_series(DATE '2025-01-01', DATE '2025-12-31', INTERVAL '1 day') AS calendar(day)
+LEFT JOIN totals ON totals.day=calendar.day
+ORDER BY calendar.day
+""").fetchall()
+assert len(daily)==365
 assert sum(r[1] for r in city)==sum(r[2] for r in station)==sum(r[2] for r in week)
 assert sum(r[2] for r in city)==sum(r[3] for r in station)
 print("City monthly",city,flush=True)
@@ -113,7 +135,8 @@ with tempfile.TemporaryDirectory() as folder:
             shard=base//size
             (data/f"{shard}.js").write_text(f'window.registerBalanceShard({shard},"{encoded}");\n')
         assert current is None and written==sum(r[2] for r in city)
-payload={"stations":catalog,"city":city,"stationMonths":station,"week":week,"quality":quality,"shardSize":size}
+payload={"stations":catalog,"city":city,"stationMonths":station,"week":week,"daily":daily,
+         "dailyThresholds":daily_thresholds,"quality":quality,"shardSize":size}
 (out/"summary.js").write_text("window.pulseBalance="+json.dumps(payload,ensure_ascii=False,separators=(",",":"))+";\n")
 print(f"{len(catalog)} stations and {written:,} nonzero residual records exported.",flush=True)
 
