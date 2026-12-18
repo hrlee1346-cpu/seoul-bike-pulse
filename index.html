@@ -715,7 +715,12 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 <script src="navigation/magok-map.js"></script>
 <script src="navigation/morning.js"></script>
 <link rel="stylesheet" href="navigation/reader.css">
+<script src="navigation/access-sites.js"></script>
+<script src="navigation/detail-tables.js"></script>
 <script src="navigation/reader.js"></script>
+<link rel="stylesheet" href="navigation/a1-pilot.css">
+<script src="navigation/analysis-path.js"></script>
+<script src="navigation/a1-pilot.js"></script>
 <script src="navigation/briefing.js"></script>
 <script src="navigation/sections.js" defer></script>
 </head>
@@ -767,11 +772,11 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 </div>
 
 <aside id="diagnosisTour" aria-label="수급 불균형 진단 · 4분" hidden></aside>
-<section id="reader" hidden aria-label="분석 요약"></section>
 <nav id="analysisJump" class="lens-nav" aria-label="현재 화면의 분석 영역" hidden></nav>
+<section id="reader" hidden aria-label="분석 요약"></section>
 <main class="shell" id="pulseMain">
 <div id="a5Intro" hidden>
-  <p class="a5-lead">같은 자전거의 반납 장소와 다음 대여 장소가 다르면 이동 후보로 셉니다. 트럭 한 대가 여러 자전거를 옮길 수 있어 후보 수와 운행 횟수는 다릅니다.</p>
+  <p class="a5-lead">시민이 빌려 이동한 기록은 <a href="#view=briefing&page=A5&tab=round">왕복 후보</a>와 <a href="#view=briefing&page=A5&tab=pair">특정 경로 이동</a>에서 비교하세요. 같은 자전거의 반납 장소와 다음 대여 장소가 다르면 이동 후보로 셉니다. 트럭 한 대가 여러 자전거를 옮길 수 있어 후보 수와 운행 횟수는 다릅니다.</p>
   <p id="a5BasisNote" hidden>1시간 이내 조건은 시간대별 집계에만 있습니다. 상세 경로는 아래 위치 변경 후보의 기준을 적용합니다.</p>
   <details class="a5-method">
     <summary>자전거가 옮겨졌는지 확인하는 방법</summary>
@@ -868,11 +873,13 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 </div>
 <div class="access-layout">
 <div class="access-box"><div class="heading"><h3 id="accessAreaLabel">서울 전체 · 반경별 대체</h3><span id="accessBasis" class="small"></span></div>
+<p class="small" id="accessDenominator">서울 연간 기준 · 500m를 판정한 단기 0대 1,906,365회 중 대체 가능 74.98%, 불가 25.02%입니다. 아래 막대는 세 거리 모두 판정된 표본만 비교합니다.</p>
 <div id="accessBars" class="access-bars"></div>
 <div id="accessSteps" class="access-steps"></div>
 <p id="accessDetail" data-pulse-note hidden class="small access-insight" aria-live="polite"></p></div>
 <figure class="access-box"><div class="dashboard-heading-help"><h3>자치구별 0대율 × 1km 대체 없음률</h3><span data-dashboard-help="rankScatter"></span></div><canvas class="access-scatter" id="accessScatter" role="img" aria-label="가로축 0대율, 세로축 1km 대체 없음률, 점은 자치구"></canvas><figcaption id="accessScatterNote" class="small">점을 누르면 선택 자치구의 반경별 비교가 열립니다.</figcaption></figure>
 </div>
+<section id="accessSites" class="access-box" aria-labelledby="asTitle"></section>
 <div class="heading"><div class="dashboard-heading-help"><h3>25개 자치구 비교</h3><span data-dashboard-help="districtMap"></span></div><span class="small">자치구 이름을 누르면 반경별 지표와 대여소 목록이 바뀝니다.</span></div>
 <div id="accessRank" class="table access-rank"></div>
 <section id="jungPanel" class="access-box jung-panel" aria-labelledby="jungTitle" hidden>
@@ -993,6 +1000,8 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
     <span class="small">D01~D09</span>
   </div>
   <p class="small">D01~D07은 수집 자료, D08·D09는 파생표입니다. 자료명을 선택하면 열 정의와 누락 구간을 볼 수 있습니다.</p>
+  <p><a href="docs/align-2025.html">발표자료·보고서·대시보드 기준표 →</a>　<a href="docs/seoul-bike-2025.zip" download>가공 결과와 계산 방법 ↓</a></p>
+  <div id="sourceBrief"></div>
   <div class="table pulse-coverage-table" id="pulseCoverageTable"></div>
   <div id="sourceExtras"></div>
 </section>
@@ -1340,7 +1349,7 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
        <p>이 분류에서 일평균 대여는 31.5% 적었습니다. 계절·요일 등을 통제한 효과나 유실된 대여량을 추정하려면 별도의 비교 설계가 필요합니다. 사업안의 97일과 467만 건에는 해당 분류·추정식이 필요합니다.</p>
        <p>2월은 대여이력 1,629,474건, 서울시 월별 이용정보 1,629,540건, 일별 공개파일 1,582,385건입니다. 월별 대여 차트는 D01을 사용했습니다.</p></div></div></section><section class="panel presentation-block" id="presentation-passes"><header><div><h2>정기권 이용 비중과 시간대</h2></div><a href="#view=hub">개별 역권 화면 열기</a></header>
        <dl class="presentation-kpis"><div><dt>연간 정기권 이용 비중 · 12개월</dt><dd>83.40%</dd></div><div><dt>월–금 08시 정기권 비중 · 11개월</dt><dd>94.25%</dd></div></dl>
-       <p>연간 분모는 월별 이용정보 37,373,054건이며, 정기권은 31,168,924건입니다. 아래 차트는 2월을 제외한 월–금 241일의 이용 건수 합계입니다. 이용 횟수로 결제액·고유 구매자 수·통근 목적을 확인할 수 없습니다.</p>
+       <p>연간 분모는 월별 이용정보 37,373,054건이며, 정기권은 31,168,924건입니다. 아래 차트는 2월을 제외한 월–금 241일의 이용 건수 합계입니다. 같은 11개월 기준 전체 이용권은 08시 2,522,704건, 18시 2,881,122건이고 대여 이력은 각각 2,522,860건과 2,881,128건입니다. 이용 횟수로 결제액·고유 구매자 수·통근 목적을 확인할 수 없습니다.</p>
        <h3>월–금 시간대별 대여 · 만 건</h3><p class="presentation-legend"><span class="presentation-key"><i></i>정기권</span> <span class="presentation-key other"><i></i>기타 이용권</span></p><div class="presentation-hourly" role="group" aria-label="월요일부터 금요일까지 시간대별 권종 이용 합계"><div class="presentation-axis" aria-hidden="true"><span>300</span><span>225</span><span>150</span><span>75</span><span>0</span></div><div class="presentation-plot"><div class="presentation-hour" title="00시 · 정기권 362,919건 · 기타 112,115건" aria-label="00시 · 정기권 362,919건 · 기타 112,115건" role="img"><i style="height:12.0973%"></i><i style="height:3.7372%"></i></div><div class="presentation-hour" title="01시 · 정기권 244,907건 · 기타 80,104건" aria-label="01시 · 정기권 244,907건 · 기타 80,104건" role="img"><i style="height:8.1636%"></i><i style="height:2.6701%"></i></div><div class="presentation-hour" title="02시 · 정기권 165,122건 · 기타 48,405건" aria-label="02시 · 정기권 165,122건 · 기타 48,405건" role="img"><i style="height:5.5041%"></i><i style="height:1.6135%"></i></div><div class="presentation-hour" title="03시 · 정기권 126,811건 · 기타 31,742건" aria-label="03시 · 정기권 126,811건 · 기타 31,742건" role="img"><i style="height:4.2270%"></i><i style="height:1.0581%"></i></div><div class="presentation-hour" title="04시 · 정기권 126,503건 · 기타 21,200건" aria-label="04시 · 정기권 126,503건 · 기타 21,200건" role="img"><i style="height:4.2168%"></i><i style="height:0.7067%"></i></div><div class="presentation-hour" title="05시 · 정기권 307,833건 · 기타 20,479건" aria-label="05시 · 정기권 307,833건 · 기타 20,479건" role="img"><i style="height:10.2611%"></i><i style="height:0.6826%"></i></div><div class="presentation-hour" title="06시 · 정기권 704,784건 · 기타 33,118건" aria-label="06시 · 정기권 704,784건 · 기타 33,118건" role="img"><i style="height:23.4928%"></i><i style="height:1.1039%"></i></div><div class="presentation-hour" title="07시 · 정기권 1,687,361건 · 기타 100,141건" aria-label="07시 · 정기권 1,687,361건 · 기타 100,141건" role="img"><i style="height:56.2454%"></i><i style="height:3.3380%"></i></div><div class="presentation-hour" title="08시 · 정기권 2,377,618건 · 기타 145,086건" aria-label="08시 · 정기권 2,377,618건 · 기타 145,086건" role="img"><i style="height:79.2539%"></i><i style="height:4.8362%"></i></div><div class="presentation-hour" title="09시 · 정기권 1,128,775건 · 기타 112,738건" aria-label="09시 · 정기권 1,128,775건 · 기타 112,738건" role="img"><i style="height:37.6258%"></i><i style="height:3.7579%"></i></div><div class="presentation-hour" title="10시 · 정기권 747,310건 · 기타 110,890건" aria-label="10시 · 정기권 747,310건 · 기타 110,890건" role="img"><i style="height:24.9103%"></i><i style="height:3.6963%"></i></div><div class="presentation-hour" title="11시 · 정기권 854,931건 · 기타 144,453건" aria-label="11시 · 정기권 854,931건 · 기타 144,453건" role="img"><i style="height:28.4977%"></i><i style="height:4.8151%"></i></div><div class="presentation-hour" title="12시 · 정기권 896,714건 · 기타 161,188건" aria-label="12시 · 정기권 896,714건 · 기타 161,188건" role="img"><i style="height:29.8905%"></i><i style="height:5.3729%"></i></div><div class="presentation-hour" title="13시 · 정기권 853,782건 · 기타 171,243건" aria-label="13시 · 정기권 853,782건 · 기타 171,243건" role="img"><i style="height:28.4594%"></i><i style="height:5.7081%"></i></div><div class="presentation-hour" title="14시 · 정기권 857,048건 · 기타 186,913건" aria-label="14시 · 정기권 857,048건 · 기타 186,913건" role="img"><i style="height:28.5683%"></i><i style="height:6.2304%"></i></div><div class="presentation-hour" title="15시 · 정기권 991,005건 · 기타 219,505건" aria-label="15시 · 정기권 991,005건 · 기타 219,505건" role="img"><i style="height:33.0335%"></i><i style="height:7.3168%"></i></div><div class="presentation-hour" title="16시 · 정기권 1,299,895건 · 기타 260,016건" aria-label="16시 · 정기권 1,299,895건 · 기타 260,016건" role="img"><i style="height:43.3298%"></i><i style="height:8.6672%"></i></div><div class="presentation-hour" title="17시 · 정기권 1,968,768건 · 기타 315,821건" aria-label="17시 · 정기권 1,968,768건 · 기타 315,821건" role="img"><i style="height:65.6256%"></i><i style="height:10.5274%"></i></div><div class="presentation-hour" title="18시 · 정기권 2,509,686건 · 기타 371,436건" aria-label="18시 · 정기권 2,509,686건 · 기타 371,436건" role="img"><i style="height:83.6562%"></i><i style="height:12.3812%"></i></div><div class="presentation-hour" title="19시 · 정기권 1,544,827건 · 기타 293,807건" aria-label="19시 · 정기권 1,544,827건 · 기타 293,807건" role="img"><i style="height:51.4942%"></i><i style="height:9.7936%"></i></div><div class="presentation-hour" title="20시 · 정기권 1,231,112건 · 기타 266,254건" aria-label="20시 · 정기권 1,231,112건 · 기타 266,254건" role="img"><i style="height:41.0371%"></i><i style="height:8.8751%"></i></div><div class="presentation-hour" title="21시 · 정기권 1,107,501건 · 기타 244,026건" aria-label="21시 · 정기권 1,107,501건 · 기타 244,026건" role="img"><i style="height:36.9167%"></i><i style="height:8.1342%"></i></div><div class="presentation-hour" title="22시 · 정기권 918,487건 · 기타 199,603건" aria-label="22시 · 정기권 918,487건 · 기타 199,603건" role="img"><i style="height:30.6162%"></i><i style="height:6.6534%"></i></div><div class="presentation-hour" title="23시 · 정기권 550,509건 · 기타 129,507건" aria-label="23시 · 정기권 550,509건 · 기타 129,507건" role="img"><i style="height:18.3503%"></i><i style="height:4.3169%"></i></div></div><div class="presentation-ticks" aria-hidden="true"><span style="grid-column:1">00</span><span style="grid-column:4">03</span><span style="grid-column:7">06</span><span style="grid-column:10">09</span><span style="grid-column:13">12</span><span style="grid-column:16">15</span><span style="grid-column:19">18</span><span style="grid-column:22">21</span></div></div>
        <details open><summary>시간대별 수치와 월별 수집 범위</summary>
        <div class="presentation-table" role="region" aria-label="월–금 · 11개월 시간대별 이용" tabindex="0"><table><caption>월–금 · 11개월 시간대별 이용</caption><thead><tr><th scope="col">시각</th><th scope="col">정기권</th><th scope="col">기타 이용권</th><th scope="col">정기권 비중</th></tr></thead><tbody><tr><th scope="row">00시</th><td>362,919</td><td>112,115</td><td>76.40%</td></tr><tr><th scope="row">01시</th><td>244,907</td><td>80,104</td><td>75.35%</td></tr><tr><th scope="row">02시</th><td>165,122</td><td>48,405</td><td>77.33%</td></tr><tr><th scope="row">03시</th><td>126,811</td><td>31,742</td><td>79.98%</td></tr><tr><th scope="row">04시</th><td>126,503</td><td>21,200</td><td>85.65%</td></tr><tr><th scope="row">05시</th><td>307,833</td><td>20,479</td><td>93.76%</td></tr><tr><th scope="row">06시</th><td>704,784</td><td>33,118</td><td>95.51%</td></tr><tr><th scope="row">07시</th><td>1,687,361</td><td>100,141</td><td>94.40%</td></tr><tr><th scope="row">08시</th><td>2,377,618</td><td>145,086</td><td>94.25%</td></tr><tr><th scope="row">09시</th><td>1,128,775</td><td>112,738</td><td>90.92%</td></tr><tr><th scope="row">10시</th><td>747,310</td><td>110,890</td><td>87.08%</td></tr><tr><th scope="row">11시</th><td>854,931</td><td>144,453</td><td>85.55%</td></tr><tr><th scope="row">12시</th><td>896,714</td><td>161,188</td><td>84.76%</td></tr><tr><th scope="row">13시</th><td>853,782</td><td>171,243</td><td>83.29%</td></tr><tr><th scope="row">14시</th><td>857,048</td><td>186,913</td><td>82.10%</td></tr><tr><th scope="row">15시</th><td>991,005</td><td>219,505</td><td>81.87%</td></tr><tr><th scope="row">16시</th><td>1,299,895</td><td>260,016</td><td>83.33%</td></tr><tr><th scope="row">17시</th><td>1,968,768</td><td>315,821</td><td>86.18%</td></tr><tr><th scope="row">18시</th><td>2,509,686</td><td>371,436</td><td>87.11%</td></tr><tr><th scope="row">19시</th><td>1,544,827</td><td>293,807</td><td>84.02%</td></tr><tr><th scope="row">20시</th><td>1,231,112</td><td>266,254</td><td>82.22%</td></tr><tr><th scope="row">21시</th><td>1,107,501</td><td>244,026</td><td>81.94%</td></tr><tr><th scope="row">22시</th><td>918,487</td><td>199,603</td><td>82.15%</td></tr><tr><th scope="row">23시</th><td>550,509</td><td>129,507</td><td>80.96%</td></tr></tbody></table></div>
@@ -1350,7 +1359,7 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
        <p>기존 모의 화면은 반납 위치를 바꿀 때의 조건을 탐색할 수 있습니다. 사업안의 참여율별 효과, 거치대 이전, 기업권 확대 효과를 재현하려면 사업안에 사용한 시나리오 원표가 필요합니다.</p>
        <ul><li>시민 재배치·거치대 이전은 91일 검증 구간과 참여율·추천 거리·초기 재고·거치대 상한을 맞춰 비교합니다.</li>
        <li>인력·트럭 절감은 근무표, 임금·차량 원장, 재배치 작업량에 연결합니다. 연 24.4억 원은 기본 시나리오의 기대값입니다.</li>
-       <li>기업권의 92% 접근·44% 만차는 LG전자 정류장 위치·운행 시각과 당시 반납공간 자료로 재검증해야 합니다. 셔틀 1억 원을 가정하면 기본형은 30%, 관리형은 54%입니다.</li></ul></section><section class="panel presentation-block" id="presentation-checks"><header><div><h2>사업안 수치 대조표</h2></div><a href="#view=workbench&amp;section=reports">보고서·사업성 열기</a></header><div class="presentation-table" role="region" aria-label="사업안 주장과 대조 결과" tabindex="0"><table><caption>사업안 주장과 대조 결과</caption><thead><tr><th scope="col">슬라이드</th><th scope="col">판정</th><th scope="col">사업안 수치 또는 주장</th><th scope="col">확인값 / 추가 근거</th></tr></thead><tbody><tr><th scope="row">2·3</th><td>외부 근거</td><td>연도별 적자·요금·광고·설문</td><td>서울시 공식 요금은 확인. 적자는 기간이 다른 공단 자료 인용 보도. 광고 공모 결과·설문 표본·공단 결산 원표 필요</td></tr><tr><th scope="row">4·22</th><td>확인</td><td>연 대여 3,737만, 0대율 10.69%, 9월 12.66%</td><td>37,372,654건, 10.69%, 9월 12.66%</td></tr><tr><th scope="row">6</th><td>모형 원표 필요</td><td>못 탐 339만, 넘침 349만, 출퇴근 45%, 220곳에 35%</td><td>기존 화면의 정시 재고 관측과 별도로 91일 모형의 시간·대여소별 출력을 확인해야 함</td></tr><tr><th scope="row">7</th><td>분모 명시</td><td>근접 평균 188m, 700m 내 99.7%</td><td>700m 내 후보가 있는 2,790곳 평균 187.7m, 전체 2,799곳 평균 189.9m</td></tr><tr><th scope="row">8</th><td>일부 확인</td><td>칸당 이용 22배, 상위 10% 넘침 39%</td><td>칸당 대여량 기준 분위로 22배 재현. 넘침 39%는 동일 모형의 대여소별 출력 필요</td></tr><tr><th scope="row">9</th><td>원천 차이</td><td>2월 158만, 악천후 97일·감소 40%·467만</td><td>2월 D01 1,629,474건, 월별 1,629,540건, 일별 1,582,385건. 악천후 분류·추정식 필요</td></tr><tr><th scope="row">10·18</th><td>일부 확인</td><td>연간 정기권 83%, 월–금 08시 94%, 08시 243만·18시 256만</td><td>연간 83.40%. 비교 가능한 11개월에서 08시 94.25%, 08시 2,377,618건·18시 2,509,686건. 2월 시간대 미확보</td></tr><tr><th scope="row">13</th><td>관측·가정 구분</td><td>신도림역 3번출구 시작 15대, 27대 넘침</td><td>08시 정시 58대·대여 12건·반납 39건. 시작 15대와 넘침 27대는 사업안 모형의 조건·산출값</td></tr><tr><th scope="row">14~15</th><td>모형 원표 필요</td><td>참여 35%·재배치 효과, 거치대 이전 효과</td><td>참여율·이동 거리·추천 후보·배치별 결과 파일을 확보해 동일 조건으로 재현</td></tr><tr><th scope="row">16~21</th><td>가정·재검산</td><td>절감 23.4억, LG 92%·44%, 관리형이 셔틀의 절반 이하</td><td>17쪽 표시 항목 합계 23.3억. 18쪽 예시의 기본형 30%, 관리형 54%. LG 정류장 원표 필요</td></tr><tr><th scope="row">23</th><td>분모 명시</td><td>300m 31.3%, 500m 55.3%, 대체 없음 25.0%</td><td>500m 없음은 전체 0대 중 18.45%, 단기 판정 가능 중 25.02%. 장기 0대 비중 25.00%</td></tr><tr><th scope="row">24~30</th><td>가정·재검산</td><td>매일 자동 갱신, 연 순개선 24.4억과 5.4개월</td><td>2025년 고정 집계. 실제 운영 갱신·비용 절감은 시범 자료 필요. 모형 입력 기준 단순 회수 5.41개월. 회당 290→234원은 연도·대여 건수 분모가 필요</td></tr></tbody></table></div><p class="presentation-link-list"><a href="https://news.seoul.go.kr/traffic/archives/33719" target="_blank" rel="noopener">서울시 공식 요금</a><a href="https://www.newsis.com/view/NISX20250904_0003315987" target="_blank" rel="noopener">공단 자료 인용 적자 보도</a></p></section>
+       <li>기업권의 92% 접근·44% 만차는 LG전자 정류장 위치·운행 시각과 당시 반납공간 자료로 재검증해야 합니다. 셔틀 1억 원을 가정하면 기본형은 30%, 관리형은 54%입니다.</li></ul></section><section class="panel presentation-block" id="presentation-checks"><header><div><h2>사업안 수치 대조표</h2></div><a href="#view=workbench&amp;section=reports">보고서·사업성 열기</a></header><div class="presentation-table" role="region" aria-label="사업안 주장과 대조 결과" tabindex="0"><table><caption>사업안 주장과 대조 결과</caption><thead><tr><th scope="col">슬라이드</th><th scope="col">판정</th><th scope="col">사업안 수치 또는 주장</th><th scope="col">확인값 / 추가 근거</th></tr></thead><tbody><tr><th scope="row">2·3</th><td>외부 근거</td><td>연도별 적자·요금·광고·설문</td><td>서울시 공식 요금은 확인. 적자는 기간이 다른 공단 자료 인용 보도. 광고 공모 결과·설문 표본·공단 결산 원표 필요</td></tr><tr><th scope="row">4·22</th><td>확인</td><td>연 대여 3,737만, 0대율 10.69%, 9월 12.66%</td><td>37,372,654건, 10.69%, 9월 12.66%</td></tr><tr><th scope="row">6</th><td>모형 원표 필요</td><td>못 탐 339만, 넘침 349만, 출퇴근 45%, 220곳에 35%</td><td>기존 화면의 정시 재고 관측과 별도로 91일 모형의 시간·대여소별 출력을 확인해야 함</td></tr><tr><th scope="row">7</th><td>분모 명시</td><td>근접 평균 188m, 700m 내 99.7%</td><td>700m 내 후보가 있는 2,790곳 평균 187.7m, 전체 2,799곳 평균 189.9m</td></tr><tr><th scope="row">8</th><td>일부 확인</td><td>칸당 이용 22배, 상위 10% 넘침 39%</td><td>칸당 대여량 기준 분위로 22배 재현. 넘침 39%는 동일 모형의 대여소별 출력 필요</td></tr><tr><th scope="row">9</th><td>원천 차이</td><td>2월 158만, 악천후 97일·감소 40%·467만</td><td>2월 D01 1,629,474건, 월별 1,629,540건, 일별 1,582,385건. 악천후 분류·추정식 필요</td></tr><tr><th scope="row">10·18</th><td>일부 확인</td><td>연간 정기권 83%, 월–금 08시 94%, 08시 243만·18시 256만</td><td>연간 83.40%. 비교 가능한 11개월에서 08시 94.25%, 전체 이용권 08시 2,522,704건·18시 2,881,122건. 그중 정기권 08시 2,377,618건·18시 2,509,686건. 2월 시간대 미확보</td></tr><tr><th scope="row">13</th><td>관측·가정 구분</td><td>신도림역 3번출구 시작 15대, 27대 넘침</td><td>08시 정시 58대·대여 12건·반납 39건. 시작 15대와 넘침 27대는 사업안 모형의 조건·산출값</td></tr><tr><th scope="row">14~15</th><td>모형 원표 필요</td><td>참여 35%·재배치 효과, 거치대 이전 효과</td><td>참여율·이동 거리·추천 후보·배치별 결과 파일을 확보해 동일 조건으로 재현</td></tr><tr><th scope="row">16~21</th><td>가정·재검산</td><td>절감 23.4억, LG 92%·44%, 관리형이 셔틀의 절반 이하</td><td>17쪽 표시 항목 합계 23.3억. 18쪽 예시의 기본형 30%, 관리형 54%. LG 정류장 원표 필요</td></tr><tr><th scope="row">23</th><td>분모 명시</td><td>300m 31.3%, 500m 55.3%, 대체 없음 25.0%</td><td>500m 없음은 전체 0대 중 18.45%, 단기 판정 가능 중 25.02%. 장기 0대 비중 25.00%</td></tr><tr><th scope="row">24~30</th><td>가정·재검산</td><td>매일 자동 갱신, 연 순개선 24.4억과 5.4개월</td><td>2025년 고정 집계. 실제 운영 갱신·비용 절감은 시범 자료 필요. 기업권 포함 시 초기 11억 기준 5.4개월, 보고서 11.1억 기준 5.5개월. 기본안만 적용하면 5.7개월. 회당 290→234원은 연도·대여 건수 분모가 필요</td></tr></tbody></table></div><p class="presentation-link-list"><a href="https://news.seoul.go.kr/traffic/archives/33719" target="_blank" rel="noopener">서울시 공식 요금</a><a href="https://www.newsis.com/view/NISX20250904_0003315987" target="_blank" rel="noopener">공단 자료 인용 적자 보도</a></p></section>
   <p class="small presentation-foot">근거 스냅샷 · 2025년 Seoul Bike Pulse DuckDB의 presentation 스키마 · KST</p>
 </section>
 <!-- presentation-evidence:end -->
@@ -1589,7 +1598,7 @@ function restore(){
   if((p.get('view')==='briefing'&&/^R[123]$/.test(p.get('page')))||
     (p.get('view')==='guide'&&p.get('area')==='analysis')||
     p.get('view')==='catalog'||p.get('topic')==='A06'){
-    history.replaceState(null,'','#topic=A06&table=30');
+    if(p.get('evidence')!=='data')history.replaceState(null,'','#topic=A06&table=30');
     showExplorer('catalog');
     ui.topic='A06';ui.table='30';
     pulseCoverageRender();
@@ -1659,7 +1668,7 @@ function restore(){
       $('accessMin').value='1';
     }
     if(p.get('focus')==='access'){
-      if(p.get('tour')==='4'){
+      if(p.get('tour')==='4'||p.has('evidence')){
         $('accessDistrict').value='서울 전체';$('accessMin').value='1';
         $('accessWindow').value=$('accessWeather').value='0';
       }
@@ -2338,7 +2347,9 @@ function ht(id,cols,rows){
     r.forEach((v,index)=>{const cell=create('td');if(aligned[index])cell.setAttribute('data-pulse-number','');if(v instanceof Node)cell.append(v);else cell.textContent=v??'—';tr.append(cell)});
     body.append(tr);
   }
-  tab.append(head,body);(typeof id==='string'?$(id):id).replaceChildren(tab);
+  const host=typeof id==='string'?$(id):id;
+  tab.append(head,body);host.replaceChildren(tab);
+  if(!archiveMode)DetailTables.update(host);
 }
 function hLegend(id,labels){
   $(id).replaceChildren(...labels.map((label,i)=>{
@@ -2699,7 +2710,7 @@ function magnitude(value,max,colors){
   return colors[Math.min(colors.length-1,Math.floor(colors.length*value/Math.max(1,max)))];
 }
 const heatColors=['#e1e9f2','#bdd0e4','#8aabcf','#5684b6','#315e8e','#1b3e63'];
-function renderSummaryHeat(source, model=$('heatMetric').value, target=$('overviewHeat'), readout=$('overviewHeatDetail')){
+function renderSummaryHeat(source, model=$('heatMetric').value, target=$('overviewHeat'), readout=$('overviewHeatDetail'),palette=heatColors){
   const matrix=Array.from({length:7},()=>Array.from({length:24},()=>({x:oVec(),n:0})));
   for(let t=0;t<8760;t++){
     const day=t/24|0,m=matrix[(day+2)%7][t%24];
@@ -2710,6 +2721,7 @@ function renderSummaryHeat(source, model=$('heatMetric').value, target=$('overvi
   const unit=model==='rent'?'건/시간':'%', vals=matrix.flat().map(value), max=Math.max(1,...vals.filter(v=>v!==null));
   const text=matrix.flatMap((d,i)=>d.map((p,h)=>({i,h,v:value(p),p})));
   const peak=text.reduce((a,b)=>(b.v??-1)>(a.v??-1)?b:a);
+  const color=typeof palette==='function'?palette(vals.filter(v=>v!=null)):(v=>magnitude(v,max,palette));
   const labels=[create('span',''),...Array.from({length:24},(_,h)=>create('span',h%2===0?String(h):''))];
   const full=({i,h,v,p:{x,n}})=>{
     const base=model==='zero'?ratioText(x[1],x[0])+' 정시 관측':model==='near'?ratioText(x[13]-x[12],x[13])+' 대체 판정':hn(n)+'개 달력 시간';
@@ -2720,7 +2732,7 @@ function renderSummaryHeat(source, model=$('heatMetric').value, target=$('overvi
     d.forEach((p,h)=>{
       const detail=full({i,h,p,v:value(p)});
       const b=button('',()=>{readout.textContent=detail});
-      b.style.background=magnitude(value(p),max,heatColors);
+      b.style.background=color(value(p));
       b.title=detail;b.setAttribute('aria-label',detail);
       b.onfocus=b.onpointerenter=()=>{readout.textContent=detail};
       labels.push(b);
@@ -3670,6 +3682,10 @@ function renderAccess(){
       next:['#view=hub','역권별 대체 가능성 확인']
     });
   }
+  const siteJump=pendingMap?.get('jump')==='sites';
+  AccessSites.render(q,region).then(()=>{
+    if(siteJump&&$('accessSites').getClientRects().length)requestAnimationFrame(()=>AnalysisSections.jump($('accessSites')));
+  });
   const mapJump=renderSupply(q,rows);
   renderAccessFocus(region,q);renderAccessScatter(rows,city,q);renderAccessRank(rows,q);
   renderJungPanel(q.area);
@@ -4656,6 +4672,7 @@ function pulseCoverageRender(){
   $('catalogPane').classList.toggle('show-sources',!pane.hidden);
   if(pane.hidden||$('pulseCoverageTable').firstElementChild)return;
   AnalysisHelp.sources($('sourceExtras'));
+  if(!archiveMode)DetailTables.sources();
   $('pulseCoverageHelp').replaceChildren(pulseHelpButton('수집·수록 지표',
     '행 수는 DuckDB 적재 결과입니다. 월 자료는 월 수, 정시 자료는 서울 전체에 하나 이상의 행이 있는 시간 수, 스냅숏은 기준일로 표시합니다. 자료명을 누르면 누락 구간과 컬럼 설명이 열립니다.'));
   ht('pulseCoverageTable',['자료 · 컬럼 설명','기대 범위','DB 수록 기간·기준일','수록 지표','행 수','누락·확인 사항'],
@@ -5703,10 +5720,18 @@ async function pulseF01Recommend(request,source){
     source.postMessage({type:'pulse-f01-recommend-result',id,error:true},'*');
   }
 }
-function openPulseF01(){
-  showExplorer('f01');
+let pairMode=null;
+function loadBikePairs(){
   const frame=$('pulseF01Frame');
   if(!frame.hasAttribute('src'))frame.src='pulse-f01/dashboard.html';
+}
+function openBikePair(mode){
+  pairMode=mode;
+  $('pulseF01Frame').contentWindow?.postMessage({type:'pulse-f01-mode',mode},'*');
+}
+function openPulseF01(){
+  showExplorer('f01');
+  loadBikePairs();
   window.scrollTo(0,0);
 }
 $('pulseF01Frame').addEventListener('load',()=>{
@@ -5716,15 +5741,18 @@ $('pulseF01Frame').addEventListener('load',()=>{
 });
 window.addEventListener('message',event=>{
   const frame=$('pulseF01Frame');
-  if(event.source!==frame.contentWindow||hState.view!=='f01')return;
+  if(event.source!==frame.contentWindow||$('pulseF01Pane').hidden)return;
+  if(event.data?.type==='pulse-f01-ready'&&pairMode)openBikePair(pairMode);
+  if(event.data?.type==='pulse-f01-applied'&&event.data.mode===pairMode)pairMode=null;
   if(event.data?.type==='pulse-f01-recommend')pulseF01Recommend(event.data,event.source);
   if(event.data?.type==='pulse-f01-height'&&Number.isFinite(event.data.height)){
     frame.style.height=Math.max(500,Math.min(12000,event.data.height))+'px';
   }
   if(event.data?.type==='pulse-f01-scroll'&&Number.isFinite(event.data.offset)){
-    window.scrollBy(0,frame.getBoundingClientRect().top+event.data.offset-(document.querySelector('.pulse-top')?.getBoundingClientRect().height??0)-12);
+    window.scrollBy(0,frame.getBoundingClientRect().top+event.data.offset-(document.querySelector('.pulse-top')?.getBoundingClientRect().height??0)-$('analysisJump').offsetHeight-$('diagnosisTour').offsetHeight-12);
   }
 });
+if(!archiveMode)DetailTables.init();
 restore();
 
 installDashboardHelp();</script>

@@ -232,34 +232,43 @@ body:not(.embedded) .wrap{width:min(1440px,calc(100% - 36px));padding-top:12px}
   .view-panel .chart .axis,.view-panel .chart .plot{height:100px}
   #recommended-panel .chart .axis,#recommended-panel .chart .plot{height:145px}
 }
+.pair-note{margin:0 0 12px;padding:12px 15px;border-left:3px solid #2869b1;border-radius:4px;background:#eaf2fc;color:#243e60;font-size:14px;line-height:1.65}
+#pair-fields:not([hidden]){display:flex;flex:1 0 100%;gap:10px;align-items:center;flex-wrap:wrap}
+#pair-fields label{flex:1 1 195px;white-space:nowrap}
+#pair-fields input{max-width:none}
+#pair-fields button{border:1px solid #b9cfe4;background:#fff;border-radius:6px;padding:6px 12px;color:var(--blue);cursor:pointer}
+.route-stat span{font-size:12px}
+.route-stat b{font-size:14px}
+@media(max-width:600px){#pair-fields label{flex-basis:calc(100% - 88px)}#pair-fields label:nth-of-type(2){order:3}#clear-pair{order:4}.overview-head{flex-wrap:wrap}.modes{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <main class="wrap">
 <header class="overview-head">
-  <div><h1>당일 편도·양방향 거래</h1><p class="embedded-label">분석 흐름</p><p class="scope">2025년 1–12월 · 한국 표준시</p></div>
+  <div><h1>당일 편도·양방향 거래</h1><p class="embedded-label">왕복 후보와 특정 경로 이동</p><p class="scope">2025년 1–12월 · 한국 표준시</p></div>
   <nav aria-label="분석 안내"><a href="#decision">운영 시사점</a><a href="#method">방법·출처</a></nav>
 </header>
-<figure class="analysis-guide" aria-label="대여 방향을 비교하고 당일 거래를 연결해 대여소 재고를 점검하는 순서">
-  <ol>
-    <li><strong>방향별 대여 비교</strong><span>A → B와 B → A 대여 건수</span></li>
-    <li><strong>당일 양방향 매칭</strong><span>A → B 도착 후 같은 날 B → A 출발</span></li>
-    <li><strong>두 대여소 재고 점검</strong><span>시간별 0대 관측과 실제·권장 재고 비교</span></li>
-  </ol>
-</figure>
+<p class="pair-note">A에서 B로 반납한 뒤 같은 날 B에서 A로 출발한 거래를 한 번씩 연결했습니다. 같은 사람이 왕복했는지, 같은 자전거가 돌아왔는지는 알 수 없습니다. 대여 기록이 없는 위치 변경 후보는 별도로 집계합니다.</p>
 <section id="evidence" aria-label="경로 탐색">
   <div class="filters" role="group" aria-label="연간 경로 순위 필터">
     <span class="filter-title">연간 경로 필터</span>
         <div class="modes" aria-label="순위 기준">
           <button type="button" data-mode="one" aria-pressed="false">단방향 우세</button>
-          <button type="button" data-mode="two" aria-pressed="true">양방향 매칭</button>
-          <button type="button" data-mode="all" aria-pressed="false">전체 경로</button>
+          <button type="button" data-mode="two" aria-pressed="true">왕복 후보</button>
+          <button type="button" data-mode="all" aria-pressed="false">특정 경로 이동</button>
         </div>
         <div class="filter-fields">
           <label class="search">대여소명·번호 검색<input id="station-search" type="search" placeholder="예: 오목교역, 4543"></label>
           <label>자치구<select id="district"><option value="">서울 전체</option></select></label>
         </div>
         <label class="strict" id="strict-field" hidden><input id="strict" type="checkbox">역방향 거래 0건만</label>
+        <div id="pair-fields" hidden>
+          <label>출발 A<input type="search" id="pair-a" list="station-options" placeholder="대여소명 또는 번호"></label>
+          <button type="button" id="reverse-pair" aria-label="출발 도착 바꾸기">⇄</button>
+          <label>도착 B<input type="search" id="pair-b" list="station-options" placeholder="대여소명 또는 번호"></label>
+          <datalist id="station-options"></datalist>
+          <button type="button" id="clear-pair">초기화</button>
+        </div>
       </div>
   <div class="full-layout">
     <details class="panel ranking-panel expandable" id="rank-panel">
@@ -279,6 +288,17 @@ body:not(.embedded) .wrap{width:min(1440px,calc(100% - 36px));padding-top:12px}
       </div>
       <p class="loading" id="status" role="status">경로를 불러오는 중입니다.</p></div>
       <div id="route-content" hidden>
+        <div class="route-kpis" id="route-kpis" aria-live="polite"></div>
+        <p id="pair-difference" class="pair-note"></p>
+        <details class="panel expandable view-panel" id="flow-panel" open>
+          <summary>두 방향의 시간대별 대여</summary>
+          <figure class="chart" aria-labelledby="flow-title">
+          <div class="panel-header"><div><h3 id="flow-title" class="sr">시간대별 대여</h3><p id="flow-subtitle"></p></div><button type="button" class="info" id="flow-help" aria-label="시간대별 거래 출처와 계산법">?</button></div>
+          <div class="legend"><span><i class="flow-a"></i>A → B 출발</span><span><i class="flow-b"></i>B → A 출발</span></div>
+          <div id="flow-chart"></div><figcaption class="chart-find" id="flow-finding"></figcaption>
+        </figure>
+
+        </details>
         <details class="panel expandable view-panel" id="recommended-panel" open>
           <summary>시간대별 실제·권장 재고</summary>
           <figure class="chart" aria-labelledby="recommended-title">
@@ -312,15 +332,6 @@ body:not(.embedded) .wrap{width:min(1440px,calc(100% - 36px));padding-top:12px}
         </figure>
 
         </details>
-        <details class="panel expandable view-panel" id="flow-panel" open>
-          <summary>시간대별 대여</summary>
-          <figure class="chart" aria-labelledby="flow-title">
-          <div class="panel-header"><div><h3 id="flow-title" class="sr">시간대별 대여</h3><p id="flow-subtitle"></p></div><button type="button" class="info" id="flow-help" aria-label="시간대별 거래 출처와 계산법">?</button></div>
-          <div class="legend"><span><i class="flow-a"></i>A → B 출발</span><span><i class="flow-b"></i>B → A 출발</span></div>
-          <div id="flow-chart"></div><figcaption class="chart-find" id="flow-finding"></figcaption>
-        </figure>
-
-        </details>
         <details class="panel expandable view-panel" id="calendar-panel">
           <summary>기간별 대여 · 월·일 드릴다운</summary>
           <figure class="chart" aria-labelledby="calendar-title">
@@ -341,10 +352,7 @@ body:not(.embedded) .wrap{width:min(1440px,calc(100% - 36px));padding-top:12px}
         
           </section>
         </details>
-        <details class="panel expandable view-panel" id="statistics-panel">
-          <summary>선택 경로의 거래·매칭 지표</summary>
-          <div class="route-kpis" id="route-kpis" aria-live="polite"></div>
-        </details>
+
       </div>
     </section>
   </div>

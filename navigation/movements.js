@@ -242,6 +242,7 @@ const Movements=(()=>{
     id('count').textContent=active.length?fmt(start+1)+'–'+fmt(Math.min(start+size,active.length))+' / '+fmt(active.length)+'개':'검색 결과 없음';
     id('list').innerHTML=table(headers,active.slice(start,start+size).map((r,i)=>[
       `<button data-pair="${start+i}" aria-pressed="${r===focus}">${name(r[0])}</button>`,name(r[1]),...fields(r,c)]));
+    if(!archiveMode)DetailTables.update(id('list'));
     id('page').value=count?page+1:'';id('page').max=Math.max(count,1);id('page').disabled=!count;
     id('pages').textContent='/ '+fmt(count);
     id('prev').disabled=id('first').disabled=!page;
@@ -275,6 +276,7 @@ const Movements=(()=>{
       <div class="bp-grid"><div><h3>월별 후보 건수 · 12개월</h3>${plot(monthly,'건',0)}</div>
       <div><h3>두 대여소의 전체 거래와 재고 차이 · ${mName(m)}</h3>${table(['대여소','유입','유출','시민 대여','시민 반납','재고 차이율','유효 구간'],[stationRow(a),stationRow(b)])}
       <p>유입·유출은 각 대여소의 모든 상대 경로를 포함합니다. 재고 차이율은 거래로 설명되지 않는 1대 이상 차이가 난 구간 비중입니다. 선택 경로가 원인인지 확인하려면 작업 기록이 필요합니다.</p></div></div>`;
+    if(!archiveMode)DetailTables.wrap(id('pair').querySelector('.mv-scroll'),'두 대여소의 거래와 재고 차이');
     id('pair').querySelector('h2').append(pulseHelpButton('선택 경로','정방향과 반대 방향은 같은 기간과 후보 기준으로 비교합니다. 기록일은 이 방향의 후보가 한 번 이상 나타난 날 수입니다. 간격 중앙값에는 대기 시간도 포함됩니다.'));
   }
   function renderTime(){

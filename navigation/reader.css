@@ -39,3 +39,83 @@
 }
 #pulseMain .local-finding{font-size:14px;line-height:1.65;color:#263f59;margin:7px 0 0;word-break:keep-all}
 @media(min-width:800px){#pulseMain .story-grid.reading-notes{grid-template-columns:1fr 1fr}}
+
+#accessSites{margin:18px 0 24px;padding:clamp(14px,2vw,24px);word-break:keep-all;line-height:1.6;min-width:0}
+#accessSites .as-scope,#accessSites a,#asResults strong{color:#004a98;font-weight:650}
+#accessSites .as-scope,#accessSites summary{font-size:13px}
+#accessSites h3{font-size:19px;color:#172e4b;margin:6px 0}
+#accessSites p{font-size:14px;color:#425972;margin:6px 0}
+#accessSites .as-bar{height:15px;background:#647991;border-radius:5px;overflow:hidden;margin:18px 0 12px}
+#accessSites .as-bar i{background:#0859aa;display:block;height:100%}
+.as-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:15px}
+.as-actions>div{border-radius:7px;background:#f2f7fd;padding:14px 16px}
+.as-actions>div+div{background:#f3f5f8}
+.as-actions b:before{content:'';display:inline-block;background:#0859aa;width:10px;height:10px;border-radius:2px;margin-right:7px}
+.as-actions>div+div b:before{background:#647991}
+#accessSites .as-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:18px 0 10px;font-size:13px}
+#accessSites h4{margin:0 auto 0 0;font-size:17px}
+#accessSites select{background:white;border:1px solid #bbcfe2;border-radius:6px;padding:6px;color:#173754;font:inherit}
+#accessSites .as-table{overflow:auto;max-height:295px;margin:12px 0}
+#accessSites .as-table table{min-width:760px;width:100%}
+#accessSites .as-table button{color:#004a98;cursor:pointer;font-weight:650}
+#accessSites details{margin:14px 0}
+#accessSites summary{cursor:pointer;color:#174b7c;font-weight:650}
+#accessSites a{font-size:14px}
+@media(max-width:760px){.as-actions{grid-template-columns:1fr}#accessSites .as-table{max-width:calc(100vw - 90px)}}
+#reader .rd-sites{cursor:pointer;color:#004a98;background:transparent;border:0;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0}
+
+/* Page summaries use the same surface, hierarchy and spacing as A1. */
+#reader.rd-overview{background:transparent;border:0;box-shadow:none;padding:0;margin:22px 22px 4px;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:16px 26px}
+#reader.rd-overview figure{background:white;border:1px solid var(--pulse-border);padding:15px 18px}
+#reader.rd-overview h2{font-size:clamp(21px,1.8vw,29px)}
+#reader.rd-overview .rd-copy p{font-size:14px}
+#reader.rd-overview footer{border:0;padding:0;font-size:13px}
+.rd-metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;text-align:left}
+#sourceBrief{margin:18px 0}
+#reader .rd-metrics button,#sourceBrief>div{display:grid;grid-template-rows:auto auto 1fr;gap:7px;align-items:start;min-width:0;border-radius:var(--pulse-radius,9px);background:white;border:1px solid var(--pulse-border);padding:16px 18px;color:var(--pulse-text);font:inherit;text-align:left;text-decoration:none;word-break:keep-all;line-height:1.5}
+#reader .rd-metrics button:hover,#reader .rd-metrics button:focus-visible{border-color:#4886c8;background:#f8fbff}
+.rd-metrics span{font-size:13px;font-weight:650}
+.rd-metrics i{color:var(--pulse-brand-dark);font-style:normal;float:right}
+.rd-metrics strong{color:var(--pulse-brand-dark);font-size:clamp(22px,2vw,31px);font-weight:750;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#reader .rd-metrics small,#sourceBrief small{border-top:1px solid #e5ecf4;padding-top:8px;color:var(--pulse-text-muted);font-size:12px;font-weight:500}
+.rd-months{display:flex;gap:4px;align-items:flex-end}
+.rd-months div{flex:1;text-align:center;color:#536a82;font-size:11px}
+.rd-months i{display:block;background:#8ec2e9;border-radius:3px 3px 0 0;margin:3px auto;width:80%}
+.rd-months div:nth-child(6) i{background:#004191}
+#pulseMain details.dt-fold{min-width:0;margin:12px 0 2px;border:1px solid var(--pulse-border);border-radius:8px;background:#fff;max-width:100%;box-sizing:border-box}
+#pulseMain details.dt-fold>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:13px;line-height:1.5;font-weight:650;color:#1a456c;cursor:pointer;list-style:none;word-break:keep-all}
+.dt-fold summary::-webkit-details-marker{display:none}
+.dt-fold>summary small{font-weight:500;color:#546b83;white-space:nowrap}
+.dt-fold>summary:after{content:"펼치기 ＋";margin-left:auto;color:#004191;white-space:nowrap}
+.dt-fold[open]>summary:after{content:"접기 －"}
+#pulseMain .dt-fold>summary:hover,#pulseMain .dt-fold[open]>summary{background:#f1f6fc}
+#pulseMain .dt-fold>div:not(.inventory-pager,.mv-pages){overflow:auto;max-width:100%;max-height:420px}
+#pulseMain .dt-fold>div table{margin:0}
+#pulseMain .dt-preview{margin:14px 0;padding:0;display:grid;gap:5px;min-width:0;max-width:100%}
+#pulseMain .dt-preview figcaption{font-size:13px;font-weight:650;color:#334e6c;margin:0 0 4px}
+#pulseMain .dt-preview .dt-line{font:inherit;font-size:13px;display:grid;grid-template-columns:minmax(80px,30%) minmax(35px,1fr) auto;align-items:center;width:100%;gap:12px;padding:4px 0;min-width:0;border:0;background:none;text-align:left;line-height:1.4;color:#253e5d;white-space:normal}
+#pulseMain .dt-preview button.dt-line{cursor:pointer;color:#064d98}
+#pulseMain .dt-preview button.dt-line:hover span{text-decoration:underline}
+.dt-line i,.dt-line em{display:block;height:10px;border-radius:3px;background:#e7eef6}
+.dt-line i em{background:#68afe0}
+.dt-line .dt-minus{background:#527eab}
+.dt-line:nth-child(2) em{background:#004b99}
+.dt-line b{min-width:69px;text-align:right;font-variant-numeric:tabular-nums}
+.dt-stock{display:grid;grid-template-columns:60px 1fr 1fr;gap:6px;align-items:center;font-size:13px;margin-top:12px}
+.dt-stock b{padding:7px;text-align:center;border-radius:4px;white-space:nowrap;background:linear-gradient(90deg,#c5e4fa var(--level),#f1f5fa var(--level))}
+.dt-stock b:nth-child(-n+3){background:#eaf2fb}
+@media(max-width:1030px){
+ #reader.rd-overview{grid-template-columns:1fr;margin:17px 14px 6px;gap:12px}
+ .rd-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #reader .rd-metrics button,#sourceBrief>div{padding:12px}
+ .rd-metrics strong{font-size:clamp(18px,4.9vw,24px)}
+}
+@media(max-width:560px){
+ #reader.rd-overview figure{padding:12px;min-width:0}
+ .rd-months{gap:1px}.rd-months div{font-size:10px}
+ #pulseMain .dt-fold summary small{display:none}
+ #pulseMain .dt-preview .dt-line{font-size:12px;gap:6px}
+ .rd-metrics i{display:none}
+ .rd-metrics span{font-size:12px}
+ #reader.rd-overview h2{font-size:21px}
+}

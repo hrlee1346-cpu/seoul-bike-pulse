@@ -23,6 +23,8 @@ const AnalysisSections=(()=>{
   groups.A8=[['아침 실측','평일 아침 실측'],['이동 경로','반납지를 바꾸면 얼마나'],['모의 근거','27.3%를 만든'],['전체 비교','전체 16건'],['선정 기준','어느 경로부터'],['대안별 근거','진단에 따라'],['16건 검증','경로별 검증']];
   groups.A7=groups.O3;
   if(!archiveMode){
+    groups.A2.splice(1,0,['대여소 재배치','#accessSites']);
+    groups.A5.splice(1,0,['왕복 후보','#pulseF01Pane'],['특정 경로 이동','#pulseF01Pane']);
     groups.A4.splice(1,0,['강수일 평균','#wxDayComparison']);
     groups.A1.splice(2,0,['연도별 대여','서울 연도별 대여']);
   }
@@ -34,6 +36,10 @@ const AnalysisSections=(()=>{
     }
     const el=document.querySelector(key);
     if(!el)return;
+    if(key==='#accessRank'){
+      const chart=el.closest('.dt-fold')?.previousElementSibling;
+      if(chart?.matches('.dt-preview'))return chart;
+    }
     if(el.matches('canvas,#inventoryRankHelp,#axHistorical,#axMapStation,#axTargetTitle,#accessNetworkMode,#dateTable'))return el.closest('.access-box,section.panel')||el;
     if(el.matches('#summaryMoveTable,#summaryDistanceTable,#dateHourTable'))return el.closest('details');
     return el;
@@ -43,6 +49,7 @@ const AnalysisSections=(()=>{
     if(el.matches('details'))el.open=true;
     const region=el.closest('details');
     if(region)region.open=true;
+    if(region?.matches('.dt-fold'))el=region;
     if(!el.hasAttribute('tabindex'))el.tabIndex=-1;
     el.focus({preventScroll:true});
     const offset=document.querySelector(".pulse-top").offsetHeight+bar().offsetHeight+document.getElementById('diagnosisTour').offsetHeight+14;
@@ -67,13 +74,19 @@ const AnalysisSections=(()=>{
     nav.hidden=!groups[id];
     nav.dataset.page=id||'';
     if(nav.hidden)return;
-    for(const [name,key] of groups[id]){
+    for(const [name,key] of (id==='A1'&&document.body.classList.contains('pilot')?A1Pilot.menu:groups[id])){
       const btn=document.createElement('button');
       btn.type='button';
       btn.textContent=name;
       btn.onclick=()=>{
+        if(key==='#pulseF01Pane')openBikePair(name==='왕복 후보'?'two':'all');
         const el=target(key);
         if(!el)return;
+        if(['시간별 집계','일별 집계표','대여소별 진단','16건 검증','공급망 순위','추가 자료와 분석 가정','우선 점검','부족일'].includes(name)){
+          const panel=el.matches('section,details')?el:el.closest('section');
+          const fold=el.closest('details')||panel?.querySelector('.dt-fold');
+          if(fold)fold.open=true;
+        }
         jump(el);
         selected=el;
         nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
@@ -97,7 +110,7 @@ const AnalysisSections=(()=>{
       sync();
     }
   }
-  return {show,jump};
+  return {show,jump,target};
 })();
 
 const Briefing = (() => {
@@ -121,7 +134,7 @@ const Briefing = (() => {
   const title = id => id==='sources'?'데이터 정리':id==='presentation'?'세부 근거표':names[id] || pulseScreens[id].title;
   const go = (id,label=title(id)) => `<a href="${link(id)}">${label} →</a>`;
   const search = () => groups.flatMap(([group,...ids])=>ids.map(id=>[names[id],id+' '+group+' '+({
-    A1:'지역별 수요와 재고 시간 집중 연도별 대여',A2:'대여소 진단과 공급 지도 역권',A4:'강수일 기온',A6:'대여 반납 월별 일별 날짜 달력',A7:'권장 재고 부족 검증',A8:'반납지 변경 직접 이동 공급지 시범 후보'
+    A1:'지역별 수요와 재고 시간 집중 연도별 대여',A2:'대여소 진단과 공급 지도 역권',A4:'강수일 기온',A5:'왕복 후보 양방향 특정 경로 이동 편도 대여소 쌍',A6:'대여 반납 월별 일별 날짜 달력',A7:'권장 재고 부족 검증',A8:'반납지 변경 직접 이동 공급지 시범 후보'
   }[id]||''),link(id)]));
   let current;
   const get = id => document.getElementById(id);
@@ -238,6 +251,8 @@ const Briefing = (() => {
     if(archiveMode)get('startDiagnosis').hidden=true;
     bar.hidden=!active;
     bar.replaceChildren();
+    bar.setAttribute('aria-label','수급 불균형 진단 · 4분');
+    if(!archiveMode&&p.has('evidence'))return AnalysisPath.sync(p,bar);
     if(!active)return;
     const [,time,question,caption,script]=tourSteps[step];
     const jump=(n,label)=>`<a href="${link(tourSteps[n][0])}&tour=4">${label}</a>`;
@@ -280,8 +295,13 @@ const Briefing = (() => {
       else el.removeAttribute('aria-current');
     }
     diagnosisTour(p);
+    document.body.classList.toggle('pilot',!archiveMode&&custom&&current==='A1'&&p.get('tour')!=='4');
     const a5=custom&&current==='A5';
     get('a5Intro').hidden=!a5;
+    if(a5&&!archiveMode){
+      get('pulseF01Pane').hidden=false;
+      loadBikePairs();
+    }
     AnalysisSections.show(custom||trend||screen===native[current]||screen==='jung'?current:null);
     const heading=get('pulseSectionLabel');
     if(custom||trend||screen===native[current]||screen==='jung')heading.textContent=names[current];
@@ -289,15 +309,28 @@ const Briefing = (() => {
     if(screen==='presentation')heading.textContent='세부 근거표와 산출 기준';
     document.title=heading.textContent+(archiveMode?' | 따릉이 아카이브':' | 따릉이 수급 분석');
     AnalysisHelp.screen(heading,current);
-    Reader.display(current);
+    Reader.display(document.body.classList.contains('pilot')?null:current);
   }
   function open(p){
-    if(p.get('tour')==='4'){
+    if(document.body.classList.contains('pilot')){
+      A1Pilot.open(page(),{rows,num},p);
+      window.scrollTo(0,0);
+      return;
+    }
+    if(p.get('tour')==='4'||p.has('evidence')){
       const keys={A8:['minGain','morningDay'],A1:['area','rank','metric','heat'],A3:['rackArea','coverage','rackOrder'],A5:['balanceArea','balanceWeek','residualCut','flowCase']};
       for(const key of keys[current]||[])state[key]=defaults[key];
     }
     draw();
-    if(current==='A5')showMovements(p.get('tab')==='routes',p.get('basis'));
+    if(current==='A5'){
+      const tab=p.get('tab');
+      showMovements(tab==='routes',p.get('basis')).then(()=>{
+        if(current==='A5'&&!archiveMode&&['pair','round'].includes(tab)){
+          openBikePair(tab==='pair'?'all':'two');
+          AnalysisSections.jump(get('pulseF01Pane'));
+        }
+      });
+    }
     window.scrollTo(0,0);
   }
   const rows = id => data.tables.find(t=>t.id===String(id)).rows;
@@ -313,7 +346,7 @@ const Briefing = (() => {
     const max=Math.max(...values);
     return `<div class="bp-cols">${values.map((v,i)=>`<div title="${labels[i]} · ${fmt(v,places)}${unit}"><b>${fmt(v,places)}</b><i class="${v===max?'peak':''}" style="height:${v/(max||1)*78}%"></i><span>${labels[i]}</span></div>`).join('')}</div>`;
   }
-  const defaults={morningDay:morningStock.findIndex(r=>r[0]==="2025-09-03"),minGain:0,rackArea:0,coverage:0,rackOrder:0,flowCase:0,residualCut:0,balanceArea:0,balanceWeek:0,flowWeek:0,area:0,rank:0,heat:0,route:0,reward:150,response:35,exposures:10000,shift:30,limit:2023,flex:50,work:12.5,realized:100,expense:1.7,metric:0,phase:0};
+  const defaults={morningDay:morningStock.findIndex(r=>r[0]==="2025-09-03"),minGain:0,rackArea:0,coverage:0,rackOrder:0,flowCase:0,residualCut:0,balanceArea:0,balanceWeek:0,flowWeek:0,area:0,rank:0,heat:0,route:0,reward:150,response:35,exposures:10000,shift:30,limit:2023,flex:50,work:12.5,realized:100,expense:1.7235,metric:0,phase:0};
   const state={...defaults};
   const choose=(key,label,values)=>`<label>${label}<select data-param="${key}">${values.map((v,i)=>`<option value="${i}" ${state[key]===i?'selected':''}>${v}</option>`).join('')}</select></label>`;
   const slider=(key,label,max,unit,step=1)=>`<label>${label} <output>${state[key]}${unit}</output><input type="range" min="0" max="${max}" step="${step}" data-param="${key}" value="${state[key]}"></label>`;
@@ -335,7 +368,7 @@ const Briefing = (() => {
     return controls(choose('area','분석 지역',overviewData.areas.map(a=>a[0])),choose('rank','자치구 비교 기준',sortNames))+
       '<div id="bpTrend" aria-live="polite">지역별 관측 자료를 계산하고 있습니다.</div>'+
       (archiveMode?'':card('서울 연도별 대여량 · 만 건',bars([['2023년',4491,'4,491만'],['2024년',4385,'4,385만'],['2025년',3737,'3,737만']]),
-      '서울 전체 연간 대여는 2023년보다 2025년에 약 754만 건(16.8%) 적었습니다. 연도별 수치는 기존 발표자료 2쪽의 만 건 단위 반올림값이며 위 지역 필터를 적용하지 않습니다.'))+
+      '서울 전체 연간 대여는 2023년보다 2025년에 약 754만 건(16.8%) 적었습니다. 연도별 수치는 최종보고서 31쪽의 만 건 단위 반올림값이며 위 지역 필터를 적용하지 않습니다.'))+
       grid(card('자치구 비교 · '+sortNames[state.rank],bars(subset.map(r=>[(sorted.indexOf(r)+1)+'위 '+r[0],num(r[k]),r[k]])),context+'　'+go('stock','재고 상세')),
       card('시간대별 대체 없음률 · 서울 전체',bars(rows(3).map(r=>{
         const [no,total]=r[5].split('/').map(num);
@@ -462,6 +495,7 @@ const Briefing = (() => {
     const [high,mid,low]=buckets.map(group),avg=trips/slots/365;
     const deciles=[...sample].sort((a,b)=>a.use-b.use||a.id.localeCompare(b.id));
     const splits=Array.from({length:11},(_,i)=>Math.floor(sample.length/10)*i+Math.min(i,sample.length%10));
+    const bottom=group(deciles.slice(0,lower)), upperByUse=group(deciles.slice(Math.ceil(sample.length*.9)));
     const means=splits.slice(0,10).map((v,i)=>total(deciles.slice(v,splits[i+1]),'use')/(splits[i+1]-v));
     const accum=[10,20,30,40,50,60,70,80,90,100].map(p=>group(ranked.slice(0,Math.round(p*ranked.length/100))));
     const sorted=[...sample].sort([(a,b)=>b.use-a.use,(a,b)=>a.use-b.use,(a,b)=>(b.observed?b.zero/b.observed:-1)-(a.observed?a.zero/a.observed:-1),(a,b)=>b.returns-b.rentals-a.returns+a.rentals][state.rackOrder]);
@@ -506,6 +540,8 @@ const Briefing = (() => {
       metrics(['분석 대여소',fmt(sample.length)+'곳'],['등록 거치대',fmt(slots)+'칸'],['연간 대여',fmt(trips)+'건'],['칸당 일평균',fmt(avg,2)+'회'])+
       grid(card('이용 순위별 거치대와 대여 비중','<div class="lens-key">등록 칸 비중　<span>대여 비중</span></div>'+balance,'총대여 기준으로 정렬했습니다. 두 비중의 격차가 큰 집단부터 공급 여력을 확인하세요.'),
         card('칸당 이용량 순 10분위 · 회',columns(means.map((_,i)=>i+1),means,'회',2),'각 대여소의 칸당 일평균을 낮은 순으로 배열한 뒤 10개 집단 안에서 평균을 냈습니다.'))+
+      card('칸당 이용 하위 20%가 차지한 거치대와 대여',bars([['거치대 비중',bottom.cap,fmt(bottom.cap,1)+'%'],['대여 비중',bottom.demand,fmt(bottom.demand,1)+'%']],Math.max(20,bottom.cap,bottom.demand)),
+        '칸당 대여 상위 '+fmt(sample.length-Math.ceil(sample.length*.9))+'곳은 '+fmt(upperByUse.n)+'칸으로 대여의 '+fmt(upperByUse.demand,1)+'%를 담당했습니다. 칸당 하루 대여가 가장 적은 '+fmt(lower)+'곳에 '+fmt(bottom.n)+'칸이 있고 연간 '+fmt(bottom.rides)+'건을 빌렸습니다. 아래 총대여 순위와는 대상이 다릅니다. 자주 비었던 곳은 칸을 옮기기 전에 공급 부족부터 확인하세요.')+
       card('이용 집단별 수급 비교',table(['대여 순위','대여소','등록 칸','연간 대여','대여 비중 − 칸 비중','칸당 일평균','정시 0대율'],grouped.map((g,i)=>[indexes[i],fmt(buckets[i].length),fmt(g.n),fmt(g.rides),fmt(g.demand-g.cap,2)+'%p',fmt(g.rate,2)+'회',g.zero])),
         '집단의 총대여 ÷ 등록 칸 합계 ÷ 365일입니다. 양의 격차는 칸 수보다 이용이 집중됐다는 뜻이며 반납 실패를 직접 측정하지 않습니다.')+
       card('거치대 이전 전 재고 취약성 점검',table(['대여 순위','판정 가능','평균 초과','초과 비율','판정 보류'],exposure.map(({label,valid,risk,missing})=>[label,fmt(valid.length)+'곳',fmt(risk.length)+'곳',share(risk.length,valid.length),fmt(missing)+'곳'])),
@@ -564,7 +600,7 @@ const Briefing = (() => {
     const count=all.filter(safe).length;
     const criteria=[
       ['A1','평일 아침에는 0대율이 11.47%이고 다음 정시 회복률은 39.47%입니다.','아침에 반복해서 비는 곳을 먼저 찾습니다. 대여가 많은 저녁만 보면 오래 비는 곳을 놓칩니다.'],
-      ['A2','500m 안에 5대 이상 남은 대여소가 없는 경우가 25.14%입니다.','근처에 재고가 있으면 대여 장소를 안내합니다. 여유가 있는 곳으로 반납이 몰린다면 일부를 부족한 곳으로 유도합니다. 주변도 비면 외부 보충을 검토합니다.'],
+      ['A2','단기 0대 중 500m 내 대체 불가율은 25.02%입니다. 세 반경 공통 표본만 쓰면 25.14%입니다.','근처에 재고가 있으면 대여 장소를 안내합니다. 여유가 있는 곳으로 반납이 몰린다면 일부를 부족한 곳으로 유도합니다. 주변도 비면 외부 보충을 검토합니다.'],
       ['A3','하위 대여소 505곳 중 284곳은 장기 0대 기록을 제외해도 평균보다 자주 빕니다.','거치대 이전은 반납 공간이 반복해서 부족하고 제공지에 여유가 확인될 때 검토합니다. 빈 곳에 칸만 늘려도 자전거는 늘지 않습니다.'],
       ['A4','조건을 맞춘 강수 시각에 대여는 80.8% 적고 0대율은 1.74%p 낮습니다.','날씨별로 보충 순서를 조정하되 근무 시간 조정은 실제 작업량과 미처리 건수를 확인한 뒤 판단합니다.'],
       ['A5','09시 재고 불일치율은 11.29%입니다. 정비와 기록 지연도 포함될 수 있습니다.','기존 운송과 겹치는지 배차 일지로 대조합니다. 반납 유도로 줄일 수 있는 운행 횟수는 아직 알 수 없습니다.']
@@ -574,6 +610,7 @@ const Briefing = (() => {
       '전체 모의에서 반납지 변경은 평균 개선 폭이 더 크고, 공급지 부족을 늘리지 않은 경우도 '+change.kept+'건으로 직접 이동 '+direct.kept+'건보다 많았습니다. 다만 학교에서 역까지 걸어서 약 9분입니다. 최종 목적지가 학교 쪽이고 우회가 짧은 이용자부터 시험합니다.',
       '같은 아침 구간에서 안내만 할 때와 보상을 더할 때의 완료율, 양쪽 0대율과 비용을 비교합니다.','주변 잉여 재고 확인',link('A7')])+
       grid(card('평일 아침 실측 · 두 대여소의 재고',controls(choose('morningDay','관측일',morningStock.map(r=>r[0])))+
+        '<div class="dt-stock"><span>시각</span><b>학교 앞</b><b>마곡역</b>'+[1,2,3].map(i=>'<span>0'+(6+i)+'시</span>'+[day[i],day[i+3]].map(v=>'<b style="--level:'+Math.max(0,v)*100/Math.max(1,...day.slice(1))+'%">'+stock(v)+'</b>').join('')).join('')+'</div>'+
         table(['대여소','07시','08시','09시'],[['공항초등학교 건너편',...day.slice(1,4).map(stock)],['마곡역 7번 출구',...day.slice(4).map(stock)]]),
         'D04 · 2025년 9~12월 월~금 '+morningStock.length+'일 중 학교의 09시 재고가 관측된 '+valid.length+'일을 집계했습니다. 역의 5대 기준은 A2와 같은 비교 기준이며 실제로 옮길 수 있는 수량은 별도 확인이 필요합니다.'),
       card('08→09시 반납지를 바꾸면','<strong>'+route[1]+'</strong>'+bars([['09시 실측',base,fmt(base,1)+'%'],['변경 모의',after,fmt(after,1)+'%']],100)+
@@ -592,11 +629,12 @@ const Briefing = (() => {
         <div><b>도보　학교 → 역</b><strong>약 645m · 8분 38초</strong>학교 쪽에 반납하고 역 대여소로 돌아오는 길입니다. 승강장까지 걸리는 시간은 별도입니다.</div>
         <p>지하철을 타려는 사람에게는 돌아오는 길이 부담입니다. 학교 쪽으로 계속 가는 사람에게는 걷는 거리가 줄 수도 있습니다. 반납 전에 최종 목적지까지의 추가 시간을 보여주고 선택을 받습니다.</p></div></div>`,
         '대여소 간 예시 경로입니다. 실제 이용자의 출발지와 최종 목적지가 없어 개인별 우회 시간은 알 수 없습니다. 두 시간을 일괄 합산하지 않습니다. 도로망 연결점은 대여소에서 각각 약 10m 떨어져 있으며, 현장 신호 대기와 통행 여건에 따라 달라집니다.')+
-      grid(card('27.3%를 만든 모의 조건',table(['표 27 원자료','마곡역 → 공항초등학교 건너편'],[
+      card('마곡 사례와 서울시 전체 사업안의 조건은 다릅니다','<p>마곡 사례는 300원·10%, 서울 전체 사업안은 150원·35%를 가정했습니다.</p>'+table(['범위','보상','반응률','결과'],[['마곡역 → 학교','300원','10%','09시 0대율 50.6% → 27.3%'],['서울 반납 안내 단독','150원','35%','연간 넘침 92.8만 회 감소 추정']]),'두 결과 모두 모의실험입니다. 서울 전체 효과는 보고서 26쪽의 연간 환산값입니다.')+
+      grid(card('27.3%를 만든 모의 조건','<p>하루 최대 1대 · 제안 수락률 10% · 보상 300원 · 다음 정시까지 남을 확률 80%</p>'+table(['표 27 원자료','마곡역 → 공항초등학교 건너편'],[
         ['후보 선정 / 검증','1~8월 / 9~12월 평일 08→09시'],['관측 / 권유 가능',valid.length+'일 중 '+morningModel.eligible+'일 권유 가능'],
         ['반납 변경 수락률','10% 가정 · 직접 이동은 15%'],['완료 보상 / 이동 한도','300원 · 하루 최대 1대'],['다음 정시까지 잔존','80% 가정'],['기대 이동량',fmt(morningModel.expected,2)+'대 · 검증 기간 합계']]),
         '수락률 10%는 300원을 지급하면 실제로 관측되는 참여율이 아닙니다. 하루 여러 이용자에게 제안할 수 있어 권유 가능일에 10%를 곱한 값과 기대 이동량은 다릅니다.'),
-        card('실측 43일에서 기대 23.21일로',table(['오전 9시 학교 재고','계산'],[
+        card('실측 43일에서 기대 23.21일로',bars([['실제 0대',43,'43일'],['모의 후',23.21,'23.21일']],85)+table(['오전 9시 학교 재고','계산'],[
           ['실측 0대율','43 ÷ 85 = 50.6%'],['모의 후 0대 기대 일수','85 × 27.3025% ≈ 23.21일'],
           ['0대를 피한 기대 일수','43 − 23.21 ≈ 19.79일'],['개선 1회당 보상','33.36 × 300원 ÷ 19.79 ≈ 506원'],
           ['역에 미친 영향','0대율 +0.00%p · 저재고율 +'+fmt(morningModel.low,2)+'%p']]),
@@ -607,7 +645,7 @@ const Briefing = (() => {
       grid(card('전체 16건 · 대상지 0대율 평균 개선 폭',bars(stats.map(v=>[v.method,v.gain,fmt(v.gain,1)+'%p']),20)+
         table(['방식별 8건',...methods],[compare('기존 0대율 평균',v=>fmt(v.base,1)+'%'),compare('개선 폭 중앙값',v=>fmt(v.middle,2)+'%p'),compare('개선 1회당 평균 보상',v=>fmt(v.cost)+'원'),compare('보상 중앙값',v=>fmt(v.typical)+'원')]),
         '각 모의에 같은 가중치를 줬습니다. 반납지 변경은 개선 폭의 중앙값도 크지만 평균 보상은 더 높습니다. 보상은 0대 관측 개선 1회당 모의 금액이며 전체 운영비와 다릅니다.'),
-      card('공급지 부족까지 확인한 결과',table(['대상지 개선 및 공급지 유지',...methods],[compare('전체',v=>v.kept+' / '+v.n),compare('평일 아침 정시',v=>v.am),compare('전체 중 공급지 악화',v=>(v.n-v.kept)+'건')])+
+      card('공급지 부족까지 확인한 결과',bars(stats.map(v=>[v.method,v.kept,v.kept+' / '+v.n+'건']),8)+table(['대상지 개선 및 공급지 유지',...methods],[compare('전체',v=>v.kept+' / '+v.n),compare('평일 아침 정시',v=>v.am),compare('전체 중 공급지 악화',v=>(v.n-v.kept)+'건')])+
         '<p>아침은 A1의 07·08·09시 재고에 맞춰 종료 시각으로 분류했습니다. 08→09시 영등포역 사례는 대상지가 22.1%p 개선돼도 공급지가 1.0%p 악화돼 보류합니다.</p>',
         '수락률도 반납 변경 10%, 직접 이동 15%로 다르게 가정했습니다. 방식별 지역과 시간, 기존 부족 수준이 다릅니다. 아침에는 동일 경로·시각의 두 방식 비교가 없어 이 결과는 시범 순서를 정하는 근거로만 사용합니다.'))+
       card('어느 경로부터 시험할까',controls(choose('minGain','대상지 0대율 개선 기준',['개선 폭 > 0%p','5%p 이상','10%p 이상','15%p 이상']))+
@@ -621,7 +659,7 @@ const Briefing = (() => {
   function reward(){
     const routes=rows(27),r=routes[state.route],count=Math.round(state.exposures*state.response/100);
     const pair=r[4].split('→').map(num);
-    return card('반납 안내 시범 · 가정',metrics(['평일 집중 시각','06~09 · 18~19시'],['넘침 상위 220곳','사업안 35%'],['추천 반경','700m 이내'],['평균 추천 거리','344m']),'각 시작 시각을 포함한 6개 구간 · 91일 모형 원표 확인 필요. 35%의 분모와 220곳 중 피크 시간에 해당하는 지점 수는 원표로 확인해야 합니다.')+
+    return card('반납 안내 시범 · 가정',metrics(['평일 집중 시각','07~09 · 17~19시'],['넘침 상위 220곳','사업안 35%'],['추천 반경','700m 이내'],['평균 추천 거리','344m']),'평일 6개 시각에 넘침의 44.9%, 상위 220곳에 넘침의 35%가 집중됐습니다. 안내 반응률 35%는 별도 가정입니다.')+
       controls(choose('route','기존 모의 경로',routes.map((r,i)=>(i+1)+'. '+r[0]+' · '+r[1])))+
       grid(card('대상지 정시 0대율',bars([['기존',pair[0],pair[0]+'%'],['모의',pair[1],pair[1]+'%']],100),r[2]+' · 검증 '+r[3]+'일 · 표 27'),
       card('공급지 영향과 지급 효율',table(['항목','기존 모의 결과'],[['대상지 개선',r[5]+'%p'],['공급지 0대율 변화',r[6]+'%p'],['개선 1회당 보상',r[7]]]),num(r[6])>0?'공급지 부족이 늘었습니다. 다른 경로와 비교하세요.':'공급지 변화와 도착 시점의 반납 여력을 함께 확인하세요.'))+
@@ -632,10 +670,11 @@ const Briefing = (() => {
   }
   function move(){
     const want=Math.round(6712*state.shift/100),n=Math.min(want,state.limit);
-    return controls(slider('shift','하위군 이전 비율',50,'%',.1),slider('limit','수용 가능한 칸',3500,'칸'))+
+    return card('보고서 기준 · 2,023칸을 줄이고 860칸을 더합니다',metrics(['기존','33,780칸'],['사업안','32,617칸'],['순감','1,163칸']),'보고서 23쪽의 대여소별 배정안입니다. 아래는 총량을 유지할 때의 별도 비교입니다.')+
+      controls(slider('shift','하위군 이전 비율',50,'%',.1),slider('limit','수용 가능한 칸',3500,'칸'))+
       metrics(['이전 요청',fmt(want)+'칸'],['이전 가능 가정',fmt(n)+'칸'],['한도 초과',fmt(want-n)+'칸'],['이전비 추정',(n*6.1/2023).toFixed(2)+'억 원'])+
       grid(card('제공지 · 하위 20%',bars([['기존',6712,'6,712칸'],['이전 후',6712-n,fmt(6712-n)+'칸']],6712),'생활권별 최소 거치대와 운영 중단 여부를 확인하세요.'),
-      card('수용지 · 상위 10%',bars([['기존',2877,'2,877칸'],['이전 후',2877+n,fmt(2877+n)+'칸']],6712),'총량은 33,780칸으로 유지합니다. 현장 설치 여력은 미확인입니다.'))+
+      card('수용지 · 상위 10%',bars([['기존',2877,'2,877칸'],['이전 후',2877+n,fmt(2877+n)+'칸']],6712),'이 비교 계산기에서만 총량을 33,780칸으로 유지합니다. 현장 설치 여력은 미확인입니다.'))+
       card('이전 수량과 비용의 근거',table(['구분','계산 방식'],[['사업 시나리오','2,023칸 · 6.1억 원'],['총량 일괄 반올림','6,712칸 × 30% ≈ 2,014칸'],['위 계산기','요청과 한도 중 작은 값 × 사업안의 칸당 평균 이전비']]),'대여소별 정수 배정표 확인 전에는 모의 수량으로 표시합니다.')+
       note(n<want?'설치 한도가 부족합니다. 추가 수용지를 확인하세요.':'이전 전후 같은 시간의 넘침과 제공지 0대율을 함께 비교하세요.','A3','A2','O3');
   }
@@ -677,8 +716,11 @@ const Briefing = (() => {
       </svg></div><strong>${label} · 점선은 손익분기선</strong>`;
   }
   function economics(){
-    const f=state.realized/100,amounts=[12.7*f,6.35*f,6.5*f,.3*f,-state.expense,-.8],net=amounts.reduce((a,b)=>a+b,0);
-    const cost=state.expense+.8, gross=12.7+6.35+6.5+.3;
+    const f=state.realized/100;
+    const labor=1058000*.5*4000*.6/1e8;
+    const benefits=[labor,labor/2,(117-labor)*.125*.5,415000*.5*167/1e8];
+    const amounts=[...benefits.map(x=>x*f),-state.expense,-.75],net=amounts.reduce((a,b)=>a+b,0);
+    const cost=state.expense+.75, gross=benefits.reduce((a,b)=>a+b,0);
     const threshold=initial=>(100*(cost+initial)/gross).toFixed(2)+'%';
     const verdict=net<=0?'연간 순효과가 양수가 아니므로 초기 투자비를 회수할 수 없습니다.':net<11.1?'첫해 말 미회수액은 '+fmt(11.1-net,2)+'억 원입니다.':'첫해 말 투자비 차감 후 '+fmt(net-11.1,2)+'억 원이 남습니다.';
     return {amounts,net,threshold,verdict};
@@ -686,16 +728,16 @@ const Briefing = (() => {
   function returnsModel(){
     const {amounts,net,threshold}=economics();
     const labels=['작업 인건비','차량비','인력 조정','요금 수입','포인트','앱 운영'];
-    return controls(slider('realized','편익 실현률',150,'%'),slider('expense','연간 포인트',5,'억 원',.1))+
+    return controls(slider('realized','편익 실현률',150,'%'),slider('expense','연간 포인트',5,'억 원',.0001))+
       metrics(['연간 순효과',net.toFixed(2)+'억 원'],['176억 대비',(net/176*100).toFixed(1)+'%'],['초기 투자','11.1억 원'],['단순 회수 기간',net>0?(133.2/net).toFixed(1)+'개월':'미회수'])+
       card('편익 실현률별 판단 기준',table(['판단 기준','필요 실현률','현재 조건'],[
         ['연간 운영비 충당',threshold(0),net>=0?'충당 가능':'운영 손실'],
         ['12개월 내 초기 투자 회수',threshold(11.1),net>=11.1?'회수 가능':'첫해 미회수']
-      ]),'연간 총편익 가정 25.85억 원에 실현률을 적용합니다. 포인트와 앱 운영비를 충당한 뒤 첫해에 11.1억 원이 남아야 투자비를 회수합니다. 기준은 소수 둘째 자리로 반올림했습니다.')+
+      ]),'연간 총편익 가정 25.91억 원에 실현률을 적용합니다. 포인트와 앱 운영비를 충당한 뒤 첫해에 11.1억 원이 남아야 투자비를 회수합니다. 기준은 소수 둘째 자리로 반올림했습니다.')+
       grid(card('연간 손익 변화 · 억 원',waterfall(labels,amounts,net),'사업안 기준 편익에 실현률을 곱하고 포인트와 운영비를 차감합니다.'),
       card('사업 시나리오 · 연간 순효과',bars([['보수',8.2,'8.2억'],['기본',23.4,'23.4억'],['낙관',51.8,'51.8억']]),'2025년 적자 176억 원 대비 4.7% · 13.3% · 29.4%. 위 조정과 독립적인 사업 기초자료값입니다.'))+
       card('누적 현금흐름 · 억 원',cashflow(net),'앱 개발 5억 + 이전 6.1억 · 즉시 정상 가동 가정. 음수는 아직 회수하지 못한 금액입니다.')+
-      note('기본안은 차량비 6.35억 적용 시 23.35억 원입니다. 각 대안 화면의 개별 시험값은 이 계산에 자동 합산하지 않습니다.','reports','R1','O4');
+      note('보고서 26쪽 기본안은 연 23.44억 원입니다. 운영비 절감 23.09억 원에 추가 요금 0.35억 원을 더했습니다. 기업권 확대 순증 0.98억 원까지 실현되면 발표자료 25쪽의 약 24.4억 원입니다.','reports','R1','O4');
   }
   function pilot(){
     const phases=[
@@ -766,6 +808,7 @@ const Briefing = (() => {
       AnalysisStory.render(box.querySelector('.lens-summary'),story||decision(current,scenario));
     }
     AnalysisHelp.attach(box,current);
+    if(!archiveMode&&['A3','A5','A8'].includes(current))DetailTables.plan(box);
     if(key && active.type==='range'){
       const next=box.querySelector('[data-param="'+key+'"]');
       if(next){

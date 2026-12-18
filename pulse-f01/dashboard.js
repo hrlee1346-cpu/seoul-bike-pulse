@@ -82,7 +82,7 @@ const pageSize=12;
 const choices = {
   two:['반대 방향 출발과 연결된 당일 매칭이 많은 순서','매칭 쌍'],
   one:['두 방향 거래 건수의 차이가 큰 순서','거래 차이'],
-  all:['두 방향의 대여 건수 합계가 큰 순서','대여 건수']
+  all:['두 방향 합계 순 · 출발지와 도착지를 입력하면 지정한 방향부터 표시합니다','대여 건수']
 };
 const state = {mode:'two',page:0,selected:-1,orientation:0,detail:null,revision:0};
 const loading = new Map();
@@ -131,7 +131,20 @@ function loadAsset(kind,id) {
 function row(id) {
   return rankData.subarray(id*8,id*8+8);
 }
+let pairFilters=null;
+function pairFits(a,b){
+  return pairFilters[0].has(a)&&pairFilters[1].has(b);
+}
+function stationSet(field){
+  const q=byId(field).value.trim().toLowerCase();
+  return new Set(meta.stations.flatMap(([code,name],i)=>{
+    if(!q)return [i];
+    const ok=/^\d+$/.test(q)?code===q:stationKeys[i].includes(q)||(code+' · '+name).toLowerCase()===q;
+    return ok?[i]:[];
+  }));
+}
 function orientation(r,mode=state.mode) {
+  if(mode==='all'&&pairFilters)return pairFits(r[0],r[1])?0:1;
   return mode==='two' ? Number(r[5]>r[4]) : Number(r[3]>r[2]);
 }
 function rankValue(r) {
@@ -139,13 +152,18 @@ function rankValue(r) {
   return state.mode==='two'?Math.max(r[4],r[5]):r[2]+r[3];
 }
 function rankRows() {
-  const terms=byId('station-search').value.trim().toLocaleLowerCase('ko').split(/\s+/).filter(Boolean);
+  const custom=state.mode==='all';
+  byId('pair-fields').hidden=!custom;
+  byId('station-search').parentElement.hidden=custom;
+  pairFilters=custom&&(byId('pair-a').value.trim()||byId('pair-b').value.trim())?[stationSet('pair-a'),stationSet('pair-b')]:null;
+  const terms=custom?[]:byId('station-search').value.trim().toLocaleLowerCase('ko').split(/\s+/).filter(Boolean);
   const district=byId('district').value;
   const strict=state.mode==='one'&&byId('strict').checked;
   const order=orders[state.mode];
-  state.results=terms.length||district||strict?order.filter(id=>{
+  state.results=pairFilters||terms.length||district||strict?order.filter(id=>{
     const p=id*8, a=rankData[p], b=rankData[p+1];
-    return (!strict||Math.min(rankData[p+2],rankData[p+3])===0)
+    return (!pairFilters||pairFits(a,b)||pairFits(b,a))
+      && (!strict||Math.min(rankData[p+2],rankData[p+3])===0)
       && (!district||meta.stations[a][2]===district||meta.stations[b][2]===district)
       && terms.every(term=>stationKeys[a].includes(term)||stationKeys[b].includes(term));
   }):order;
@@ -167,7 +185,7 @@ function drawList() {
   for(const [index,id] of visible.entries()){
     const r=row(id),dir=orientation(r), a=meta.stations[r[dir]], b=meta.stations[r[1-dir]];
     const title=a[1]+' → '+b[1];
-    const label=state.mode==='all'?a[1]+' ↔ '+b[1]:title;
+    const label=state.mode==='all'&&!pairFilters?a[1]+' ↔ '+b[1]:title;
     const value=rankValue(r), button=element('button',undefined,'rank-row');
     button.type='button';
     button.dataset.route=id;
@@ -426,7 +444,7 @@ function renderDetail() {
   const valuesByDirection=flow.map(sum);
   const result=[
     ['선택 기간',basis],['A→B / B→A',valuesByDirection.map(n).join(' / ')+'건'],
-    ['당일 매칭',n(match[0])+'쌍 · '+(valuesByDirection[0]?pct(match[0],valuesByDirection[0]):'—')],
+    ['당일 왕복 후보',n(match[0])+'쌍 · '+(valuesByDirection[0]?pct(match[0],valuesByDirection[0]):'—')],
     ['매칭 발생일',n(match[3])+' / '+n(days)+'일'],
     ['60분 이내 / 제한 재매칭',match[0]?pct(match[1],match[0])+' / '+pct(match[2],match[0]):'—']
   ];
@@ -435,6 +453,10 @@ function renderDetail() {
     item.append(element('span',key),element('b',value));
     return item;
   }));
+  const diff=valuesByDirection[0]-valuesByDirection[1];
+  byId('pair-difference').textContent=(!sum(valuesByDirection)?'선택 기간에 이 구간을 오간 대여가 없습니다.':diff?
+    (diff>0?'A → B':'B → A')+' 방향이 반대 방향보다 '+n(Math.abs(diff))+'건 많았습니다. '+(diff>0?'A':'B')+'에서 자전거가 자주 비었는지 아래 시간별 재고를 확인하세요.':
+    '두 방향 대여 건수가 같습니다. 출발과 반납 시각이 다르면 한쪽이 일시적으로 빌 수 있습니다.');
   byId('clear-date').disabled=!q.date;
   byId('status').textContent=detail.stockStatus==='loading'?'재고를 불러오는 중입니다.':detail.stockStatus==='error'?'일부 재고 자료를 열 수 없습니다.':'';
   byId('route-content').hidden=false;
@@ -535,8 +557,30 @@ async function start() {
       byId('rank-panel').open=true;
       rankRows();
     }
+    const opts=document.createDocumentFragment();
+    for(const [code,name,district] of meta.stations)opts.append(new Option(district,code+' · '+name));
+    byId('station-options').append(opts);
+    function setMode(mode){
+      clearTimeout(searchTimer);
+      state.mode=mode;
+      state.selected=-1;
+      showRanking();
+    }
     for(const button of document.querySelectorAll('.modes button'))
-      button.addEventListener('click',()=>{state.mode=button.dataset.mode;showRanking();});
+      button.addEventListener('click',()=>setMode(button.dataset.mode));
+    window.addEventListener('message',e=>{
+      if(e.source!==parent||e.data?.type!=='pulse-f01-mode'||!['all','two'].includes(e.data.mode))return;
+      setMode(e.data.mode);
+      parent.postMessage({type:'pulse-f01-applied',mode:e.data.mode},'*');
+    });
+    if(parent!==window)parent.postMessage({type:'pulse-f01-ready'},'*');
+    const a=byId('pair-a'),b=byId('pair-b');
+    for(const input of [a,b])input.addEventListener('input',()=>{
+      clearTimeout(searchTimer);
+      searchTimer=setTimeout(showRanking,130);
+    });
+    byId('reverse-pair').onclick=()=>{[a.value,b.value]=[b.value,a.value];showRanking()};
+    byId('clear-pair').onclick=()=>{a.value=b.value=byId('district').value='';setMode('all')};
     for(const id of ['district','strict'])byId(id).addEventListener('change',showRanking);
     byId('station-search').addEventListener('input',()=>{
       clearTimeout(searchTimer);
@@ -563,7 +607,7 @@ async function start() {
     byId('clear-date').addEventListener('click',()=>{byId('date').value='';renderDetail();});
     byId('example').addEventListener('click',()=>{
       byId('week').value='wd';byId('month').value=0;byId('date').value='';
-      selectRoute(meta.example);scrollToDetail();
+      byId('station-search').value=byId('district').value='';setMode('two');selectRoute(meta.example);scrollToDetail();
     });
     rankRows();
   }catch(error){

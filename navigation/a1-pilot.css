@@ -1,0 +1,109 @@
+body.pilot{--ink:var(--pulse-text);--soft:var(--pulse-text-muted);--edge:var(--pulse-border);--accent:var(--pulse-brand-dark);--highlight:var(--pulse-brand-medium);background:var(--pulse-surface)}
+.pilot .pulse-body,.pilot #pulseMain{background:var(--pulse-surface)}
+.pilot #planPage #a1pilot{display:grid;gap:22px;color:var(--ink);line-height:1.55;min-width:0}
+#a1pilot *{box-sizing:border-box}
+#a1pilot :is(h1,h2,p,dl,dd){margin:0}
+#a1pilot :is(h1,h2){letter-spacing:-.04em;line-height:1.4;text-wrap:balance;color:var(--ink)}
+#a1pilot h1{font-size:clamp(21px,1.8vw,29px);margin:6px 0 7px}
+#a1pilot h2{font-size:19px;margin:5px 0 18px}
+#a1pilot p{color:var(--soft);font-size:14px;line-height:1.65}
+#a1pilot small{font-size:13px;color:var(--soft);font-weight:600}
+#a1pilot .op-head,.op-meta,.op-fields{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.op-head>div:first-child{flex:1;min-width:min(100%,380px)}
+#a1pilot .op-head small{color:var(--accent);font-weight:700}
+#a1pilot .op-fields{justify-content:flex-start;gap:10px;align-items:end}
+#a1pilot label{font-size:12px;font-weight:650;color:var(--soft);display:inline-grid;gap:5px;max-width:100%}
+#a1pilot select,#planPage #a1pilot button:not(.ov-heat button){border:1px solid var(--pulse-field-border);color:#263a43;border-radius:7px;padding:7px 11px;min-height:36px;background:white;font-size:13px;cursor:pointer}
+#a1pilot select{min-width:99px;padding-right:20px}
+#a1pilot :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.op-kpis,.op-grid,.op-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:19px}
+.op-kpis section,.op-panel{background:white;border-radius:var(--pulse-radius);border:1px solid var(--edge);min-width:0}
+.op-kpis section{padding:17px 18px}
+.op-kpis header{color:#405260;font-weight:600}
+.op-kpis section>div{display:flex;justify-content:space-between;align-items:center;gap:4px;margin:5px 0}
+.op-kpis b{font-size:clamp(22px,2vw,31px);letter-spacing:-.04em;white-space:nowrap}
+.op-kpis svg{width:32%;min-width:0;max-width:88px;color:var(--tone,#1487c8)}
+.op-kpis span,.op-meta{font-size:12px;color:var(--soft)}
+.op-kpis strong{color:var(--tone,#425664);margin-left:5px}
+#a1pilot .op-kpis p{font-size:12px;margin-top:9px;border-top:1px solid #edf0f1;padding-top:9px;line-height:1.48}
+.op-meta{margin-top:10px}
+#a1pilot .good{--tone:var(--accent)}
+#a1pilot .risk{--tone:var(--highlight)}
+.op-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:0}
+.op-panel{display:flex;flex-direction:column;padding:22px 24px;align-items:stretch}
+.op-panel>label{align-self:start;display:flex!important;align-items:center;margin-bottom:15px}
+#a1pilot .op-note{display:grid;gap:7px;margin-top:auto;border-top:1px solid var(--edge);padding-top:15px;font-size:13px}
+.op-note>div{display:grid;grid-template-columns:37px 1fr;gap:8px}
+.op-note dt{font-weight:700;color:var(--soft)}
+.op-note dd{color:#364652;line-height:1.65}
+.op-note div:last-child dt,#planPage #a1pilot a{color:var(--accent)}
+.op-columns{display:flex;align-items:flex-end;gap:3px;height:110px;margin:20px 0 34px;background:repeating-linear-gradient(to top,#edf0f1 0 1px,transparent 1px 33.33%)}
+.op-columns>div{position:relative;flex:1;min-width:0;display:flex;height:100%;align-items:end;justify-content:center}
+.op-columns i{width:82%;background:var(--tone,#77b8e2);border-radius:3px 3px 0 0;min-height:1px}
+#a1pilot .op-columns small{position:absolute;top:102%;font-size:11px;white-space:nowrap;color:var(--tone,#627481)}
+.op-columns>div:nth-child(even):nth-last-child(n+1):is(:nth-child(-n+24)):not(.good,.risk) small{font-weight:450}
+#a1hours .op-columns>div:nth-child(even):not(.good,.risk) small{visibility:hidden}
+.op-columns span{display:none;position:absolute;top:-27px;font-size:12px;background:#263944;padding:2px 6px;white-space:nowrap;color:white;border-radius:4px;z-index:2}
+.op-columns :is(.good,.risk,:hover,:focus) span{display:block}
+.op-columns :is(.good,.risk) span{background:var(--tone)}
+.op-columns:has(:hover,:focus) div:not(:hover,:focus) span{display:none}
+.op-columns>div:first-child span{left:0}
+.op-columns>div:last-child span{right:0}
+.op-caption{font-size:13px;color:var(--soft);font-weight:650;margin-bottom:9px}
+#a1hours .op-columns{height:85px}
+#a1hours .op-columns:last-of-type{margin-bottom:42px}
+.op-bars{display:grid;gap:14px;margin:8px 0 24px}
+.op-bars>div{display:grid;grid-template-columns:100px 1fr 80px;align-items:center;gap:10px;font-size:13px}
+.op-bars i{background:#eff2f4;height:13px;border-radius:3px}
+.op-bars em{display:block;background:var(--tone,#77b8e2);height:100%;border-radius:3px}
+.op-bars b{text-align:right;color:var(--tone,var(--ink))}
+#a1pilot #planHeat button{padding:0;border:0;min-width:0;min-height:0}
+#a1pilot #planHeatDetail{margin:12px 0 18px}
+#a1pilot .op-flow{margin:15px 0 20px}
+.op-flow>div{font-size:13px;background:var(--pulse-surface);border-radius:7px;padding:12px 15px;color:var(--soft)}
+.op-flow b{display:block;font-size:23px;color:var(--tone,var(--ink))}
+#a1rules .op-fields{margin:14px 0 3px}
+.op-scroll{max-width:100%;overflow:auto;margin:12px 0}
+#a1pilot table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+#a1pilot :is(th,td){text-align:right;padding:10px 12px;border-bottom:1px solid var(--edge);color:var(--ink)}
+#a1pilot :is(th,td):first-child{text-align:left}
+#a1pilot th{background:var(--pulse-surface)}
+#a1pilot details{padding:12px 0;border-bottom:1px solid var(--edge)}
+#a1pilot summary{font-weight:650;cursor:pointer;color:var(--accent)}
+#a1tables>p:last-child{margin-top:12px}
+@media(max-width:1180px){.op-kpis,.op-flow{grid-template-columns:1fr 1fr}.op-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){
+ .op-panel{padding:16px}.op-kpis,.op-flow{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .op-kpis section{padding:12px}.op-kpis header{font-size:13px}.op-kpis svg{display:none}
+ #a1pilot .op-meta{gap:6px}.op-bars>div{grid-template-columns:80px 1fr 63px;gap:6px}
+ #a1pilot .op-columns small{font-size:10px}.op-columns{gap:1px}
+ .op-columns>div:nth-child(-n+3) span{left:0}.op-columns>div:nth-last-child(-n+3) span{right:0}
+ #a1pilot #a1months .op-columns small{font-size:9px}
+ #a1pilot .op-fields{gap:6px}.op-flow>div{padding:10px}
+ #a1pilot .op-head{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+#a1pilot .op-kpis section:nth-child(3) svg{color:var(--accent)}
+#a1pilot #a1near .op-bars>div{grid-template-columns:minmax(108px,32%) 1fr 60px}
+#a1pilot #a1near .op-bars>div:first-child{--tone:#77b8e2}
+#a1pilot #a1near .op-bars>div:nth-child(2){--tone:var(--highlight)}
+#a1pilot #a1duration .op-bars>div:first-child{--tone:#77b8e2}
+#a1pilot #a1duration .op-bars>div:last-child{--tone:var(--highlight)}
+.pilot #startDiagnosis{color:var(--accent)}
+#a1pilot .op-fields select,#a1pilot .op-panel select{appearance:auto}
+.pilot #a1pilot :is(#a1hours,#a1months) .op-columns>div:hover i{outline:1px solid #425563}
+.pilot #a1pilot .ov-heat button:focus-visible{outline:2px solid #334155}
+.op-scale{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:12px;color:var(--soft);margin-top:9px;flex-wrap:wrap}
+.op-scale i{width:18px;height:10px;border-radius:2px}
+@media(max-width:520px){.op-scale i{width:12px}.op-scale{font-size:11px}}
+
+#a1pilot .yr-facts{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;color:var(--soft);margin-top:14px}
+#a1pilot .yr-facts b,#a1pilot .yr-value{color:var(--accent)}
+#a1pilot .op-kpis header{font-weight:650;color:var(--ink)}
+#a1pilot .op-kpis header small{color:var(--pulse-brand-medium);margin-right:6px}
+#a1pilot .yr-value small{margin-left:4px}
+#a1pilot .op-meta a:first-of-type{margin-left:auto}
+#a1pilot .op-meta{justify-content:flex-start}
+#a1pilot .op-kpis .yr-card span{color:var(--pulse-brand-medium)}
+#a1pilot .yr-method{background:white;padding:10px 16px;border-radius:5px;border:1px solid var(--edge);margin-top:8px}
+#a1pilot .yr-method p{margin-top:8px;font-size:13px}
+@media(max-width:680px){#a1pilot .op-meta a:first-of-type{margin-left:0}}
