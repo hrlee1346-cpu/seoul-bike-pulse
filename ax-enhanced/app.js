@@ -86,15 +86,36 @@ const AX=(()=>{
    }
    return job.then(blocks=>blocks[station%size]);
  }
- function cityInit(){if(city)return;city=window.pulseAXCity;cityIndex=new Map(city.stations.map((s,i)=>[s[0],i]));opts('axMapArea',[...city.hubs.map((h,i)=>['h'+i,h[0]+'역권']),...city.districts.filter(x=>x!=='자치구 미연결').map(d=>['d'+d,d])],'h'+city.hubs.findIndex(h=>h[0]==='여의도'))}
+ function cityInit(){if(city)return;city=window.pulseAXCity;cityIndex=new Map(city.stations.map((s,i)=>[s[0],i]));const select=E('axMapArea');
+  for(const [group,items] of [['역권',city.hubs.map((h,i)=>['h'+i,h[0]+'역권'])],['자치구별 조회',city.districts.filter(x=>x!=='자치구 미연결').map(d=>['d'+d,d])]]){
+    const opt=document.createElement('optgroup');opt.label=group;
+    for(const [value,name] of items)opt.append(new Option(name,value));
+    select.append(opt);
+  }
+  select.value='h'+city.hubs.findIndex(h=>h[0]==='마곡나루');
+ }
  async function cityLoad(i){if(cityCache.has(i)){const v=cityCache.get(i);cityCache.delete(i);cityCache.set(i,v);return v}const job=(async()=>{const raw=Uint8Array.from(atob(await cityBlock(i)),c=>c.charCodeAt(0)),buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();if(buf.byteLength!==7*N)throw Error('Invalid compact data');return {series:new Uint16Array(buf,0,3*N),flags:new Uint8Array(buf,6*N,N)}})();if(cityCache.size>450)cityCache.delete(cityCache.keys().next().value);cityCache.set(i,job);job.catch(()=>{if(cityCache.get(i)===job)cityCache.delete(i)});return job}
  const label=i=>city.stations[i][1]+' · '+city.stations[i][0];
- function areaMembers(){const a=E('axMapArea').value;if(a[0]==='h')return city.hubs[+a.slice(1)][6].filter(([,d])=>d<=+E('axMapRadius').value).map(([i])=>i);return city.stations.flatMap((s,i)=>s[2]===a.slice(1)?[i]:[])}
- function clearFrame(){++frameRev;++historyRev;for(const id of ['axTargetKpi','axTargetHeat','axCalendar','axFrameKpi','axGeoMap','axDayChart','axFrameInsight','axNearTable','axHistorical','axHistoryInsight','axSupplyRank'])E(id).replaceChildren();E('axMapStation').textContent='주변 공급 지도';E('axTargetTitle').textContent='대여소 선택 필요';resetInsight('axMapInsight','지역 자료 계산 중')}
- async function mapRefresh(preferred=null){const rev=++mapRev;clearFrame();target=null;mapResult=null;E('axMapStatus').textContent='지역 데이터 계산 중…';E('axMapRadius').disabled=E('axMapArea').value[0]!=='h';const q=getQ('axMap'),tt=times(q),ids=areaMembers();try{const rows=[];for(let j=0;j<ids.length;j+=25){const batch=await Promise.all(ids.slice(j,j+25).map(async i=>({i,s:await cityLoad(i)})));if(rev!==mapRev)return;batch.forEach(r=>{r.a=agg(r.s,tt);rows.push(r)})}if(rev!==mapRev)return;const a=blank();rows.forEach(r=>sum(a,r.a));mapResult={rows,q,tt};kpis('axMapKpi',a);E('axMapStatus').textContent=`2025년 · ${E('axMapArea').selectedOptions[0].textContent} · ${ids.length}개 대여소 · ${fmt(tt.length)}개 시간 조건`;mapRank();const ix=preferred!=null?cityIndex.get(String(preferred)):null;const r=rows.find(r=>r.i===ix)??[...rows].sort((a,b)=>(score(b.a)??-1)-(score(a.a)??-1))[0];if(r)await chooseTarget(r.i,true);else resetInsight('axMapInsight','선택한 지역에 대여소가 없습니다')}catch(e){if(rev!==mapRev)return;resetInsight('axMapInsight','지역 자료를 읽을 수 없습니다');E('axMapStatus').textContent='데이터 계산 오류: '+e.message;console.error(e)}}
+ // Stored hub membership stops at 500 m. Extend from the station coordinates.
+ const wideHubs=new Map();
+ function hubMembers(hub){
+  if(E('axMapRadius').value!=='1000')return hub[6];
+  if(!wideHubs.has(hub)){
+   const rows=city.stations.map((s,i)=>[i,distance(hub,s)]).filter(([,d])=>d<=1000);
+   wideHubs.set(hub,rows.sort((a,b)=>a[1]-b[1]));
+  }
+  return wideHubs.get(hub);
+ }
+ function areaMembers(){const a=E('axMapArea').value;if(a[0]==='h')return hubMembers(city.hubs[+a.slice(1)]).filter(([,d])=>d<=+E('axMapRadius').value).map(([i])=>i);return city.stations.flatMap((s,i)=>s[2]===a.slice(1)?[i]:[])}
+ function clearFrame(){E('axHubStock').hidden=true;E('axLocalDetail').hidden=true;E('axLocalName').textContent='';++frameRev;++historyRev;for(const id of ['axTargetKpi','axTargetHeat','axCalendar','axFrameKpi','axGeoMap','axDayChart','axFrameInsight','axNearTable','axHistorical','axHistoryInsight','axSupplyRank'])E(id).replaceChildren();E('axMapStation').textContent='주변 공급 지도';E('axTargetTitle').textContent='대여소 선택 필요';resetInsight('axMapInsight','지역 자료 계산 중')}
+ async function mapRefresh(preferred=null,keepTime=false){const rev=++mapRev;clearFrame();target=null;mapResult=null;E('axMapStatus').textContent='지역 데이터 계산 중…';E('axMapRadius').disabled=E('axMapArea').value[0]!=='h';const q=getQ('axMap'),tt=times(q),ids=areaMembers();try{const rows=[];for(let j=0;j<ids.length;j+=25){const batch=await Promise.all(ids.slice(j,j+25).map(async i=>({i,s:await cityLoad(i)})));if(rev!==mapRev)return;batch.forEach(r=>{r.a=agg(r.s,tt);rows.push(r)})}if(rev!==mapRev)return;const a=blank();rows.forEach(r=>sum(a,r.a));mapResult={rows,q,tt};kpis('axMapKpi',a);E('axMapStatus').textContent=`2025년 · ${E('axMapArea').selectedOptions[0].textContent} · ${ids.length}개 대여소 · ${fmt(tt.length)}개 시간 조건`;mapRank();const hubArea=E('axMapArea').value;
+  if(preferred==null&&hubArea.startsWith('h')&&city.hubs[+hubArea.slice(1)][0]==='마곡나루')preferred='2716';
+  const ix=preferred!=null?cityIndex.get(String(preferred)):null;const r=rows.find(r=>r.i===ix)??[...rows].sort((a,b)=>(score(b.a)??-1)-(score(a.a)??-1))[0];if(r)await chooseTarget(r.i,!keepTime);else resetInsight('axMapInsight','선택한 지역에 대여소가 없습니다')}catch(e){if(rev!==mapRev)return;resetInsight('axMapInsight','지역 자료를 읽을 수 없습니다');E('axMapStatus').textContent='데이터 계산 오류: '+e.message;console.error(e)}}
  function mapRank(){if(!mapResult)return;const k=E('axMapSort').value,q=E('axMapSearch').value.trim().toLowerCase(),rs=[...mapResult.rows].filter(r=>label(r.i).toLowerCase().includes(q)).sort((a,b)=>(val(b.a,k)??-1)-(val(a.a,k)??-1)),rows=rs.map(v=>({key:v.i,cells:row(label(v.i),v.a)}));table('axMapRank',headers,rows,i=>{chooseTarget(i,true);E('axMapStation').scrollIntoView({block:'start',behavior:'smooth'})},target?.i);E('axMapExport').onclick=()=>csv('ax-station-priority.csv',headers,rows.map(r=>r.cells))}
  function chooseCase(d=null,h=null){if(!target||!mapResult)return;const a=mapResult.tt.filter(t=>(d==null||dow(t)===d)&&(h==null||t%24===h)),s=target.s;const pick=a.filter(t=>stock(s,t)===0&&!(s.flags[t]&1)).sort((a,b)=>Number((s.flags[b]&6)===4)-Number((s.flags[a]&6)===4)||b-a)[0]??a[0];if(pick==null){E('axTargetNote').textContent='선택한 요일·시간에 비교 가능한 관측이 없습니다.';resetInsight('axMapInsight','조건에 맞는 시각이 없습니다. 요일이나 시간대를 넓혀 주세요.');return}setFrame(pick);}
- async function chooseTarget(i,pick){const r=mapResult?.rows.find(r=>r.i===i);if(!r)return;target=r;selectedSource=null;E('axTargetTitle').textContent=label(i);E('axMapStation').textContent=label(i)+' · 주변 공급 지도';if(typeof DecisionUI!=='undefined')DecisionUI.at('axTargetTitle',
+ async function chooseTarget(i,pick){const r=mapResult?.rows.find(r=>r.i===i);if(!r)return;target=r;selectedSource=null;E('axTargetTitle').textContent=label(i);const area=E('axMapArea');
+  E('axMapStation').textContent=area.selectedOptions[0].textContent+(area.value.startsWith('h')?' · 역 중심 '+E('axMapRadius').selectedOptions[0].textContent:'')+' · 주변 공급 지도';
+  E('axLocalName').textContent=label(i)+' · 대여소 주변 공급 후보';if(typeof DecisionUI!=='undefined')DecisionUI.at('axTargetTitle',
     risk(r.a)==null?'주변 부족률을 계산할 수 없습니다':'선택 조건의 500m 미충족 발생률은 '+pct(risk(r.a))+'입니다',
     '분석 대상은 '+mapResult.tt.length+'개 시각입니다.',
     '기간 평균에는 특정 요일에 집중되는 부족이 가려질 수 있습니다.',
@@ -124,13 +145,55 @@ const AX=(()=>{
     next:['#view=inventory','재고 부족과 권장량 검증'],
   });
  }
- function renderFrame(i,refs,t,rad){if(target?.i!==i)return;const v=stock(target.s,t),alt=refs.filter(r=>r.now>=5),supply=refs.filter(r=>r.now>=10&&r.next>=8),unknown=refs.filter(r=>r.now==null),chosen=refs.find(r=>r.i===selectedSource),allKnown=!unknown.length&&city.stations[i][3]!=null;if(typeof DecisionUI!=='undefined')DecisionUI.at('axMapStation',
+ function renderFrame(i,refs,t,rad){if(target?.i!==i)return;E('axLocalDetail').hidden=false;const v=stock(target.s,t),alt=refs.filter(r=>r.now>=5),supply=refs.filter(r=>r.now>=10&&r.next>=8),unknown=refs.filter(r=>r.now==null),chosen=refs.find(r=>r.i===selectedSource),allKnown=!unknown.length&&city.stations[i][3]!=null;if(typeof DecisionUI!=='undefined')DecisionUI.explain(E('axLocalDetail'),
     v==null?'재고 미관측으로 배차 판단을 보류합니다':v===0?'이 지점이 비었을 때 주변 공급 후보는 '+supply.length+'곳입니다':'선택 시각에 자전거가 '+v+'대 남았습니다',
     rad+'m 안에서 재고 5대 이상인 이웃은 '+alt.length+'곳입니다.',
     '이용자가 빌릴 수 있어도 다른 지점으로 보낼 여유는 부족할 수 있습니다. 다음 정시 재고는 사후 검증에만 씁니다.',
     v===0?'가까운 대안부터 안내하고 배차 전 공급지 재고를 다시 확인하세요.':'재고를 확인하고 반복 부족 시각과 대조하세요.');
   E('axFrameKpi').innerHTML=[card('선택 대여소 재고',stockText(v),`${hDates[t/24|0]} ${pad(t%24)}:00 · ${hWeather(t)}`),card('대체 안내 후보',fmt(alt.length)+'곳',`${rad}m · 현재 5대 이상`),card('사후 공급 검토 후보',fmt(supply.length)+'곳','현재 10대 이상·다음 정시 8대 이상'),card('주변 미관측',fmt(unknown.length)+'곳','미관측을 0대로 처리하지 않음')].join('');geo(i,refs,t,rad,chosen?.i);let text=v==null?'재고 미관측: 조치 판단을 보류합니다.':v>0?'현재 0대 아님: 재고 변화와 예측 경보를 확인합니다.':alt.length?'현재 대체 대여소가 확인됩니다. 가까운 공급지 안내를 검토합니다.':allKnown?'탐색 반경 내 5대 이상 대체 기준을 충족하지 못했습니다. 사전 보충 또는 외부 공급을 검토합니다.':'주변 미관측으로 대체 없음 확정 불가. 추가 확인이 필요합니다.';mapAdvice(i,t,rad,v,alt.length,supply.length,unknown.length,text);E('axFrameInsight').innerHTML=`<strong>선택 시각의 판단</strong><p>${esc(text)}</p>${chosen?`<p><b>선택 후보:</b> ${esc(label(chosen.i))} → ${esc(label(i))} · 직선 ${fmt(chosen.d)}m · ${stockText(chosen.now)} → 다음 정시 ${stockText(chosen.next)}. ${v===0&&chosen.now>=10&&chosen.next>=8?'사후 공급 조건 충족.':'재배치 화살표는 위치 관계이며 실제 이동 지시가 아님.'}</p>`:''}`;const ordered=[...refs].sort((a,b)=>Number(b.now>=10&&b.next>=8)-Number(a.now>=10&&a.next>=8)||Number(b.now>=5)-Number(a.now>=5)||a.d-b.d);table('axNearTable',['주변 대여소','거리','현재 재고','다음 정시','판정'],ordered.map(r=>({key:r.i,cells:[label(r.i),fmt(r.d)+'m',stockText(r.now),stockText(r.next),r.now==null?'미관측':r.now>=10&&r.next>=8?'사후 공급 검토':r.now>=5?'대체 안내 후보':'기준 미충족']})),j=>{selectedSource=j;renderFrame(i,refs,t,rad)},chosen?.i)}
- async function frameRefresh(){if(!target)return;const rev=++frameRev,i=target.i,d=dateNum(E('axMapDate').value),h=+E('axHour').value,rad=+E('axNearRadius').value;if(d==null){resetInsight('axMapInsight','2025년 날짜를 선택하세요');E('axFrameInsight').textContent='2025년 날짜를 선택하세요.';return}const t=d*24+h;E('axHourLabel').textContent=pad(h)+':00';const s=target.s;line('axDayChart',[['정시 재고',Array.from({length:24},(_,h)=>stock(s,d*24+h)),'#1487c8'],['시간당 대여',Array.from({length:24},(_,h)=>s.series[N+d*24+h]),'#004191'],['시간당 반납',Array.from({length:24},(_,h)=>s.series[2*N+d*24+h]),'#5fbeeb']],h,h=>setFrame(d*24+h));calendar();resetInsight('axMapInsight','선택 시각의 주변 재고 조회 중');E('axFrameInsight').textContent='주변 관측 조회 중…';try{const refs=await Promise.all(nearList(i,rad).map(async r=>{const s=await cityLoad(r.i);return {...r,now:stock(s,t),next:stock(s,t+1)}}));if(rev!==frameRev||i!==target?.i)return;if(!refs.some(r=>r.i===selectedSource))selectedSource=null;if(selectedSource==null&&stock(s,t)===0)selectedSource=refs.find(r=>r.now>=10&&r.next>=8)?.i??refs.find(r=>r.now>=5)?.i??null;renderFrame(i,refs,t,rad)}catch(e){if(rev!==frameRev)return;resetInsight('axMapInsight','주변 재고를 읽을 수 없습니다');E('axFrameInsight').textContent='주변 관측 조회 오류: '+e.message;console.error(e)}}
+ function hubSnapshot(t){
+  const area=E('axMapArea').value,box=E('axHubStock');
+  box.hidden=!area.startsWith('h');
+  if(box.hidden)return;
+  const hub=city.hubs[+area.slice(1)],rad=mapResult.q.radius;
+  const distances=new Map(hubMembers(hub)),rows=mapResult.rows.map(r=>({...r,v:stock(r.s,t)}));
+  const known=rows.filter(r=>r.v!=null),total=known.reduce((n,r)=>n+r.v,0);
+  E('axHubSnapshot').textContent=label(target.i)+' · '+stockText(stock(target.s,t))+'　/　역권 전체 · '+hDates[Math.floor(t/24)]+' '+pad(t%24)+':00　·　'+
+    rows.length+'곳 중 '+known.length+'곳 관측　·　재고 '+(known.length?fmt(total)+'대':'미관측')+
+    '　·　0대 '+known.filter(r=>r.v===0).length+'곳　·　5대 이상 '+known.filter(r=>r.v>=5).length+'곳';
+  const empty=known.filter(r=>r.v===0).length,alternative=known.filter(r=>r.v>=5).length;
+  E('axHubRead').textContent=!known.length?'이 시각에는 역권 내 재고 관측이 없습니다.':
+    !empty?'관측된 대여소 모두에 자전거가 남아 있습니다.':
+    alternative?'빈 대여소 '+empty+'곳과 자전거가 5대 이상 남은 '+alternative+'곳의 위치를 비교하세요.':
+    '역권 내 관측 지점에 5대 이상 남은 곳이 없습니다. 아래에서 대여소별 탐색 반경을 넓혀 보세요.';
+  const plot=E('axHubPlot'),list=E('axHubChoices'),scroll=list.scrollTop;
+  plot.classList.toggle('ax-wide',rad===1000);
+  plot.replaceChildren();list.replaceChildren();
+  const center=document.createElement('span');center.textContent=hub[0]+'역';plot.append(center);
+  rows.forEach(({i,v},k)=>{
+    const s=city.stations[i],dist=Math.round(distances.get(i));
+    const title=label(i)+' · 역에서 '+dist+'m · '+stockText(v);
+    const marker=document.createElement('button'),choice=document.createElement('button');
+    for(const b of [marker,choice]){
+      b.type='button';b.title=title;b.setAttribute('aria-label',title);
+      b.setAttribute('aria-pressed',String(i===target.i));
+      b.onclick=()=>{if(i!==target.i){chooseTarget(i,false);E(b===marker?'axHubPlot':'axHubChoices').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}};
+    }
+    marker.textContent=k+1;
+    marker.style.left=50+43*(s[4]-hub[4])*111195*Math.cos(hub[3]*Math.PI/180)/rad+'%';
+    marker.style.top=50-43*(s[3]-hub[3])*111195/rad+'%';
+    marker.style.background=color(v);marker.style.color=v===0||v>=10?'white':'#142b46';
+    for(const text of [k+1,s[1],dist+'m',stockText(v)]){
+      const span=document.createElement('span');span.textContent=text;choice.append(span);
+    }
+    choice.onmouseenter=choice.onfocus=()=>marker.classList.add('ax-pin-front');
+    choice.onmouseleave=choice.onblur=()=>marker.classList.remove('ax-pin-front');
+    plot.append(marker);list.append(choice);
+  });
+  list.scrollTop=scroll;
+ }
+
+ async function frameRefresh(){if(!target)return;const rev=++frameRev,i=target.i,d=dateNum(E('axMapDate').value),h=+E('axHour').value,rad=+E('axNearRadius').value;if(d==null){E('axHubStock').hidden=true;resetInsight('axMapInsight','2025년 날짜를 선택하세요');E('axFrameInsight').textContent='2025년 날짜를 선택하세요.';return}const t=d*24+h;hubSnapshot(t);E('axHourLabel').textContent=pad(h)+':00';const s=target.s;line('axDayChart',[['정시 재고',Array.from({length:24},(_,h)=>stock(s,d*24+h)),'#1487c8'],['시간당 대여',Array.from({length:24},(_,h)=>s.series[N+d*24+h]),'#004191'],['시간당 반납',Array.from({length:24},(_,h)=>s.series[2*N+d*24+h]),'#5fbeeb']],h,h=>setFrame(d*24+h));calendar();resetInsight('axMapInsight','선택 시각의 주변 재고 조회 중');E('axFrameInsight').textContent='주변 관측 조회 중…';try{const refs=await Promise.all(nearList(i,rad).map(async r=>{const s=await cityLoad(r.i);return {...r,now:stock(s,t),next:stock(s,t+1)}}));if(rev!==frameRev||i!==target?.i)return;if(!refs.some(r=>r.i===selectedSource))selectedSource=null;if(selectedSource==null&&stock(s,t)===0)selectedSource=refs.find(r=>r.now>=10&&r.next>=8)?.i??refs.find(r=>r.now>=5)?.i??null;renderFrame(i,refs,t,rad)}catch(e){if(rev!==frameRev)return;resetInsight('axMapInsight','주변 재고를 읽을 수 없습니다');E('axFrameInsight').textContent='주변 관측 조회 오류: '+e.message;console.error(e)}}
  async function historyRefresh(){if(!target||!mapResult)return;const rev=++historyRev,i=target.i,s=target.s,rad=+E('axNearRadius').value,tt=mapResult.tt.filter(t=>stock(s,t)===0&&!(s.flags[t]&1));E('axHistoryInsight').textContent='과거 부족 사례의 사전 공급 조건 계산 중…';try{const refs=await Promise.all(nearList(i,rad).map(async r=>({...r,s:await cityLoad(r.i),n:0})));if(rev!==historyRev||target?.i!==i)return;let eligible=0,known=0,have=0,lowUnknown=0,foundAlt=0,knownAlt=0;for(const t of tt){const prev=stock(s,t-1);let aa=false,aaKnown=refs.length>0||city.stations[i][3]!=null;for(const r of refs){const v=stock(r.s,t);if(v==null)aaKnown=false;if(v>=5)aa=true}if(aa||aaKnown){knownAlt++;foundAlt+=aa}if(prev==null){lowUnknown++;continue}if(prev>3)continue;eligible++;let ok=false,all=city.stations[i][3]!=null;for(const r of refs){const p=stock(r.s,t-1),n=stock(r.s,t);if(p==null||n==null)all=false;if(p>=10&&n>=8){ok=true;r.n++}}if(ok||all){known++;have+=ok}}E('axHistorical').innerHTML=[card('단기 0대 관측',fmt(tt.length)+'회','선택 기간·요일·시간·날씨'),card('동시 대체 가능률',pct(ratio(foundAlt,knownAlt)),`${fmt(foundAlt)} / ${fmt(knownAlt)}회 · ${rad}m`),card('직전 3대 이하',fmt(eligible)+'회',`직전 미관측 ${fmt(lowUnknown)}회 제외`),card('사전 공급 후보 확보율',pct(ratio(have,known)),`${fmt(have)} / ${fmt(known)}회 · 사후 조건`)].join('');const rec=cmp(target.a);let strategy=rec==null?'대체 판정 자료 추가 확인':rec>=.7?'500m 대체 안내 우선 시험':ratio(have,known)>=.5?'1시간 전 보충 PoC 우선 검토':'추가 공급 및 운영 로그 점검';if(typeof DecisionUI!=='undefined')DecisionUI.at('axHistorical',
     known?'공급 후보를 찾은 비율은 '+pct(ratio(have,known))+'입니다':'공급지 비교를 보류합니다',
     '판정 가능한 '+known+'회 가운데 '+have+'회에 조건을 충족했습니다.',
@@ -138,9 +201,11 @@ const AX=(()=>{
     '보충 직전에 두 지점의 재고를 재확인하고 공급지 부족이 예상되면 보류하세요.');
   E('axHistoryInsight').innerHTML=`<strong>추천 전략 · ${esc(strategy)}</strong><p>500m 대체 가능률 ${pct(rec)}, 선택 ${rad}m 사전 공급 후보 확보율 ${pct(ratio(have,known))}. 70% 안내·50% 사전 공급 기준은 검증 전 운영 가설입니다. 실제 재배치 시점에는 부족·공급지 재고를 예측하고 수용 여유를 확인해야 합니다.</p><p><b>PoC 목표(제안):</b> 500m 미충족 발생률 ${pct(risk(target.a))} → ${pct(risk(target.a)==null?null:risk(target.a)*.8)} (20% 상대 감소), 공급지 0대율 증가 1%p 이내. 동일 조건 비교 필요.</p>`;table('axSupplyRank',['공급지 후보','직선거리','조건 충족 횟수','판정 가능 사례 대비'],refs.filter(r=>r.n>0).sort((a,b)=>b.n-a.n||a.d-b.d).slice(0,12).map(r=>({key:r.i,cells:[label(r.i),fmt(r.d)+'m',fmt(r.n),pct(ratio(r.n,known))]})),null,null)}catch(e){E('axHistoryInsight').textContent='공급 후보 계산 오류: '+e.message;console.error(e)}}
  function hubReset(){E('axRadius').value='500';E('axMonth').value='0';E('axDow').value='all';E('axWindow').value='day';E('axWeather').value='all';hubRefresh()}
- function mapReset(){E('axMapRadius').value='500';E('axMapMonth').value='0';E('axMapDow').value='wd';E('axMapWindow').value='pm';E('axMapWeather').value='all';E('axNearRadius').value='1000';E('axMapSearch').value='';mapRefresh()}
+ function mapReset(){E('axMapArea').value='h'+city.hubs.findIndex(h=>h[0]==='마곡나루');E('axMapRadius').value='1000';E('axMapMonth').value='0';E('axMapDow').value='all';E('axMapWindow').value='all';E('axMapWeather').value='all';E('axNearRadius').value='1000';E('axMapSearch').value='';mapRefresh()}
  function init(){if(hubReady)return;hubReady=true;opts('axHub',hubData.hubs.map((h,i)=>[i,h[0]+'역 · '+h[1]]),hubData.hubs.findIndex(h=>h[0]==='여의도'));opts('axMonth',months,0);['axRadius','axMonth','axDow','axWindow','axWeather'].forEach(id=>E(id).onchange=hubRefresh);E('axHub').onchange=hubRender;E('axHeatMetric').onchange=hubRender;E('axRankSort').onchange=hubRank;E('axHubReset').onclick=hubReset}
- function mapInit(){if(mapReady)return;mapReady=true;cityInit();opts('axMapMonth',months,0);opts('axCalendarMonth',months.slice(1),9);E('axMapDow').value='wd';['axMapArea','axMapRadius','axMapMonth','axMapDow','axMapWindow','axMapWeather'].forEach(id=>E(id).onchange=()=>mapRefresh());E('axMapSearch').oninput=mapRank;E('axMapSort').onchange=mapRank;E('axMapReset').onclick=mapReset;E('axPickCase').onclick=()=>chooseCase();E('axCalendarMonth').onchange=calendar;E('axMapDate').onchange=()=>{const d=dateNum(E('axMapDate').value);if(d!=null)E('axCalendarMonth').value=hMonths[d];frameRefresh()};E('axHour').oninput=frameRefresh;E('axPrevHour').onclick=()=>{E('axHour').value=Math.max(0,+E('axHour').value-1);frameRefresh()};E('axNextHour').onclick=()=>{E('axHour').value=Math.min(23,+E('axHour').value+1);frameRefresh()};E('axNearRadius').onchange=()=>{frameRefresh();historyRefresh()}}
+ function mapInit(){if(mapReady)return;mapReady=true;cityInit();opts('axMapMonth',months,0);opts('axCalendarMonth',months.slice(1),9);E('axMapDow').value='wd';['axMapArea','axMapRadius','axMapMonth','axMapDow','axMapWindow','axMapWeather'].forEach(id=>E(id).onchange=()=>{const spatial=id==='axMapArea'||id==='axMapRadius';
+    if(spatial)E('axMapSearch').value='';
+    mapRefresh(id==='axMapRadius'&&target?city.stations[target.i][0]:null,spatial&&dateNum(E('axMapDate').value)!=null)});E('axMapSearch').oninput=mapRank;E('axMapSort').onchange=mapRank;E('axMapReset').onclick=mapReset;E('axPickCase').onclick=()=>chooseCase();E('axCalendarMonth').onchange=calendar;E('axMapDate').onchange=()=>{const d=dateNum(E('axMapDate').value);if(d!=null)E('axCalendarMonth').value=hMonths[d];frameRefresh()};E('axHour').oninput=frameRefresh;E('axPrevHour').onclick=()=>{E('axHour').value=Math.max(0,+E('axHour').value-1);frameRefresh()};E('axNextHour').onclick=()=>{E('axHour').value=Math.min(23,+E('axHour').value+1);frameRefresh()};E('axNearRadius').onchange=()=>{frameRefresh();historyRefresh()}}
  function open(view,p){if(view==='axhub'){
   init();showExplorer(view);
   const hub=p.get('hub'),radius=p.get('radius');

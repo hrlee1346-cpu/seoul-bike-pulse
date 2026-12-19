@@ -315,3 +315,20 @@
 .magok-info b{color:#0056ac}
 .magok-info div+div b{color:#af4a0e}
 @media(max-width:990px){.magok-layout{grid-template-columns:1fr;gap:12px}}
+
+/* A2 station catchment and selected dock use different distance origins. */
+#axHubSnapshot{padding:12px 16px;background:#eff6ff;color:#123c70;font-weight:700;line-height:1.65;border-radius:8px}
+.ax-hub-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:24px;margin:18px 0}
+#axHubPlot{position:relative;width:min(100%,390px);aspect-ratio:1;margin:auto;background:linear-gradient(#e6eef8 1px,transparent 1px),linear-gradient(90deg,#e6eef8 1px,transparent 1px),#f8fbff;background-size:10% 10%;border-radius:12px}
+#axHubPlot:before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px dashed #769cc6;background:#d4e8ff40}
+#axHubPlot>span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#123c70;background:white;font-size:13px;font-weight:750;white-space:nowrap;border:1px solid #89acce;border-radius:6px;padding:4px}
+#axHubPlot button{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;min-width:0;min-height:0;padding:0;font:700 13px var(--pulse-font);border:2px solid white;border-radius:50%;cursor:pointer}
+#axHubPlot button:is([aria-pressed=true],:focus-visible,:hover){outline:2px solid #032d64;z-index:2}
+#axHubChoices{overflow:auto;max-height:318px;margin-top:10px}
+#axHubChoices button{display:grid;width:100%;grid-template-columns:24px 1fr 52px 56px;gap:4px;align-items:center;text-align:left;font:inherit;font-size:14px;color:#173658;background:white;border:0;border-bottom:1px solid #dae5f2;border-radius:0;padding:10px 6px;cursor:pointer}
+#axHubChoices button:is([aria-pressed=true],:hover){background:#e9f3ff;color:#004191;font-weight:700}
+#axHubChoices span:nth-last-child(-n+2){text-align:right}
+#axLocalHeading{margin:16px 0;padding-top:16px;border-top:1px solid #dce5f1}
+@media(max-width:780px){.ax-hub-grid{grid-template-columns:minmax(0,1fr);gap:12px}#axHubChoices button{font-size:13px;grid-template-columns:20px 1fr 44px 48px}}
+#axHubPlot button.ax-pin-front{outline:3px solid #032d64;z-index:3}#axHubRead{margin-top:15px;color:#103965}#axLocalDetail[hidden],#axHubStock[hidden]{display:none}
+#axHubPlot.ax-wide button{width:21px;height:21px;font-size:11px;border-width:1px}#axHubPlot button[aria-pressed=true]{z-index:4}#axHubPlot button:is(:hover,:focus-visible,.ax-pin-front){z-index:5}

@@ -40,6 +40,9 @@
   map.querySelector('.ax-filter').after($('axMapInsight'));
   map.append(map.querySelector('.ax-access-nav'));
   rank.before(geo);
+  const heading=geo.querySelector('.ax-heading');
+  heading.firstElementChild.after($('axMapArea').parentElement,$('axMapRadius').parentElement);
+  $('axLocalHeading').append($('axNearRadius').parentElement);
   rank.before($('axMapKpi'));
   rank.after(pattern,historyPanel);
   rank.querySelector('h2').textContent='지역 내 우선 점검 대여소';

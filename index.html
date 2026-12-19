@@ -912,13 +912,21 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
       <div><dt>검증할 것</dt><dd data-advice-check></dd></div>
     </dl><a hidden></a></details>
   </aside>
- <h2 class="analysis-break">대여소별 재고와 주변 공급 지도</h2>
+ <h2 class="analysis-break">역권별 재고와 주변 공급 지도</h2>
  <p id="mapScope" class="small"></p>
- <section class="panel ax-filter"><label>지역<select id="axMapArea"></select></label><label>역 중심 반경<select id="axMapRadius"><option value="500">500m</option><option value="300">300m</option></select></label><label>월<select id="axMapMonth"></select></label><label>요일<select id="axMapDow"><option value="all">전체</option><option value="wd">평일</option><option value="we">주말</option></select></label><label>시간대<select id="axMapWindow"><option value="pm">18~20시</option><option value="am">07~09시</option><option value="day">08~23시</option><option value="all">24시간</option><option value="work">09~22시</option><option value="wk">12~17시</option></select></label><label>날씨<select id="axMapWeather"><option value="all">전체</option><option value="normal">평상시</option><option value="rain">강수·눈</option><option value="after">강수 직후</option></select></label><button id="axMapReset">초기화</button></section>
+ <section class="panel ax-filter"><label>역권 선택<select id="axMapArea"></select></label><label>역 중심 반경<select id="axMapRadius"><option value="1000" selected>1km</option><option value="500">500m</option><option value="300">300m</option></select></label><label>월<select id="axMapMonth"></select></label><label>요일<select id="axMapDow"><option value="all">전체</option><option value="wd">평일</option><option value="we">주말</option></select></label><label>시간대<select id="axMapWindow"><option value="pm">18~20시</option><option value="am">07~09시</option><option value="day">08~23시</option><option value="all">24시간</option><option value="work">09~22시</option><option value="wk">12~17시</option></select></label><label>날씨<select id="axMapWeather"><option value="all">전체</option><option value="normal">평상시</option><option value="rain">강수·눈</option><option value="after">강수 직후</option></select></label><button id="axMapReset">초기화</button></section>
  <p id="axMapStatus" class="ax-status" role="status"></p><div id="axMapKpi" class="ax-kpis"></div>
  <section class="panel"><div class="ax-heading"><div><h2>우선 점검 대여소</h2><p class="ax-sub">비교 조건 내 대체 기준 미충족과 재고 확보 시 수요를 결합합니다. 대여소를 선택하면 아래 시각 상세로 연결됩니다. 유효 관측 30회·양수 재고 관측 10회 미만은 점수 미산정.</p></div><label>대여소 검색<input id="axMapSearch" type="search" placeholder="이름 또는 ID"></label><label>정렬<select id="axMapSort"><option value="score">개입 점수</option><option value="no">미충족 횟수</option><option value="zero">0대율</option><option value="rent">대여량</option></select></label><button id="axMapExport">CSV</button></div><div id="axMapRank" class="ax-table ax-scroll"></div></section>
  <section class="panel"><div class="ax-heading"><div><h2 id="axTargetTitle">선택 대여소</h2><p id="axTargetNote" class="ax-sub"></p></div><button id="axPickCase">대표 부족 시각 선택</button></div><div id="axTargetKpi" class="ax-kpis"></div><div class="ax-two"><div><h3>요일·시간별 미충족 발생률</h3><div id="axTargetHeat" class="ax-heat-wrap"></div><p class="ax-sub">칸을 클릭하면 해당 요일·시간의 실제 부족 사례를 선택합니다.</p></div><div><h3>월간 실제 정시 재고</h3><div class="ax-filter"><label>표시 월<select id="axCalendarMonth"></select></label></div><div id="axCalendar" class="ax-heat-wrap ax-cal"></div><p class="ax-sub">적갈색 0대 · 주황 1~4대 · 파랑 5대 이상 · 회색 미관측. 테이블의 칸을 누르면 아래 지도가 변경됩니다.</p></div></div></section>
- <section class="panel"><div class="ax-heading"><div><h2 id="axMapStation">선택 시각의 재배치 후보 지도</h2><p class="ax-sub">실제 좌표의 상대 위치 및 직선거리. 도로망·경사·실제 이동시간을 나타내지 않습니다.</p></div><label>날짜<input type="date" id="axMapDate" min="2025-01-01" max="2025-12-31" value="2025-09-04"></label><label>탐색 반경<select id="axNearRadius"><option value="300">300m</option><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option></select></label></div><div class="ax-time"><button id="axPrevHour" aria-label="이전 시각">‹</button><input id="axHour" type="range" min="0" max="23" value="19" aria-label="정시"><b id="axHourLabel">19:00</b><button id="axNextHour" aria-label="다음 시각">›</button></div><div id="axFrameKpi" class="ax-kpis"></div><div class="ax-two"><div><div id="axGeoMap" class="ax-geomap"></div><div class="ax-legend"><span><i style="background:#bd554c"></i>0대</span><span><i style="background:#e0ac53"></i>1~4대</span><span><i style="background:#5fbeeb"></i>5~9대</span><span><i style="background:#005aaa"></i>10대 이상</span><span><i style="background:#b9c3cc"></i>미관측</span></div></div><div><h3>선택 대여소의 24시간 변화</h3><div id="axDayChart" class="ax-chart"></div><p class="ax-sub">정시 재고와 해당 시간 거래를 구분합니다. 시간대를 누르면 지도가 이동합니다.</p><div id="axFrameInsight" class="ax-insight"></div></div></div><h3>공급·대체 대여소 후보</h3><div id="axNearTable" class="ax-table ax-scroll"></div><p class="ax-sub">현재 5대 이상은 대체 안내 후보, 현재 10대 이상은 사전 공급 검토 후보. 다음 정시 8대 이상은 과거 기록에서만 확인하는 사후 안정성 조건이며 실제 운영 시 예측이 필요합니다.</p></section>
+ <section class="panel"><div class="ax-heading"><div><h2 id="axMapStation">역권별 주변 공급 지도</h2><p class="ax-sub">실제 좌표의 상대 위치 및 직선거리. 도로망·경사·실제 이동시간을 나타내지 않습니다.</p></div><label>날짜<input type="date" id="axMapDate" min="2025-01-01" max="2025-12-31" value="2025-09-04"></label><label>탐색 반경<select id="axNearRadius"><option value="300">300m</option><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option></select></label></div><div class="ax-time"><button id="axPrevHour" aria-label="이전 시각">‹</button><input id="axHour" type="range" min="0" max="23" value="19" aria-label="정시"><b id="axHourLabel">19:00</b><button id="axNextHour" aria-label="다음 시각">›</button></div><div id="axHubStock" hidden>
+  <h3 id="axHubRead"></h3><p id="axHubSnapshot" aria-live="polite"></p>
+  <div class="ax-hub-grid"><div id="axHubPlot"></div><div><h3>역에서 가까운 순 · 정시 재고</h3>
+  <p class="ax-sub">지도 번호나 대여소를 선택하면 같은 시각의 주변 공급 후보를 아래에서 볼 수 있습니다.</p>
+  <div id="axHubChoices"></div></div></div>
+  <div class="ax-legend"><span><i style="background:#bd554c"></i>0대</span><span><i style="background:#e0ac53"></i>1~4대</span><span><i style="background:#5fbeeb"></i>5~9대</span><span><i style="background:#005aaa"></i>10대 이상</span><span><i style="background:#b9c3cc"></i>미관측</span></div>
+ </div>
+ <div id="axLocalDetail" hidden><div class="ax-heading" id="axLocalHeading"><div><h3 id="axLocalName"></h3><p class="ax-sub">선택한 대여소에서 직선거리로 찾습니다. 역권 밖 대여소도 포함됩니다.</p></div></div>
+ <div id="axFrameKpi" class="ax-kpis"></div><div class="ax-two"><div><div id="axGeoMap" class="ax-geomap"></div><div class="ax-legend"><span><i style="background:#bd554c"></i>0대</span><span><i style="background:#e0ac53"></i>1~4대</span><span><i style="background:#5fbeeb"></i>5~9대</span><span><i style="background:#005aaa"></i>10대 이상</span><span><i style="background:#b9c3cc"></i>미관측</span></div></div><div><h3>선택 대여소의 24시간 변화</h3><div id="axDayChart" class="ax-chart"></div><p class="ax-sub">정시 재고와 해당 시간 거래를 구분합니다. 시간대를 누르면 지도가 이동합니다.</p><div id="axFrameInsight" class="ax-insight"></div></div></div><h3>공급·대체 대여소 후보</h3><div id="axNearTable" class="ax-table ax-scroll"></div><p class="ax-sub">현재 5대 이상은 대체 안내 후보, 현재 10대 이상은 사전 공급 검토 후보. 다음 정시 8대 이상은 과거 기록에서만 확인하는 사후 안정성 조건이며 실제 운영 시 예측이 필요합니다.</p></div></section>
  <section class="panel"><h2>반복 부족 시 실행 전략 검증</h2><p class="ax-sub">선택한 기간·요일·시간·날씨에서 단기 0대 사례를 다시 탐색합니다. 공급지의 직전 재고 10대 이상 및 부족 시각 재고 8대 이상을 확인한 사후 평가입니다.</p><div id="axHistorical" class="ax-kpis"></div><div id="axHistoryInsight" class="ax-insight"></div><div id="axSupplyRank" class="ax-table"></div><p class="ax-sub">사후 공급 후보 확보율은 성공률·절감률이 아닙니다. 한 번에 이동할 수량, 거치 여유, 실제 경로, 시민 수락률, 운영 로그를 확보해 검증해야 합니다.</p></section>
 </section>
 <details open class="hub-details" id="accessPairDetails">
@@ -3655,24 +3663,24 @@ async function renderAccessStations(q){
 }
 let pendingMap=null;
 let lastAccessScope='';
-function renderSupply(q,rows){
+function renderSupply(q){
   const requested=pendingMap;
   pendingMap=null;
   const city=q.area==='서울 전체';
-  const district=city?[...rows].sort((a,b)=>b.persist-a.persist||b.known-a.known)[0].name:q.area;
+  const hub=$('axMapArea').value;
+  const district=city?(hub.startsWith('h')?hub:'h'+pulseAXCity.hubs.findIndex(h=>h[0]==='마곡나루')):'d'+q.area;
   const key=[q.area,q.window,q.minimum].join('/');
   const pane=$('axMapPane');
   pane.hidden=false;
   if(!requested&&key===lastAccessScope)return;
   lastAccessScope=key;
   const [week,slot]=[['all','all'],['wd','am'],['wd','work'],['wd','pm'],['we','wk']][+$('accessWindow').value];
-  const params=new URLSearchParams({area:'d'+district,week,window:slot,weather:q.window%2?'normal':'all',month:'0'});
+  const params=new URLSearchParams({area:district,week,window:slot,weather:q.window%2?'normal':'all',month:'0'});
   if(requested){
     if(requested.has('mapArea'))params.set('area',requested.get('mapArea'));
     for(const k of ['station','month','week','window','radius','weather'])if(requested.has(k))params.set(k,requested.get(k));
   }
-  $('mapScope').textContent=(city?'서울 전체에서 1km 안에 대안이 없고 다음 정시에도 빈 관측이 가장 많은 지역은 '+district+'입니다. ':q.area+'의 반경별 결과를 기준으로 시작합니다. ')+
-    '위의 지역·시간대·날씨를 바꾸면 지도에 반영됩니다. 아래 조건은 지도와 공급 검증에만 적용합니다. 지도는 5대 이상을 대체 기준으로 사용합니다.';
+  $('mapScope').textContent='15개 역권 중 하나를 선택해 역 중심 300m·500m·1km 안의 재고를 비교하세요. 자치구를 선택하면 개별 대여소 기준으로 조회합니다. 지도에서 대체 안내 기준은 5대 이상입니다.';
   $('axMapSearch').value='';
   if(requested?.get('tour')==='4')$('axNearRadius').value='1000';
   const ready=AX.embedMap(params);
@@ -3707,7 +3715,7 @@ function renderAccess(){
   AccessSites.render(q,region).then(()=>{
     if(siteJump&&$('accessSites').getClientRects().length)requestAnimationFrame(()=>AnalysisSections.jump($('accessSites')));
   });
-  const mapJump=renderSupply(q,rows);
+  const mapJump=renderSupply(q);
   renderAccessFocus(region,q);renderAccessScatter(rows,city,q);renderAccessRank(rows,q);
   renderJungPanel(q.area);
   accessNetworkUI.page=0;renderAccessNetwork(q);
