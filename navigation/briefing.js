@@ -8,7 +8,7 @@ const AnalysisSections=(()=>{
     A2:[['반경별 대체','#accessAreaLabel'],['자치구 비교','#accessRank'],['대여소별 부족','#accessStationDetails'],['지도 조건','#axMapPane'],['공급 지도','#axMapStation'],['대여소 순위','#axMapKpi'],['반복 부족','#axTargetTitle'],['공급 조건 검증','#axHistorical'],['대체 경로','#accessPairDetails'],['공급망 순위','#accessNetworkMode']],
     A3:[['배분 현황','이용 순위별'],['수급 비교','이용 집단별'],['재고 취약성','거치대 이전 전'],['우선 점검','우선 점검 대여소'],['대여 집중도','대여 집중도'],['대여소별 진단','대여소별 이용'],['집계 기준',archiveMode?'기존 사업안':'집계 기준과 표본 차이']],
     A4:[['강수와 대여 변화','#wxRainGroup'],['기온과 계절 분포','#wxSeasonGroup'],['자치구 비교','#wxDistrictGroup'],['보정 모형과 제외일','#wxModelGroup']],
-    A5:[['이동·재고 대조','#hb'],['불일치 사례','실제 거래와 재고'],['24시간 원수치','24시간 원수치'],['월별 추이','월별 위치'],['대여량 보정','대여 1천'],['요일·시각','요일별 재고'],['거래 대조','위치 변경 가능 시간'],['위치 변경 후보','#flowExplorer']],
+    A5:[['이동·재고 대조','#hb'],['24시간 원수치','24시간 원수치'],['월별 추이','월별 위치'],['대여량 보정','대여 1천'],['요일·시각','요일별 재고'],['거래 대조','위치 변경 가능 시간'],['위치 변경 후보','#flowExplorer']],
     M1:[['시범 조건','반납 안내 시범'],['대상지 효과','대상지 정시'],['공급지 영향','공급지 영향'],['예산 계산','추가 예산']],
     M2:[['제공지','제공지 ·'],['수용지','수용지 ·'],['이전 수량과 비용','이전 수량']],
     M3:[['월별 대여','서울 월별'],['강수·신적설','강수·신적설'],['교대 계획','교대 계획']],
@@ -19,12 +19,13 @@ const AnalysisSections=(()=>{
     O4:[['단계별 조건','실적 수집 전'],['평가 지표','시범 평가'],['점검 주기','운영 점검']],
     R1:[['데이터 정리','#pulseCoveragePane'],['추가 자료와 분석 가정','#sourceExtras']]
   };
-  groups.A6=[['대여소 추이','#pulseStatus'],...groups.O1.slice(1),['날짜별 진단','#datePane'],...groups.O2];
-  groups.A8=[['아침 실측','평일 아침 실측'],['이동 경로','반납지를 바꾸면 얼마나'],['모의 근거','27.3%를 만든'],['전체 비교','전체 16건'],['선정 기준','어느 경로부터'],['대안별 근거','진단에 따라'],['16건 검증','경로별 검증']];
-  groups.A7=groups.O3;
+  groups.A7=[['대여소 추이','#pulseStatus'],...groups.O1.slice(1),['날짜별 진단','#datePane'],...groups.O2];
+  groups.A8=groups.O3;
   if(!archiveMode){
     groups.A2.splice(1,0,['대여소 재배치','#accessSites']);
-    groups.A5.splice(1,0,['왕복 후보','#pulseF01Pane'],['특정 경로 이동','#pulseF01Pane']);
+    groups.A5=[['추정 개념도','#truckConcept'],['월별 추이','#truckTrends'],['요일·시각','요일별 재고'],['대여량 보정','대여 1천'],
+      ...groups.A5.slice(0,2),['거래 대조','위치 변경 가능 시간'],['위치 변경 후보','#flowExplorer']];
+    groups.A6=[['왕복 후보','#pulseF01Pane'],['특정 경로 이동','#pulseF01Pane']];
     groups.A4.splice(1,0,['강수일 평균','#wxDayComparison']);
     groups.A1.splice(2,0,['연도별 대여','서울 연도별 대여']);
   }
@@ -47,6 +48,7 @@ const AnalysisSections=(()=>{
   function jump(el){
     if(!el)return;
     if(el.matches('details'))el.open=true;
+    for(let p=el.parentElement;p;p=p.parentElement)if(p.matches('details'))p.open=true;
     const region=el.closest('details');
     if(region)region.open=true;
     if(region?.matches('.dt-fold'))el=region;
@@ -103,7 +105,7 @@ const AnalysisSections=(()=>{
       nav.firstElementChild.focus({preventScroll:true});
     };
     nav.append(top);
-    if(id==='O3'||id==='A7'){
+    if(id==='O3'||id==='A8'){
       const sync=()=>groups[id].forEach(([,key],i)=>nav.children[i].hidden=!!target(key)?.closest('[hidden]'));
       observer=new MutationObserver(sync);
       observer.observe(document.getElementById('inventoryPane'),{subtree:true,attributes:true,attributeFilter:['hidden']});
@@ -120,21 +122,21 @@ const Briefing = (() => {
     ['대안 시뮬레이션','M1','M2','M3','M4'],
     ['운영과 성과','O1','O2','O3','O4'],
     ['근거 자료','R1']
-  ] : [['분석 순서','A1','A2','A3','A4','A5','A8'],['직접 조회','A6','A7'],['근거 자료','R1']];
+  ] : [['분석 순서','A1','A2','A3','A4','A5','A6','A7','A8'],['근거 자료','R1']];
   const names = {
     S1:'적자와 비용 구조',S2:'지역·시간대별 수급 진단',
-    A1:'지역·시간대별 수급 진단',A2:'주변 대체와 공급 지도',A3:'거치대 배분과 이용 효율',A4:'기상과 수요 변화',A5:'이동 경로와 재고 차이',A6:'대여소·일자별 이용 추이',A7:'재고 부족과 권장량 검증',A8:'운영 대안의 선정 근거',
+    A1:'지역·시간대별 수급 진단',A2:'주변 대체와 공급 지도',A3:'거치대 배분과 이용 효율',A4:'기상과 수요 변화',A5:'트럭 재배치 추정',A6:'왕복·특정 경로 이동',A7:'대여소·일자별 이용 추이',A8:'재고 부족과 권장량 검증',
     M1:'반납 안내와 포인트',M2:'거치대 이전',M3:'날씨별 인력 배치',M4:'통합 손익과 투자 회수',
     O1:'운영 종합 현황',O2:'날짜별 기록과 진단',O3:'권장 재고와 작업 계획',O4:'시범 성과와 확대 판단',
     R1:'데이터 정리'
   };
-  const native = {A2:'access',A4:'weather',A6:'overview',A7:'inventory',O1:'overview',O2:'date',O3:'inventory',R1:'catalog'};
-  const parent = {flows:'A5',story:'A1',operations:'O4',stock:'O1',hub:'A2',jung:'A2',zero:'A1',f01:'A5',presentation:'R1',simulation:'M1',reports:'M4'};
-  const link = id => (id==='sources'||id==='R1')?'#topic=A06&table=30':pulseScreens[native[id] || id]?.href || '#view=briefing&page='+id;
+  const native = {A6:'f01',A2:'access',A4:'weather',A7:'overview',A8:'inventory',O1:'overview',O2:'date',O3:'inventory',R1:'catalog'};
+  const parent = {flows:'A5',story:'A1',operations:'O4',stock:'O1',hub:'A2',jung:'A2',zero:'A1',f01:'A6',presentation:'R1',simulation:'M1',reports:'M4'};
+  const link = id => id==='A6'?'#view=briefing&page=A6':(id==='sources'||id==='R1')?'#topic=A06&table=30':pulseScreens[native[id] || id]?.href || '#view=briefing&page='+id;
   const title = id => id==='sources'?'데이터 정리':id==='presentation'?'세부 근거표':names[id] || pulseScreens[id].title;
   const go = (id,label=title(id)) => `<a href="${link(id)}">${label} →</a>`;
   const search = () => groups.flatMap(([group,...ids])=>ids.map(id=>[names[id],id+' '+group+' '+({
-    A1:'지역별 수요와 재고 시간 집중 연도별 대여',A2:'대여소 진단과 공급 지도 역권',A4:'강수일 기온',A5:'왕복 후보 양방향 특정 경로 이동 편도 대여소 쌍',A6:'대여 반납 월별 일별 날짜 달력',A7:'권장 재고 부족 검증',A8:'반납지 변경 직접 이동 공급지 시범 후보'
+    A1:'지역별 수요와 재고 시간 집중 연도별 대여',A2:'대여소 진단과 공급 지도 역권',A4:'강수일 기온',A5:'트럭 재배치 추정 시간별 재고',A6:'왕복 후보 양방향 특정 경로 이동 편도 대여소 쌍',A7:'대여 반납 월별 일별 날짜 달력',A8:'권장 재고 부족 검증'
   }[id]||''),link(id)]));
   let current;
   const get = id => document.getElementById(id);
@@ -231,15 +233,15 @@ const Briefing = (() => {
     "A5",
     "2:05–2:25",
     "오전 9시 재고는 거래만으로 설명될까요?",
-    "오전 9시 · 1대 이상 재고 불일치율",
-    "거래로 계산한 재고와 실제 재고가 한 대 이상 다른 비율은 오전 9시에 11.29%로 가장 높았습니다. 정비와 기록 지연도 섞일 수 있습니다. 그래서 같은 아침에 두 곳의 재고가 어떻게 달라지는지 직접 봤습니다."
+    "오전 9시 · 2대 이상 재고 불일치율",
+    "거래로 계산한 재고와 실제 재고가 두 대 이상 다른 비율은 오전 9시에 4.95%로 가장 높았습니다. 정비와 기록 지연도 섞일 수 있습니다. 이어서 이용자가 직접 타고 이동한 기록을 보겠습니다."
   ],
   [
-    "A8",
+    "A6",
     "2:25–4:00",
-    "출근길에 누가 반납지를 바꿀까요?",
-    "아침 실측 → 이동 경로 → 모의 근거 → 전체 비교",
-    "9월 3일 오전 9시, 공항초등학교 건너편은 0대인데 마곡역 7번 출구에는 82대가 있었습니다. 학교 쪽이 빈 43일 중 42일은 역에 다섯 대 이상이 있었습니다. 그렇다면 역에 반납할 사람이 학교까지 갈까요? 두 곳은 직선으로 475미터지만 학교에 반납하고 역까지 걸어오면 약 645미터, 9분 가까이 걸립니다. 환승이 급한 사람보다는 학교 방향으로 계속 갈 사람에게 먼저 제안하는 게 합리적입니다. 그럼 화면의 27.3%는 어떻게 나왔을까요? 85일 중 37일에 반납 변경을 권할 수 있다고 보고, 완료당 300원, 수락률 10%, 하루 최대 한 대, 아침 9시까지 남을 확률 80%를 가정했습니다. 모의 결과를 일수로 바꾸면 43일이던 빈 날이 약 23일로 줄어듭니다. 그래서 실측 50.6%와 모의 27.3%가 나온 겁니다. 전체 16건에서도 공급지 부족을 늘리지 않고 개선한 사례가 반납지 변경은 여덟 건 중 일곱 건, 직접 이동은 다섯 건이었습니다. 다만 300원에 실제로 열 명 중 한 명이 응할지는 모릅니다. 그래서 우회 시간별로 안내만 한 경우와 포인트를 더한 경우의 완료율을 비교하자는 제안입니다."
+    "같은 날 반대 방향으로 이어진 거래는 얼마나 될까요?",
+    "왕복 후보",
+    "신정보도육교와 오목교역 사이의 당일 왕복 후보는 12,484쌍입니다. 같은 사람이 왕복했는지는 확인할 수 없습니다. 특정 경로 이동에서 방향별 거래와 시간별 재고를 함께 살펴보겠습니다."
   ]
 ];
   function diagnosisTour(p){
@@ -263,7 +265,7 @@ const Briefing = (() => {
       ${step<tourSteps.length-1?jump(step+1,tourSteps[step+1][0]+' '+names[tourSteps[step+1][0]]+' →'):''}
       <a href="${link(current)}">${step===tourSteps.length-1?"발표 마침":"종료"}</a></nav></div>
       <small>${step+1} / ${tourSteps.length}　${caption}</small><p id="diagnosisScript" hidden>${script}</p>`;
-    const chart={A1:'시간대별 부족과 회복',A2:'#axMapStation',A3:'거치대 이전 전',A4:'#wxKpis',A5:'#hb',A8:'평일 아침 실측'}[current];
+    const chart={A1:'시간대별 부족과 회복',A2:'#axMapStation',A3:'거치대 이전 전',A4:'#wxKpis',A5:'#hb',A6:'#pulseF01Pane'}[current];
     if(chart){
       const jumpChart=document.createElement('button');
       jumpChart.textContent='차트로 이동 ↓';
@@ -287,9 +289,9 @@ const Briefing = (() => {
     current=custom ? (Object.hasOwn(names,requested)&&!Object.hasOwn(native,requested)?requested:'A1')
       : view==='axhub'||view==='hub'?'A2':parent[screen]||Object.keys(native).find(k=>native[k]===screen)||'R1';
     if(current==='S2')current='A1';
-    if(['date','overview','stock'].includes(screen))current=archiveMode?(screen==='date'?'O2':'O1'):'A6';
-    if(screen==='inventory')current=archiveMode?'O3':'A7';
-    const trend=!archiveMode&&current==='A6'&&screen!=='stock';
+    if(['date','overview','stock'].includes(screen))current=archiveMode?(screen==='date'?'O2':'O1'):'A7';
+    if(screen==='inventory')current=archiveMode?'O3':'A8';
+    const trend=!archiveMode&&current==='A7'&&screen!=='stock';
     for(const el of get('planMenu').querySelectorAll('a')){
       if(el.dataset.plan===current)el.setAttribute('aria-current','page');
       else el.removeAttribute('aria-current');
@@ -298,10 +300,6 @@ const Briefing = (() => {
     document.body.classList.toggle('pilot',!archiveMode&&custom&&current==='A1'&&p.get('tour')!=='4');
     const a5=custom&&current==='A5';
     get('a5Intro').hidden=!a5;
-    if(a5&&!archiveMode){
-      get('pulseF01Pane').hidden=false;
-      loadBikePairs();
-    }
     AnalysisSections.show(custom||trend||screen===native[current]||screen==='jung'?current:null);
     const heading=get('pulseSectionLabel');
     if(custom||trend||screen===native[current]||screen==='jung')heading.textContent=names[current];
@@ -318,18 +316,13 @@ const Briefing = (() => {
       return;
     }
     if(p.get('tour')==='4'||p.has('evidence')){
-      const keys={A8:['minGain','morningDay'],A1:['area','rank','metric','heat'],A3:['rackArea','coverage','rackOrder'],A5:['balanceArea','balanceWeek','residualCut','flowCase']};
+      const keys={A1:['area','rank','metric','heat'],A3:['rackArea','coverage','rackOrder'],A5:['balanceArea','balanceWeek','residualCut','flowCase']};
       for(const key of keys[current]||[])state[key]=defaults[key];
     }
     draw();
     if(current==='A5'){
       const tab=p.get('tab');
-      showMovements(tab==='routes',p.get('basis')).then(()=>{
-        if(current==='A5'&&!archiveMode&&['pair','round'].includes(tab)){
-          openBikePair(tab==='pair'?'all':'two');
-          AnalysisSections.jump(get('pulseF01Pane'));
-        }
-      });
+      showMovements(tab==='routes',p.get('basis'));
     }
     window.scrollTo(0,0);
   }
@@ -346,7 +339,7 @@ const Briefing = (() => {
     const max=Math.max(...values);
     return `<div class="bp-cols">${values.map((v,i)=>`<div title="${labels[i]} · ${fmt(v,places)}${unit}"><b>${fmt(v,places)}</b><i class="${v===max?'peak':''}" style="height:${v/(max||1)*78}%"></i><span>${labels[i]}</span></div>`).join('')}</div>`;
   }
-  const defaults={morningDay:morningStock.findIndex(r=>r[0]==="2025-09-03"),minGain:0,rackArea:0,coverage:0,rackOrder:0,flowCase:0,residualCut:0,balanceArea:0,balanceWeek:0,flowWeek:0,area:0,rank:0,heat:0,route:0,reward:150,response:35,exposures:10000,shift:30,limit:2023,flex:50,work:12.5,realized:100,expense:1.7235,metric:0,phase:0};
+  const defaults={rackArea:0,coverage:0,rackOrder:0,flowCase:0,residualCut:0,balanceArea:0,balanceWeek:0,flowWeek:0,area:0,rank:0,heat:0,route:0,reward:150,response:35,exposures:10000,shift:30,limit:2023,flex:50,work:12.5,realized:100,expense:1.7235,metric:0,phase:0};
   const state={...defaults};
   const choose=(key,label,values)=>`<label>${label}<select data-param="${key}">${values.map((v,i)=>`<option value="${i}" ${state[key]===i?'selected':''}>${v}</option>`).join('')}</select></label>`;
   const slider=(key,label,max,unit,step=1)=>`<label>${label} <output>${state[key]}${unit}</output><input type="range" min="0" max="${max}" step="${step}" data-param="${key}" value="${state[key]}"></label>`;
@@ -455,7 +448,7 @@ const Briefing = (() => {
       metrics(['정시 0대율','10.69%'],['장기 0대 제외','8.24%'],['다음 정시 회복','41.27%'],['유효 관측','2,418.8만 회'])+
       grid(card('서울 월별 비교 · '+units[i],columns(months(),i===2?v.map(n=>n/10000):v,units[i],i===0?1:0),`${top+1}월이 ${fmt(i===2?v[top]/10000:v[top],2)}${units[i]}로 가장 높습니다.　${go('stock')}`),
       card('연속 길이별 0대 관측 비중',bars(rows(6).map(r=>[r[0],num(r[3]),r[3]])),'24회 이상 연속 관측은 휴지·정비 이력을 확인하세요.　'+go('zero')))+
-      note(i===2?'위치 변경 후보에는 정비와 회수도 포함될 수 있습니다. 배차 기록과 대조하세요.':'24회 이상 연속 0대를 제외하면 서울 0대율이 2.45%p 낮아집니다. 장기 휴지·정비 이력을 먼저 점검하세요.','A3','A4','A6')+
+      note(i===2?'위치 변경 후보에는 정비와 회수도 포함될 수 있습니다. 배차 기록과 대조하세요.':'24회 이상 연속 0대를 제외하면 서울 0대율이 2.45%p 낮아집니다. 장기 휴지·정비 이력을 먼저 점검하세요.','A3','A4','A7')+
       (archiveMode?'<details open class="panel bp-raw"><summary>별도 재고 모형의 추정치</summary>연간 대여 불가 339만 회, 넘침 349만 회로 추정하며 넘침의 45%는 평일 6개 시간대에 집중됩니다. 재현에는 91일 모형 원표가 필요합니다.</details>':
        card('0대율과 회복률의 해석','0대율은 유효한 정시 관측에서 자전거가 없던 비율입니다. 회복률은 새로 0대가 된 뒤 다음 정시에 재고가 다시 생긴 비율입니다. 두 지표의 분모는 다릅니다.','정시 사이의 재고 변화와 대여 포기 인원은 이 두 지표로 확인할 수 없습니다.'));
   }
@@ -478,6 +471,7 @@ const Briefing = (() => {
   const sumKey=(arr,k)=>arr.reduce((sum,r)=>sum+r[k],0);
   const share=(x,y)=>y?fmt(x*100/y,2)+'%':'미관측';
   const safe=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  let reading={};
   function capacity(){
     const scope=overviewData.areas[state.rackArea][0];
     const base=stationSample().filter(r=>!state.rackArea||r.district===scope);
@@ -524,6 +518,18 @@ const Briefing = (() => {
     const riskLabel=r=>!reliable(r)?'판정 보류':rate(r)>benchmark?'평균 초과':'평균 이하';
 
     const balance=grouped.map((g,i)=>`<div class="lens-row"><strong>${indexes[i]}</strong><div><i style="width:${g.cap}%"></i><i style="width:${g.demand}%"></i></div><span>${fmt(g.cap,1)}%<br>${fmt(g.demand,1)}%</span></div>`).join('');
+    reading={
+      '이용 순위별':['대여 상위군이 전체 대여의 '+fmt(high.demand,1)+'%를 맡습니다','해당 집단의 등록 칸 비중은 '+fmt(high.cap,1)+'%입니다.','대여가 몰려도 반납할 자리가 부족하다고 단정할 수 없습니다.','상위군은 반납 실패와 정시 재고를 함께 확인하세요.'],
+      '칸당 이용량 순':['칸당 대여는 최하위와 최상위 집단에서 하루 '+fmt(means[0],2)+'회와 '+fmt(means.at(-1),2)+'회입니다','대여소 '+fmt(sample.length)+'곳을 10개 집단으로 나눴습니다.','칸이 적은 대여소는 소수 거래에도 순위가 바뀔 수 있습니다.','총대여 기준 순위에서도 상위인지 확인하세요.'],
+      '칸당 이용 하위':['칸당 이용 하위군의 대여 비중은 '+fmt(bottom.demand,1)+'%입니다','하위 20%가 보유한 거치대는 '+fmt(bottom.cap,1)+'%입니다.','비어 있던 시간이 길면 이용 효율도 낮게 보입니다.','재고가 충분했던 날에도 대여가 적은지 확인하세요.'],
+      '이용 집단별':['대여 하위군의 정시 0대율은 '+low.zero+'입니다','하위군 칸당 대여는 하루 '+fmt(low.rate,2)+'회입니다.','낮은 이용량에 장기 운영 중단이 섞일 수 있습니다.','아래에서 장기 공백을 뺀 결과와 비교하세요.'],
+      '거치대 이전 전':['하위군 '+protect.risk.length+'곳은 이전 전 재고부터 확인해야 합니다','비교 가능 '+protect.valid.length+'곳, 보류 '+protect.missing+'곳입니다.','기록이 적으면 평균과 비교하기 어렵습니다.','판정 보류 지점은 개통일과 중단 이력을 먼저 대조하세요.'],
+      '장기 0대 제외':['하위군에서 평균보다 자주 빈 곳은 '+share(protect.risk.length,protect.valid.length)+'입니다','연속 24회 이상 0대인 구간을 제외했습니다.','장기 공백을 빼도 반복 부족이 남을 수 있습니다.','평균 초과 지점의 출근 전 공급을 먼저 시험하세요.'],
+      '관측 기준':['관측 기준을 강화하면 하위군 '+strictLow.length+'곳이 남습니다',strictText,'비교할 수 있는 지점과 평균이 함께 바뀝니다.','두 기준에서 모두 자주 빈 지점부터 점검하세요.'],
+      '대여 집중도':['대여 상위 20%가 전체 대여의 '+fmt(accum[1].demand,1)+'%를 차지합니다','상위 10%의 비중은 '+fmt(accum[0].demand,1)+'%입니다.','대여가 집중돼도 주변에 여유가 있으면 우회가 가능합니다.','집중 지역에서 주변 대안이 없는 곳을 먼저 찾으세요.'],
+      '대여 순위별':['상위군은 한 칸에서 하루 평균 '+fmt(high.rate,2)+'회 대여됩니다','하위군은 하루 '+fmt(low.rate,2)+'회입니다.','거치대 규모가 큰 곳이 집단 평균에 더 큰 영향을 줍니다.','비슷한 규모의 지점끼리 비교해 이전 후보를 추리세요.'],
+      '대여소별 이용':['현재 기준으로 '+fmt(sample.length)+'곳을 비교할 수 있습니다','제외한 지점은 '+(base.length-sample.length)+'곳입니다.','연간 순반납은 출근 시간의 부족을 가릴 수 있습니다.','지점명을 눌러 주변 공급과 시간별 재고를 확인하세요.']
+    };
     return insights(scope+' · 연말 등록 기준',[
       `대여 상위 ${upper}곳에 전체 칸의 ${fmt(high.cap,1)}%가 있고, 대여의 ${fmt(high.demand,1)}%가 발생했습니다.`,
       `칸당 일평균 대여는 상위군 ${fmt(high.rate,2)}회, 하위군 ${fmt(low.rate,2)}회입니다.`,
@@ -562,100 +568,22 @@ const Briefing = (() => {
         ['사업안 대여량','996만 건','—','167만 건'],
         ['사업안 칸 비중','8.5%','—','19.9%']
       ])+'<p class="bp-foot">위 분석은 12월 말 등록 2,799곳의 대여 37,118,915건을 총대여 순으로 재분류했습니다. 기존 사업안은 서울 전체 대여 37,372,654건을 기준으로 인용했으며, 그룹별 원표가 없어 분류 차이는 확정할 수 없습니다. 거치대 이전 모의는 기존 사업안의 하위군 6,712칸을 사용합니다.</p></details>'):card('집계 기준과 표본 차이',table(['2025년 서울 전체','대여 건수'],[['전체 대여 이력','37,372,654'],['연말 등록 대여소와 연결','37,118,915'],['연말 표본 밖 거래','253,739']]),'연말 등록 기준으로 전체 거래의 99.32%를 연결했습니다. 연중 운영을 종료한 지점 등 표본 밖 거래는 순위에서 제외합니다.'))+
-      note('12월 31일 등록 대여소와 연간 거래를 연결했습니다. 연중 신설·이전과 칸 수 변동을 반영하지 못하므로 관측률을 바꿔 순위가 유지되는지 확인하세요. 서울 전체 거래에는 연말 표본 밖 거래도 포함됩니다.','A2','A7','sources');
+      note('12월 31일 등록 대여소와 연간 거래를 연결했습니다. 연중 신설·이전과 칸 수 변동을 반영하지 못하므로 관측률을 바꿔 순위가 유지되는지 확인하세요. 서울 전체 거래에는 연말 표본 밖 거래도 포함됩니다.','A2','A8','sources');
   }
   function flows(){
     const c=state.flowCase,values=rows(2).map(r=>num(r[c+6]));
     const bands=rows(18).filter(r=>r[0]===['평일','주말'][state.flowWeek]);
-    return (archiveMode?'':'<div class="bp-note"><strong>반납할 곳을 바꾸면 아침에 빈 대여소가 줄어들까요?</strong>'+go('A8')+'</div>')+Movements.summary({values,c,rides:rows(2).map(r=>num(r[1])),threshold:state.residualCut,area:state.balanceArea,weekFilter:state.balanceWeek,metrics,grid,card,table,insights,controls,choose})+
+    const peakBand=bands.slice().sort((a,b)=>num(b[c===2?3:2])-num(a[c===2?3:2]))[0];
+    reading={};
+    if(peakBand)reading['위치 변경 가능 시간']=[peakBand[1]+' 구간에 후보가 가장 많습니다',
+      '최다 구간은 '+fmt(num(peakBand[c===2?3:2]))+'건입니다.','직전 반납과 다음 대여가 같은 3시간 구간에 있는 경우만 포함됩니다.','이 시간대 전후로 작업 일지를 대조하세요.'];
+    return Movements.summary({values,c,rides:rows(2).map(r=>num(r[1])),threshold:state.residualCut,area:state.balanceArea,weekFilter:state.balanceWeek,metrics,grid,card,table,insights,controls,choose})+
       controls(choose('flowWeek','3시간 구간 비교 요일',['평일','주말']))+
       grid(card('위치 변경 가능 시간 · '+['평일','주말'][state.flowWeek],columns(bands.map(r=>r[1].slice(0,2)),bands.map(r=>num(r[c===2?3:2])),'건'),`${c===2?'300m 이상 · 1시간 이내':'300m 이상 · 6시간 이내'} 중 양 끝이 같은 3시간 구간에 있는 기록입니다. 가로축은 시작 시각입니다.　<a href="#view=workbench&section=flows&doc=timing">자치구별 시간 →</a>`),
         card('재고 차이와 시민 거래',table(['비교 대상','확인 방법'],[['재고 차이','다음 정시 재고 − 시작 재고 − 순반납'],['시민 양방향','같은 날 반대 방향 거래를 시간순으로 짝지어 비교'],['현장 검증','정비·운행 기록으로 실제 이동 대수와 비용 확인']]),'<a href="#view=workbench&section=flows&doc=inventoryBalance">재고 차이 →</a>　'+go('f01')))+
-      note('같은 날 양방향 거래가 많아도 두 거래 사이에 부족이 생길 수 있습니다. 경로별 재고를 함께 확인하세요.','A2','A7');
+      note('재고 차이와 이동 후보가 겹치는 경로도 배차 일지로 확인한 뒤 작업 실적에 반영하세요.','A2','A8','A6');
   }
 
-  function evidence(){
-    const all=rows(27),cut=[0,5,10,15][state.minGain];
-    const enough=r=>num(r[5])>0&&num(r[5])>=cut;
-    const safe=r=>enough(r)&&num(r[6])<=0;
-    const route=all.find(r=>r[0]==='반납지 변경'&&r[1].includes('(5052)')&&r[1].includes('(1162)')&&r[2]==='평일 08→09시');
-    const valid=morningStock.filter(r=>r[3]>=0),empty=valid.filter(r=>r[3]===0);
-    const paired=empty.filter(r=>r[6]>=5).length;
-    const day=morningStock[state.morningDay],stock=v=>v<0?'미관측':v+'대';
-    const base=100*empty.length/valid.length,after=morningModel.zero;
-    const methods=['반납지 변경','직접 이동'];
-    const average=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
-    const median=xs=>{const v=xs.slice().sort((a,b)=>a-b);return (v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2};
-    const stats=methods.map(method=>{
-      const group=all.filter(r=>r[0]===method);
-      const morning=group.filter(r=>/→0[789]시$/.test(r[2]));
-      const gain=group.map(r=>num(r[5])),cost=group.map(r=>num(r[7]));
-      const protectedCount=rs=>rs.filter(r=>num(r[5])>0&&num(r[6])<=0).length;
-      return {method,n:group.length,base:average(group.map(r=>num(r[4]))),gain:average(gain),middle:median(gain),
-        kept:protectedCount(group),am:protectedCount(morning)+' / '+morning.length,
-        cost:average(cost),typical:median(cost),selected:group.filter(safe).length};
-    });
-    const [change,direct]=stats;
-    const compare=(label,value)=>[label,...stats.map(value)];
-    const count=all.filter(safe).length;
-    const criteria=[
-      ['A1','평일 아침에는 0대율이 11.47%이고 다음 정시 회복률은 39.47%입니다.','아침에 반복해서 비는 곳을 먼저 찾습니다. 대여가 많은 저녁만 보면 오래 비는 곳을 놓칩니다.'],
-      ['A2','단기 0대 중 500m 내 대체 불가율은 25.02%입니다. 세 반경 공통 표본만 쓰면 25.14%입니다.','근처에 재고가 있으면 대여 장소를 안내합니다. 여유가 있는 곳으로 반납이 몰린다면 일부를 부족한 곳으로 유도합니다. 주변도 비면 외부 보충을 검토합니다.'],
-      ['A3','하위 대여소 505곳 중 284곳은 장기 0대 기록을 제외해도 평균보다 자주 빕니다.','거치대 이전은 반납 공간이 반복해서 부족하고 제공지에 여유가 확인될 때 검토합니다. 빈 곳에 칸만 늘려도 자전거는 늘지 않습니다.'],
-      ['A4','조건을 맞춘 강수 시각에 대여는 80.8% 적고 0대율은 1.74%p 낮습니다.','날씨별로 보충 순서를 조정하되 근무 시간 조정은 실제 작업량과 미처리 건수를 확인한 뒤 판단합니다.'],
-      ['A5','09시 재고 불일치율은 11.29%입니다. 정비와 기록 지연도 포함될 수 있습니다.','기존 운송과 겹치는지 배차 일지로 대조합니다. 반납 유도로 줄일 수 있는 운행 횟수는 아직 알 수 없습니다.']
-    ];
-    return insights('평일 아침 · D04 실측과 표 27 모의',['1~8월 후보 선정 · 9~12월 검증','반납지 변경은 예정된 반납을 다른 곳으로 유도하고, 직접 이동은 공급지에 있는 자전거를 옮깁니다.'],null,[
-      '오전 9시 공항초등학교 건너편이 빈 '+empty.length+'일 중 '+paired+'일은 마곡역 7번 출구에 5대 이상이 있었습니다. 역으로 향하는 반납 일부를 학교 쪽으로 유도하면 어떨까요?',
-      '전체 모의에서 반납지 변경은 평균 개선 폭이 더 크고, 공급지 부족을 늘리지 않은 경우도 '+change.kept+'건으로 직접 이동 '+direct.kept+'건보다 많았습니다. 다만 학교에서 역까지 걸어서 약 9분입니다. 최종 목적지가 학교 쪽이고 우회가 짧은 이용자부터 시험합니다.',
-      '같은 아침 구간에서 안내만 할 때와 보상을 더할 때의 완료율, 양쪽 0대율과 비용을 비교합니다.','주변 잉여 재고 확인',link('A7')])+
-      grid(card('평일 아침 실측 · 두 대여소의 재고',controls(choose('morningDay','관측일',morningStock.map(r=>r[0])))+
-        '<div class="dt-stock"><span>시각</span><b>학교 앞</b><b>마곡역</b>'+[1,2,3].map(i=>'<span>0'+(6+i)+'시</span>'+[day[i],day[i+3]].map(v=>'<b style="--level:'+Math.max(0,v)*100/Math.max(1,...day.slice(1))+'%">'+stock(v)+'</b>').join('')).join('')+'</div>'+
-        table(['대여소','07시','08시','09시'],[['공항초등학교 건너편',...day.slice(1,4).map(stock)],['마곡역 7번 출구',...day.slice(4).map(stock)]]),
-        'D04 · 2025년 9~12월 월~금 '+morningStock.length+'일 중 학교의 09시 재고가 관측된 '+valid.length+'일을 집계했습니다. 역의 5대 기준은 A2와 같은 비교 기준이며 실제로 옮길 수 있는 수량은 별도 확인이 필요합니다.'),
-      card('08→09시 반납지를 바꾸면','<strong>'+route[1]+'</strong>'+bars([['09시 실측',base,fmt(base,1)+'%'],['변경 모의',after,fmt(after,1)+'%']],100)+
-        '<strong>학교 0대율 '+route[5]+'%p 개선 · 역 0대율 변화 '+route[6]+'%p</strong>',
-        '표 27 · 85일 전체 기준입니다. 선택 날짜는 실측 표에만 적용됩니다. 08~09시 마곡역에 반납할 이용자를 학교 쪽으로 유도한다는 가정입니다.'))+
-      card('반납지를 바꾸면 얼마나 걸을까',`<div class="magok-layout">
-        <div class="magok-geo">
-        <div class="magok-switch" role="group" aria-label="지도에 표시할 경로">
-        <button type="button" data-path="both" aria-pressed="true">두 경로</button>
-        <button type="button" data-path="bike" aria-pressed="false">자전거</button>
-        <button type="button" data-path="walk" aria-pressed="false">도보</button></div>
-        ${magokMap}
-        <small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">OSRM</a> · <a href="https://www.openstreetmap.org/#map=17/37.5612/126.8231" target="_blank" rel="noopener">주변 지도 열기 ↗</a></small></div>
-        <div class="magok-info"><strong>두 대여소 직선거리 475m</strong>
-        <div><b>자전거　역 → 학교</b><strong>약 1.08km · 4분 53초</strong>역에서 출발하면 공항대로를 따라 마곡중앙로 쪽으로 돌아 마곡서1로로 진입합니다.</div>
-        <div><b>도보　학교 → 역</b><strong>약 645m · 8분 38초</strong>학교 쪽에 반납하고 역 대여소로 돌아오는 길입니다. 승강장까지 걸리는 시간은 별도입니다.</div>
-        <p>지하철을 타려는 사람에게는 돌아오는 길이 부담입니다. 학교 쪽으로 계속 가는 사람에게는 걷는 거리가 줄 수도 있습니다. 반납 전에 최종 목적지까지의 추가 시간을 보여주고 선택을 받습니다.</p></div></div>`,
-        '대여소 간 예시 경로입니다. 실제 이용자의 출발지와 최종 목적지가 없어 개인별 우회 시간은 알 수 없습니다. 두 시간을 일괄 합산하지 않습니다. 도로망 연결점은 대여소에서 각각 약 10m 떨어져 있으며, 현장 신호 대기와 통행 여건에 따라 달라집니다.')+
-      card('마곡 사례와 서울시 전체 사업안의 조건은 다릅니다','<p>마곡 사례는 300원·10%, 서울 전체 사업안은 150원·35%를 가정했습니다.</p>'+table(['범위','보상','반응률','결과'],[['마곡역 → 학교','300원','10%','09시 0대율 50.6% → 27.3%'],['서울 반납 안내 단독','150원','35%','연간 넘침 92.8만 회 감소 추정']]),'두 결과 모두 모의실험입니다. 서울 전체 효과는 보고서 26쪽의 연간 환산값입니다.')+
-      grid(card('27.3%를 만든 모의 조건','<p>하루 최대 1대 · 제안 수락률 10% · 보상 300원 · 다음 정시까지 남을 확률 80%</p>'+table(['표 27 원자료','마곡역 → 공항초등학교 건너편'],[
-        ['후보 선정 / 검증','1~8월 / 9~12월 평일 08→09시'],['관측 / 권유 가능',valid.length+'일 중 '+morningModel.eligible+'일 권유 가능'],
-        ['반납 변경 수락률','10% 가정 · 직접 이동은 15%'],['완료 보상 / 이동 한도','300원 · 하루 최대 1대'],['다음 정시까지 잔존','80% 가정'],['기대 이동량',fmt(morningModel.expected,2)+'대 · 검증 기간 합계']]),
-        '수락률 10%는 300원을 지급하면 실제로 관측되는 참여율이 아닙니다. 하루 여러 이용자에게 제안할 수 있어 권유 가능일에 10%를 곱한 값과 기대 이동량은 다릅니다.'),
-        card('실측 43일에서 기대 23.21일로',bars([['실제 0대',43,'43일'],['모의 후',23.21,'23.21일']],85)+table(['오전 9시 학교 재고','계산'],[
-          ['실측 0대율','43 ÷ 85 = 50.6%'],['모의 후 0대 기대 일수','85 × 27.3025% ≈ 23.21일'],
-          ['0대를 피한 기대 일수','43 − 23.21 ≈ 19.79일'],['개선 1회당 보상','33.36 × 300원 ÷ 19.79 ≈ 506원'],
-          ['역에 미친 영향','0대율 +0.00%p · 저재고율 +'+fmt(morningModel.low,2)+'%p']]),
-          '학교가 원래 비었을 날에 변경된 자전거가 09시까지 남아야 0대가 해소됩니다. 기대 이동 33.36대 전부가 개선으로 이어지지는 않습니다.'))+
-      card('참여가 부족하면 효과는 얼마나 줄어들까',
-        bars([['실측',base,fmt(base,1)+'%'],['기대 개선 절반',base-(base-after)/2,fmt((base+after)/2,1)+'%'],['기본 모의',after,fmt(after,1)+'%']],100),
-        '실제로 막은 0대 일수가 기본 기대치의 절반이면 0대율은 약 38.9%입니다. 수락률 5%를 재실행한 결과와는 구분합니다. 원표에 일별 제안 수와 권유 판정식이 없어 27.3%에서 기대 일수를 역산했습니다. 현장에서는 우회 시간별 제안·수락·완료와 다음 정시 재고를 기록해야 합니다. <a href="navigation/morning-source.csv" download rel="noopener">원표 16건 CSV ↓</a>')+
-      grid(card('전체 16건 · 대상지 0대율 평균 개선 폭',bars(stats.map(v=>[v.method,v.gain,fmt(v.gain,1)+'%p']),20)+
-        table(['방식별 8건',...methods],[compare('기존 0대율 평균',v=>fmt(v.base,1)+'%'),compare('개선 폭 중앙값',v=>fmt(v.middle,2)+'%p'),compare('개선 1회당 평균 보상',v=>fmt(v.cost)+'원'),compare('보상 중앙값',v=>fmt(v.typical)+'원')]),
-        '각 모의에 같은 가중치를 줬습니다. 반납지 변경은 개선 폭의 중앙값도 크지만 평균 보상은 더 높습니다. 보상은 0대 관측 개선 1회당 모의 금액이며 전체 운영비와 다릅니다.'),
-      card('공급지 부족까지 확인한 결과',bars(stats.map(v=>[v.method,v.kept,v.kept+' / '+v.n+'건']),8)+table(['대상지 개선 및 공급지 유지',...methods],[compare('전체',v=>v.kept+' / '+v.n),compare('평일 아침 정시',v=>v.am),compare('전체 중 공급지 악화',v=>(v.n-v.kept)+'건')])+
-        '<p>아침은 A1의 07·08·09시 재고에 맞춰 종료 시각으로 분류했습니다. 08→09시 영등포역 사례는 대상지가 22.1%p 개선돼도 공급지가 1.0%p 악화돼 보류합니다.</p>',
-        '수락률도 반납 변경 10%, 직접 이동 15%로 다르게 가정했습니다. 방식별 지역과 시간, 기존 부족 수준이 다릅니다. 아침에는 동일 경로·시각의 두 방식 비교가 없어 이 결과는 시범 순서를 정하는 근거로만 사용합니다.'))+
-      card('어느 경로부터 시험할까',controls(choose('minGain','대상지 0대율 개선 기준',['개선 폭 > 0%p','5%p 이상','10%p 이상','15%p 이상']))+
-        bars(stats.map(v=>[v.method,v.selected,v.selected+' / '+v.n+'건']),8),
-        '공급지 0대율이 오르지 않은 경우 중 선택 기준을 충족한 건수입니다. 이 기준은 아래 경로별 판정에도 적용됩니다. 위의 전체 비교는 고정입니다.')+
-      card('진단에 따라 달라지는 운영 대안','<div class="evidence-list">'+criteria.map(([id,obs,action])=>'<div><a href="'+link(id)+'">'+id+' '+title(id)+' ↗</a><p>'+obs+'</p><strong>'+action+'</strong></div>').join('')+'</div>',
-      '서울 전체 관측치로 판단 기준을 정리했습니다. 강서구 사례는 아침 재고의 차이가 반복된 한 구간입니다. 다른 시간대와 지역에서도 같은 효과가 날지는 별도로 확인해야 합니다.')+
-      card('경로별 검증 결과 · '+count+'건 우선 검토',table(['방식','공급지 → 대상지','시각','검증일','대상지 기존 → 모의','개선폭','공급지 변화','개선 1회당 보상','판정'],all.map(r=>[...r.slice(0,5),r[5]+'%p',r[6]+'%p',r[7],safe(r)?'시범 후보':num(r[6])>0?'공급지 악화':'기준 미달'])),
-      '표 27 · 개선폭은 원표를 사용해 반올림한 비율의 차와 다를 수 있습니다. 각 방식의 후보 지역과 시간이 달라 통과 건수로 방식의 우열을 판단할 수 없습니다. 보상 금액별 참여율과 실제 운행 절감은 현장 검증이 필요합니다.');
-  }
   function reward(){
     const routes=rows(27),r=routes[state.route],count=Math.round(state.exposures*state.response/100);
     const pair=r[4].split('→').map(num);
@@ -757,7 +685,7 @@ const Briefing = (() => {
       card('운영 점검 주기',table(['주기','담당','검토할 내용'],[['매일','운영팀',go('O2','부족·회복과 전날 조치')],['매주','시범 담당',go('M1','반응률·공급지 영향')],['매월','팀장',go('M4','실제 원가와 계획의 차이')]]))+
       note('첫 승인 범위는 출퇴근 시간 반납 안내와 운영 대시보드입니다. 시범 이후에 단가와 효과를 다시 계산하세요.','operations','O1','R1');
   }
-  const views={S1:finance,A1:summary,A3:capacity,A5:flows,A8:evidence,M1:reward,M2:move,M3:staffing,M4:returnsModel,O4:pilot};
+  const views={S1:finance,A1:summary,A3:capacity,A5:flows,M1:reward,M2:move,M3:staffing,M4:returnsModel,O4:pilot};
   function decision(id,scenario){
     const follow=(q,d,n,target)=>[q,d,n,title(target)+' 보기',link(target)];
     switch(id){
@@ -808,7 +736,7 @@ const Briefing = (() => {
       AnalysisStory.render(box.querySelector('.lens-summary'),story||decision(current,scenario));
     }
     AnalysisHelp.attach(box,current);
-    if(!archiveMode&&['A3','A5','A8'].includes(current))DetailTables.plan(box);
+    if(!archiveMode&&['A3','A5' ].includes(current))DetailTables.plan(box);
     if(key && active.type==='range'){
       const next=box.querySelector('[data-param="'+key+'"]');
       if(next){
@@ -828,7 +756,9 @@ const Briefing = (() => {
         return;
       }
     }
+    if(!archiveMode&&current==='A5')box.querySelector('#hb').before(box.querySelector('.lens-summary'));
     page().replaceChildren(...box.children);
+    if(!archiveMode&&['A3','A5' ].includes(current))DecisionUI.cards(page(),current==='A5'?{...Movements.notes(),...reading}:reading);
     if(current==='A5'){HourlyBalance.bind();get('a5BasisNote').hidden=state.flowCase!==2;}
     if(key)page().querySelector('[data-param="'+key+'"]')?.focus({preventScroll:true});
     loadTrend();
@@ -840,8 +770,7 @@ const Briefing = (() => {
       if(el.matches('.bp-cols > div')){lines.push([el.querySelector('span').textContent,el.querySelector('b').textContent]);continue;}
       lines.push(el.matches('h2,.local-finding,li,.bp-foot,strong')?[el.textContent.replace(/\?$/,'')]:Array.from(el.children,c=>{if(c.matches('button'))return '';const copy=c.cloneNode(true);copy.querySelectorAll('button').forEach(b=>b.remove());return copy.textContent.trim()}).filter(Boolean));
     }
-    if(current==='A8')lines.push(['이동 거리와 소요 시간',page().querySelector('.magok-info').innerText]);
-    if(current==='A5')lines.push(['선택 시각',get('hb-hour').selectedOptions[0].textContent],['불일치 사례',get('hb-example').textContent],['재고 요일(1=월)','시각','유효 구간','차이','양수 구간','음수 구간','증가 대수','감소 대수','5대 이상','10대 이상'],...pulseBalance.week.map(row=>row.map(String)));
+    if(current==='A5')lines.push(['선택 시각',get('hb-hour').selectedOptions[0].textContent],['재고 요일(1=월)','시각','유효 구간','2대 이상 차이','양수 구간','음수 구간','증가 대수','감소 대수','5대 이상','10대 이상'],...truckHourly.week.map(row=>row.map(String)));
     const flow=page().querySelectorAll('.bp-flow text');
     for(let i=0;i<flow.length;i+=2)lines.push([flow[i+1].textContent,flow[i].textContent]);
     for(const cell of page().querySelectorAll('#planHeat button'))lines.push([cell.dataset.tip||cell.title]);

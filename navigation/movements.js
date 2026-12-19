@@ -29,11 +29,12 @@ const Movements=(()=>{
         return `<span title="${labels[i]} · ${cols[j]} · ${style(n)}" style="background:rgba(0,74,155,${.045+.93*level});color:${level>.59?'white':'#192b42'}">${style(n)}</span>`;
       }).join('')).join('')}</div></div>`;
   }
+  let reading={};
   function summary({values,c,rides,threshold,area,weekFilter,metrics,grid,card,table,insights,controls,choose}){
-    const {city,week}=pulseBalance;
+    const {city,week}=truckHourly;
     const model=HourlyBalance.prepare(c,threshold,area,weekFilter);
     const total=sum(city,1),changed=sum(city,2),n=values.reduce((a,b)=>a+b,0);
-    const col=[2,7,8][threshold],cut=['1대','5대','10대'][threshold];
+    const col=[2,7,8][threshold],cut=['2대','5대','10대'][threshold];
     const rates=city.map(r=>100*r[col]/r[1]);
     const intensity=values.map((v,i)=>1000*v/rides[i]);
     const top=idxMax(values),risk=idxMax(rates),high=idxMax(intensity);
@@ -42,6 +43,13 @@ const Movements=(()=>{
     const hourPeak=idxMax(countByHour.flat());
     const days=['월','화','수','목','금','토','일'];
     const mode=['전체','300m 이상 · 6시간 이내','300m 이상 · 1시간 이내'][c];
+    reading={
+      '월별 위치':[top+1+'월에 위치 변경 후보가 가장 많습니다','서울 전체 · '+mode+' 후보 '+fmt(values[top])+'건입니다.','거래량이 많으면 연결할 수 있는 기록도 늘어납니다.','대여 1천 건당 후보 순위와 대조하세요.'],
+      '월별 재고':[risk+1+'월에 재고 불일치율이 가장 높습니다',cut+' 이상 차이가 난 비율은 '+rates[risk].toFixed(2)+'%입니다.','시민 거래 외에 정비나 집계 지연도 영향을 줍니다.','해당 월의 작업 이력을 먼저 확인하세요.'],
+      '대여 1천':[high+1+'월은 대여 규모를 감안해도 후보가 가장 많습니다','대여 1천 건당 '+intensity[high].toFixed(1)+'건입니다.','거래량의 영향을 줄여도 계절별 정비 수요는 남습니다.','해당 월의 반복 경로를 배차 일지와 대조하세요.'],
+      '재고 차이의 방향':['2대 이상 차이 중 예상보다 재고가 많았던 비율은 '+pct(sum(city,3),changed)+'입니다','연간 불일치 구간은 '+fmt(changed)+'개입니다.','늘어난 구간과 줄어든 구간을 합산하면 서로 상쇄됩니다.','양쪽 지점의 차이가 반대 방향으로 나타나는지 확인하세요.'],
+      '요일별 재고':[days[Math.floor(hourPeak/24)]+'요일 '+hourPeak%24+'시에 불일치율이 가장 높습니다',cut+' 이상 차이가 난 비율은 '+countByHour.flat()[hourPeak].toFixed(2)+'%입니다.','정시를 기준으로 묶어 실제 이동 시각에는 오차가 있습니다.','앞뒤 한 시간의 작업 기록도 함께 확인하세요.']
+    };
     return insights('시간대 비교 · '+model.scope+' · 2025년',[
       `서울 전체 · ${mode} 후보는 ${top+1}월 ${fmt(values[top])}건으로 가장 많고, 대여 1천 건당으로는 ${high+1}월이 가장 높습니다.`,
       `재고가 예상과 ${cut} 이상 차이 난 비율은 ${risk+1}월 ${rates[risk].toFixed(2)}%로 가장 높았습니다.`,
@@ -54,17 +62,17 @@ const Movements=(()=>{
         '같은 대여소 사이에서 이동이 반복되는지 보려고 출발·도착지와 기록 일수를 연결했습니다.'+(c===2?' 1시간 조건의 상세 자료가 없어 전체 후보를 엽니다.':''),
         '위치 변경 후보로 이동','#view=briefing&page=A5&tab=routes&basis='+(c===1?'tight':'all')
       ])+
-      controls(choose('flowCase','위치 변경 조건',['전체 후보','300m 이상 · 6시간 이내','300m 이상 · 1시간 이내']),choose('residualCut','재고 차이 절댓값',['1대 이상','5대 이상','10대 이상']))+
+      '<div id="truckTrends" class="hb-city"><strong>서울 전체 · 월별 추이와 요일별 분포</strong><p>위치가 바뀐 자전거가 많은 달과 재고 차이가 잦은 요일·시각을 비교하세요. 한 시간 뒤 예상보다 1대 많거나 적은 경우는 불일치에서 제외합니다. 비율의 분모는 양쪽 정시 재고를 확인한 전체 구간입니다.</p></div>'+
+      controls(choose('flowCase','위치 변경 조건',['전체 후보','300m 이상 · 6시간 이내','300m 이상 · 1시간 이내']),choose('residualCut','재고 차이 절댓값',['2대 이상','5대 이상','10대 이상']))+
       metrics(['서울 연간 위치 변경 후보',fmt(n)+'건'],['대여 1천 건당 후보',(1000*n/rides.reduce((a,b)=>a+b,0)).toFixed(1)+'건'],['재고 차이 '+cut+' 이상',fmt(sum(city,col))+'구간'],['비교 가능 구간 대비',pct(sum(city,col),total)])+
-      HourlyBalance.render(model,choose,table)+
-      '<div class="hb-city"><strong>서울 전체 · 월별 추이와 요일별 분포</strong><p>지역과 요일 선택은 위 시간대 비교에만 적용됩니다. 이동 후보 조건과 재고 차이 기준은 아래에도 적용됩니다.</p></div>'+
       grid(card('월별 위치 변경 후보 · 천 건',plot(values.map(x=>x/1000),'천 건'),'같은 자전거의 직전 반납소와 다음 대여소가 다른 기록입니다.　<a href="#view=briefing&page=A5&tab=routes">전체 경로 분석 →</a>'),
         card('월별 재고 차이 비율 · %',line(rates,'%'),'정시 재고 증감에서 시민 반납 − 대여를 뺀 값의 절댓값이 '+cut+' 이상인 비율입니다.　<a href="#view=workbench&section=flows&doc=inventoryBalance">재고 원자료 →</a>'))+
-      grid(card('대여 1천 건당 후보',plot(intensity,'건'),'월별 후보 수 ÷ 같은 달 대여 건수 × 1,000. 대여 규모가 다른 달을 비교하세요.'),
-        card('재고 차이의 방향 · 연간 고정',`<div class="mv-split"><i style="width:${100*sum(city,3)/changed}%"></i></div>`+
-        table(['거래로 예상한 재고 대비','대여소·시간','차이 구간 중'],[['실제 재고가 많음',fmt(sum(city,3)),pct(sum(city,3),changed)],['실제 재고가 적음',fmt(sum(city,4)),pct(sum(city,4),changed)]]),'1대 이상 차이 기준 · 전체 '+fmt(total)+'개 구간 중 '+pct(changed,total)+'에서 차이가 났습니다. 동일한 사건으로 간주해 후보 수와 합산하지 않습니다.'))+
       card('요일별 재고 차이 집중 시간 · '+cut+' 이상',heat(days,Array.from({length:24},(_,i)=>i+'시'),countByHour,v=>v.toFixed(1)),'단위 % · 시작 시각 기준입니다. 양쪽 정시 재고가 모두 유효한 구간만 비교했습니다. 색이 진할수록 비율이 높습니다.')+
-      '<details open class="panel bp-raw"><summary>월별 후보와 재고 차이 원수치</summary>'+table(['월','위치 변경 후보','대여','재고 비교 가능','차이 '+cut+' 이상','비율'],city.map((r,i)=>[mName(i+1),fmt(values[i]),fmt(rides[i]),fmt(r[1]),fmt(r[col]),pct(r[col],r[1])]))+'</details>';
+      grid(card('대여 1천 건당 후보',plot(intensity,'건'),'월별 후보 수 ÷ 같은 달 대여 건수 × 1,000. 대여 규모가 다른 달을 비교하세요.'),
+        card('재고 차이의 방향 · 연간 2대 이상 고정',`<div class="mv-split"><i style="width:${100*sum(city,3)/changed}%"></i></div>`+
+        table(['거래로 예상한 재고 대비','대여소·시간','차이 구간 중'],[['실제 재고가 많음',fmt(sum(city,3)),pct(sum(city,3),changed)],['실제 재고가 적음',fmt(sum(city,4)),pct(sum(city,4),changed)]]),'2대 이상 차이 기준 · 전체 '+fmt(total)+'개 구간 중 '+pct(changed,total)+'에서 차이가 났습니다. 동일한 사건으로 간주해 후보 수와 합산하지 않습니다.'))+
+      '<details open class="panel bp-raw"><summary>월별 후보와 재고 차이 원수치</summary>'+table(['월','위치 변경 후보','대여','재고 비교 가능','차이 '+cut+' 이상','비율'],city.map((r,i)=>[mName(i+1),fmt(values[i]),fmt(rides[i]),fmt(r[1]),fmt(r[col]),pct(r[col],r[1])]))+'</details>'+
+      HourlyBalance.render(model,choose,table);
   }
 
   let pending,db,active=[],focus=null,page=0;
@@ -89,7 +97,8 @@ const Movements=(()=>{
     districts.push(...[...new Set(db.stations.map(s=>s[2]||'미연결'))].sort((a,b)=>a.localeCompare(b,'ko')));
     db.labels=db.stations.map(s=>(s[0]+' '+s[1]).replaceAll(' ','').toLowerCase());
     residual=new Map(pulseBalance.stations.map(([key])=>[key,Array.from({length:13},()=>[0,0])]));
-    for(const [i,m,n,diff] of pulseBalance.stationMonths){
+    for(const [i,m,n] of pulseBalance.stationMonths){
+      const diff=truckHourly.stationHits[i][m-1];
       const series=residual.get(pulseBalance.stations[i][0]);
       for(const j of [0,m]){series[j][0]+=n;series[j][1]+=diff}
     }
@@ -215,6 +224,11 @@ const Movements=(()=>{
       <div class="bp-grid mv-areas" id="mv-areas"><section class="panel"><h2>유출 대여소 · 상위 6곳</h2>${bars(rank(froms,name))}</section><section class="panel"><h2>유입 대여소 · 상위 6곳</h2>${bars(rank(tos,name))}</section></div>
       <section class="panel"><h2>직선거리별 후보 수</h2>${bars(movementDistanceLabels.map((k,i)=>[k,bins[i]]))}<p>유입과 유출은 같은 후보의 두 끝점입니다. 둘을 합산하면 두 번 계산됩니다.</p></section>`:'';
     if(n){
+      id('areas').querySelectorAll('section').forEach((panel,i)=>{
+        const group=i?tos:froms;
+        DecisionUI.explain(panel,(i?'유입':'유출')+' 최상위 지점에 '+fmt(Math.max(...group.values()))+'건이 모였습니다',fmt(group.size)+'곳에서 총 '+fmt(n)+'건을 확인했습니다.','같은 자전거의 두 거래를 연결한 기록이라 운송 수단은 알 수 없습니다.','반대 방향의 이동과 정시 재고가 함께 바뀌었는지 확인하세요.');
+      });
+      DecisionUI.explain(id('areas').nextElementSibling,movementDistanceLabels[idxMax(bins)]+' 구간에 후보가 가장 많습니다',fmt(n)+'건 중 '+fmt(Math.max(...bins))+'건입니다.','직선거리에는 도로 우회가 반영되지 않습니다.','경로 지도의 실제 연결 도로를 확인한 뒤 작업 시간을 추정하세요.');
       RouteMap.draw({root:id('routeMap'),active,reverse,from:from?districts[from]:'',to:to?districts[to]:'',col,station,region,esc,choose:chooseArea});
       renderPair();
       const facts=['같은 자전거의 직전 반납소와 다음 대여소가 달랐던 횟수입니다. 실제 트럭 운행 횟수가 아닙니다.','같은 두 지점이라도 A에서 B와 B에서 A를 별개로 셉니다.','직전 반납소로 한 번 이상 나타난 대여소 수입니다.','다음 대여소로 한 번 이상 나타난 대여소 수입니다.'];
@@ -275,7 +289,8 @@ const Movements=(()=>{
       <p>${mName(m)} 정방향 ${fmt(f[0])}건 · 반대 방향 ${fmt(reverse)}건 · 기록 ${f[1]}일 · 직선 ${cell(focus[7],'m')} · 기록 간격 중앙값 ${f[3]}시간</p>
       <div class="bp-grid"><div><h3>월별 후보 건수 · 12개월</h3>${plot(monthly,'건',0)}</div>
       <div><h3>두 대여소의 전체 거래와 재고 차이 · ${mName(m)}</h3>${table(['대여소','유입','유출','시민 대여','시민 반납','재고 차이율','유효 구간'],[stationRow(a),stationRow(b)])}
-      <p>유입·유출은 각 대여소의 모든 상대 경로를 포함합니다. 재고 차이율은 거래로 설명되지 않는 1대 이상 차이가 난 구간 비중입니다. 선택 경로가 원인인지 확인하려면 작업 기록이 필요합니다.</p></div></div>`;
+      <p>유입·유출은 각 대여소의 모든 상대 경로를 포함합니다. 재고 차이율은 거래로 설명되지 않는 2대 이상 차이가 난 구간 비중입니다. 선택 경로가 원인인지 확인하려면 작업 기록이 필요합니다.</p></div></div>`;
+    DecisionUI.explain(id('pair'),idxMax(monthly)+1+'월에 이 방향 후보가 가장 많습니다','연간 월 최대 '+fmt(Math.max(...monthly))+'건, 선택 기간 반대 방향 '+fmt(reverse)+'건입니다.','두 지점을 오간 기록에는 정비 후 재투입도 포함될 수 있습니다.','동일 시간대에 출발지 감소와 도착지 증가가 겹쳤는지 대조하세요.');
     if(!archiveMode)DetailTables.wrap(id('pair').querySelector('.mv-scroll'),'두 대여소의 거래와 재고 차이');
     id('pair').querySelector('h2').append(pulseHelpButton('선택 경로','정방향과 반대 방향은 같은 기간과 후보 기준으로 비교합니다. 기록일은 이 방향의 후보가 한 번 이상 나타난 날 수입니다. 간격 중앙값에는 대기 시간도 포함됩니다.'));
   }
@@ -291,6 +306,7 @@ const Movements=(()=>{
       const hourly=Array(24).fill(0);
       for(const day of matrix)day.forEach((values,h)=>values.forEach((n,i)=>{hourly[h]+=n;bins[Math.floor(i/5)][i%5]+=n}));
       const top=idxMax(hourly);
+      DecisionUI.at('mv-timeBody',hourly[top]?top+'시에 후보가 가장 많습니다':'선택 조건에 해당하는 기록이 없습니다','시간당 최대 '+fmt(hourly[top])+'건입니다.','기록 간격에는 다음 대여까지의 대기도 포함됩니다.','가까운 경로 중 짧은 간격으로 반복되는 거래부터 대조하세요.');
       id('timeBody').innerHTML=`<p>${esc(area)} · 총 ${fmt(hourly.reduce((a,b)=>a+b,0))}건 · ${hourly[top]?top+'시에 '+fmt(hourly[top])+'건으로 가장 많았습니다.':'일치하는 후보가 없습니다.'}</p>
         <div class="mv-scroll"><div class="mv-hour">${hourly.map((v,h)=>`<div tabindex="0" title="${h}시 · ${fmt(v)}건" aria-label="${h}시 ${fmt(v)}건"><i style="height:${v/Math.max(1,hourly[top])*80}%"></i><span>${h}</span></div>`).join('')}</div></div>
         <h3>직선거리 × 기록 간격 · 건</h3>${heat(movementDistanceLabels,movementGapLabels,bins,fmt)}`;
@@ -310,5 +326,5 @@ const Movements=(()=>{
       console.error(error);
     }
   }
-  return {open,summary};
+  return {open,summary,notes:()=>reading};
 })();

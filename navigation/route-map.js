@@ -89,6 +89,10 @@ const RouteMap=(()=>{
       <div class="rm-side"><h3>${routes?'대여소 경로 · 상위 25개':'지역별 경로 · 건수순'}</h3>
       ${routes?'':`<div class="rm-split"><button data-rm="cross" aria-pressed="${!!cross.length}" ${cross.length?'':'disabled'}>구 간 이동</button><button data-rm="within" aria-pressed="${!cross.length}" ${inside?'':'disabled'}>구 내부</button></div>`}<div class="rm-list">${list||'지역이 연결된 경로가 없습니다.'}</div></div></div>
       <p>${routes?'좌표가 있는 상위 '+flows.length+'개를 직선거리 기준 위치에 연결했습니다. 전체 경로는 아래 표에서 확인하세요.':'색은 양 끝의 지역이 확인된 전체 후보 건수입니다. 같은 구 안의 이동은 색과 순위에 포함하고 화살표는 구 경계를 넘는 상위 '+flows.length+'개만 그렸습니다.'} 선은 방향을 나타내며 실제 도로 경로가 아닙니다.</p>`;
+    DecisionUI.explain(root,flows.length?'표시 경로 중 '+flows[0].title+' 구간이 가장 많습니다':'표시 가능한 이동 경로가 없습니다',
+      flows.length?'지도에 표시한 '+flows.length+'개 경로 중 최다 '+flows[0].n.toLocaleString('ko-KR')+'건입니다.':'표시 경로 0건입니다.',
+      '화살표는 두 거래 지점을 연결합니다. 이동 수단과 실제 도로 경로는 알 수 없습니다.',
+      '지역을 선택해 대여소 쌍을 좁힌 뒤 양쪽 재고 차이를 확인하세요.');
     root.querySelector('h2').append(pulseHelpButton('지역별 이동 지도','출발구는 직전 반납소, 도착구는 다음 대여소의 등록 지역입니다. 진한 색은 현재 범위에서 후보가 많은 지역입니다. 거리나 시각만으로 트럭 이동을 확정할 수 없습니다.'));
     const flip=root.querySelector('[data-rm=flip]');
     if(flip&&reverse===0){flip.disabled=true;flip.dataset.tip='같은 조건에서 반대 방향 후보가 없습니다.'}

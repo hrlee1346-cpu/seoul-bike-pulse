@@ -8,10 +8,6 @@ const AnalysisPath=(()=>{
     slots:['#view=briefing&page=A3','칸당 이용 하위','하위 20%의 거치대와 대여'],
     season:[home,'#a1months','월별 대여 추이'],
     rain:['#view=weather&area=0&month=0&day=all','#wxDayComparison','강수일과 그 외 날 비교'],
-    example:['#view=briefing&page=A8','평일 아침 실측','마곡역과 학교 앞 재고'],
-    route:['#view=briefing&page=A8','반납지를 바꾸면 얼마나','실제 이동 거리와 경로'],
-    test:['#view=briefing&page=A8','27.3%를 만든','반납 변경 모의실험 가정'],
-    compare:['#view=briefing&page=A8','전체 16건','16개 시나리오 비교'],
     protect:['#view=briefing&page=A3','거치대 이전 전','이전 전 공급 부족 점검'],
     adjust:['#view=weather&area=0&month=0&day=all','#wxModelGroup','기상 보정과 제외일']
   };

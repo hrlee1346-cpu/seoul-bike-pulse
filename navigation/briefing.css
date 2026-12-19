@@ -294,8 +294,8 @@
 #dateIntro p,#wxDayComparison p{margin:8px 0;color:#425e78;font-size:14px;line-height:1.55}
 #wxDayComparison .bp-bars{margin:18px 0}
 #wxDayComparison .bp-bars>div{grid-template-columns:minmax(110px,25%) 1fr auto}
-#analysisJump[data-page="A6"],#analysisJump[data-page="A7"]{overflow-x:auto;flex-wrap:nowrap}
-#analysisJump:is([data-page="A6"],[data-page="A7"]) button{flex:none}
+#analysisJump[data-page="A7"],#analysisJump[data-page="A8"]{overflow-x:auto;flex-wrap:nowrap}
+#analysisJump:is([data-page="A7"],[data-page="A8"]) button{flex:none}
 .evidence-list>div{display:grid;grid-template-columns:1fr 1.6fr 2fr;gap:20px;padding:15px 0;align-items:start;border-top:1px solid var(--pulse-border);font-size:14px;line-height:1.65}
 .evidence-list a{color:var(--pulse-brand-blue);font-weight:650}
 .evidence-list p{margin:0;color:var(--pulse-text-muted)}

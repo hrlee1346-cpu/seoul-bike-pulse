@@ -18,7 +18,7 @@ const DetailTables=(()=>{
     return el;
   };
   function wrap(host,label){
-    if(!host||host.closest('details'))return;
+    if(!host||host.closest('details:not(.field-legacy)'))return;
     const d=node('details','dt-fold'),summary=node('summary');
     summary.append(node('span','',label),node('small','dt-count'));
     host.before(d);d.append(summary,host);
@@ -40,7 +40,7 @@ const DetailTables=(()=>{
         const numerator=cell?.textContent.split(' · ')[1]?.split('/')[0].trim();
         str=numerator?numerator+'회':'';
       }
-      if(host.id==='asTable'&&str)str=str.split(' / ')[0]+'회';
+      if(host.id==='asTable'&&col===4&&str)str=str.split(' / ')[0]+'회';
       const num=parseFloat(str.replaceAll(',','').replace('−','-'));
       return {name:r.cells[0]?.textContent.trim(),action:r.cells[0]?.querySelector('button,a'),str,num};
     }).filter(x=>Number.isFinite(x.num)).slice(0,limit);
@@ -72,7 +72,10 @@ const DetailTables=(()=>{
       const col={short:1,rate:2,zero:3,gap:3}[mode]+(k==='inventoryRankStations'?(mode==='gap'||mode==='zero'?2:1):0);
       preview(host,d,get('inventoryRankMetric').selectedOptions[0].textContent+' · 현재 목록 첫 5곳',col);
     }
-    if(k==='asTable')preview(host,d,'500m 안에 대안이 없었던 횟수 · 상위 5곳',4);
+    if(k==='asTable'){
+      const [label,col]={absent:['500m 안에 대안이 없었던 횟수',4],annual:['연간 대여량',7],rents:['선택 조건 대여량',6]}[get('asOrder').value];
+      preview(host,d,label+' · 상위 5곳',col);
+    }
     if(k==='wxTempTable')preview(host,d,'건조한 시간의 평균 대여 건수',2,7);
     if(k==='wxDistricts')preview(host,d,'강수 시 대여 변화율 · 낮은 순 5곳',3);
     if(k==='wxMatchedTable')preview(host,d,'강수량에 따른 대여 변화율',2);
@@ -86,7 +89,7 @@ const DetailTables=(()=>{
   function sources(){
     const root=get('sourceBrief');
     root.className='rd-metrics';
-    const items=[['원천 자료','7종','D01~D07'],['파생 자료','2종','D08~D09'],['재고 관측','2,418만 회','D04 · 54시간 미관측'],['기상 관측','8,760시간','D05 · 서울 ASOS 108']];
+    const items=[['원천 자료','7종','D01~D07'],['파생 자료','2종','D08~D09'],['재고 관측','24,188,026회','D04 · 54시간 미관측'],['기상 관측','8,760시간','D05 · 서울 ASOS 108']];
     for(const [name,value,desc] of items){
       const el=node('div');el.append(node('span','',name),node('strong','',value),node('small','',desc));root.append(el);
     }

@@ -26,6 +26,7 @@
     daily.className='panel overview-wide';
     daily.innerHTML='<h2>강수·신적설 관측일의 일평균 대여 · 서울 연간 고정</h2><div class="bp-bars"><div><span>비·눈 관측 118일</span><i><b style="width:68.50%"></b></i><strong>78,088건</strong></div><div><span>그 외 247일</span><i><b style="width:100%"></b></i><strong>114,001건</strong></div></div><p>비나 눈이 관측된 날은 그 외 날보다 일평균 대여가 31.5% 적었습니다. 보고서 16쪽은 평일 평상 119일과 비·눈 95일을 비교해 128,322건에서 90,109건으로 약 30% 감소했습니다. 발표 9쪽의 악천후 97일·40% 감소는 날짜 목록이 없어 검증을 보류합니다. 시간별 차트는 비슷한 기온과 시각만 맞춰 비교합니다.</p>';
     daily.querySelector('h2').append(pulseHelpButton('강수일 일평균','서울 ASOS 108에서 강수량 또는 신적설이 양수인 날과 나머지 날의 하루 대여 건수를 단순 평균했습니다. 월·지역·시간 필터는 적용하지 않습니다.'));
+    DecisionUI.explain(daily,'비나 눈이 관측된 날은 일평균 대여가 31.5% 적었습니다','비·눈 관측 118일과 나머지 247일을 비교했습니다.','하루 중 비가 그친 시간까지 포함하므로 시간별 감소 폭과 다릅니다.','교대 계획에는 일별 수요를, 순회 시작 시각에는 시간별 재고를 쓰세요.');
     $('wxSeasonGroup').before(daily);
   }
   wx.append(wx.querySelector('.presentation-context'));

@@ -10,7 +10,7 @@
 :root{
   color-scheme:light;
   --surface:#fff;--page:#f2f5fa;--ink:#192b42;--muted:#516580;--line:#dce5f0;
-  --blue:#004191;--accent:#005aaa;--soft:#eef5ff;--teal:#11736f;--teal-soft:#e5f3f1;
+  --blue:#004191;--accent:#005aaa;--soft:#eef5ff;--teal:#246b9c;--teal-soft:#e4f2ff;
   --amber:#8b480e;--radius:9px;
 }
 *{box-sizing:border-box}
@@ -117,7 +117,7 @@ body:not(.embedded) .wrap{width:min(1440px,calc(100% - 36px));padding-top:12px}
 .hour i.goal-a{color:var(--blue)}.hour i.goal-b{color:var(--teal)}
 .ticks{grid-column:2;display:grid;grid-template-columns:repeat(var(--bins),minmax(0,1fr));margin-top:2px;color:var(--muted);font-size:10px;text-align:center;font-variant-numeric:tabular-nums}
 .flow-a,.stock-a{background:#3473bd}
-.flow-b,.stock-b{background:#26978d}
+.flow-b,.stock-b{background:#589dce}
 .chart-find{margin-top:5px;padding-top:5px;border-top:1px solid #edf1f6;color:#334e70;font-size:11px;line-height:1.35}
 .chart-find:empty{display:none}
 
@@ -203,7 +203,7 @@ body:not(.embedded) .wrap{width:min(1440px,calc(100% - 36px));padding-top:12px}
 #recommended-chart .goal-lines{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
 #recommended-chart .goal-lines path{fill:none;stroke-width:2.2;stroke-dasharray:5 3;stroke-linecap:round;stroke-linejoin:round}
 #recommended-chart .goal-lines .goal-a{stroke:#002f6d}
-#recommended-chart .goal-lines .goal-b{stroke:#07544f}
+#recommended-chart .goal-lines .goal-b{stroke:#09447c}
 #recommended-chart .hour i.goal{width:5px;height:5px;border:1px solid white;border-radius:50%;background:currentColor;transform:translate(-50%,50%);left:25%;right:auto;z-index:3}
 #recommended-chart .hour i.goal-b{left:75%}
 .chart-find{font-size:12px}

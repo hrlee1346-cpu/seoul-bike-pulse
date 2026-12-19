@@ -53,7 +53,7 @@ const A1Pilot=(()=>{
       <div class="op-flow"><div>보충 검토<b>${need.length}일</b>학교 앞 ${limit?limit+"대 이하":"0대"}</div><div class="good">배차 후보<b>${send.length}일</b>역에 ${min}대 이상 남음</div><div class="risk">배차 보류<b>${hold}일</b>역에 ${min}대 미만 남음</div><div>기준 밖<b>${usable.length-need.length}일</b>학교 앞 ${limit}대 초과</div></div>`,
       info(`후보 중 09시 기록이 있는 ${known.length}일 가운데 ${persistent}일은 학교 앞에 자전거가 없었습니다.`,
         '오전 9시 실측은 후보를 고른 뒤에 대조했습니다. 실제로 배차했을 때 몇 건이 해결될지는 알 수 없습니다.',
-        '옮기기 직전 역의 대여 예약과 현장 재고를 확인하세요. 남길 수량이 부족하면 배차를 보류하고 다른 공급지를 찾습니다. <a href="#view=briefing&page=A8">반납지 변경과 비교 →</a>'));
+        '옮기기 직전 역의 대여 예약과 현장 재고를 확인하세요. 남길 수량이 부족하면 배차를 보류하고 다른 공급지를 찾습니다.'));
   }
   function open(root,{rows,num},params){
     const s={area:0,month:12,rank:0,metric:params.get('evidence')==='season'?1:0,heat:0,floor:0,limit:0};
@@ -193,5 +193,18 @@ const A1Pilot=(()=>{
     };
     refresh();
   }
-  return {menu,open};
+  async function monthly(m){
+    const {days}=await loadOverviewArea(0);
+    return kpis(Array.from({length:m},(_,i)=>read(sum(days.filter((_,j)=>hMonths[j]===i+1)))));
+  }
+  function rules(root){
+    const state={floor:0,limit:0},box=document.createElement('div');
+    const render=()=>{box.innerHTML=simulate(state).replace('id="a1rules"','id="du-rules"');box.querySelector('a')?.remove()};
+    render();root.append(box);
+    box.onchange=e=>{
+      const key=e.target.dataset.field;if(!Object.hasOwn(state,key))return;
+      state[key]=+e.target.value;render();box.querySelector('[data-field="'+key+'"]').focus({preventScroll:true});
+    };
+  }
+  return {menu,open,monthly,rules};
 })();

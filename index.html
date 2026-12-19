@@ -712,11 +712,11 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 <script src="navigation/route-map.js"></script>
 <script src="navigation/movements.js"></script>
 <link rel="stylesheet" href="navigation/movements.css">
-<script src="navigation/magok-map.js"></script>
 <script src="navigation/morning.js"></script>
 <link rel="stylesheet" href="navigation/reader.css">
 <script src="navigation/access-sites.js"></script>
 <script src="navigation/detail-tables.js"></script>
+<script src="navigation/decision-ui.js"></script>
 <script src="navigation/reader.js"></script>
 <link rel="stylesheet" href="navigation/a1-pilot.css">
 <script src="navigation/analysis-path.js"></script>
@@ -775,9 +775,10 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 <nav id="analysisJump" class="lens-nav" aria-label="현재 화면의 분석 영역" hidden></nav>
 <section id="reader" hidden aria-label="분석 요약"></section>
 <main class="shell" id="pulseMain">
+<section id="planPage" hidden></section>
 <div id="a5Intro" hidden>
-  <p class="a5-lead">시민이 빌려 이동한 기록은 <a href="#view=briefing&page=A5&tab=round">왕복 후보</a>와 <a href="#view=briefing&page=A5&tab=pair">특정 경로 이동</a>에서 비교하세요. 같은 자전거의 반납 장소와 다음 대여 장소가 다르면 이동 후보로 셉니다. 트럭 한 대가 여러 자전거를 옮길 수 있어 후보 수와 운행 횟수는 다릅니다.</p>
-  <p id="a5BasisNote" hidden>1시간 이내 조건은 시간대별 집계에만 있습니다. 상세 경로는 아래 위치 변경 후보의 기준을 적용합니다.</p>
+  <p class="a5-lead">여기서는 대여 기록 없이 자전거가 옮겨진 정황을 찾습니다. 이용자가 직접 타고 오간 경로는 <a href="#view=briefing&page=A6">A6 왕복·특정 경로 이동 →</a></p>
+  <p id="a5BasisNote" hidden>1시간 이내 조건은 월별·시간대별 집계에 적용됩니다. 상세 지도에서는 전체 후보와 6시간 이내 후보만 조회할 수 있습니다.</p>
   <details class="a5-method">
     <summary>자전거가 옮겨졌는지 확인하는 방법</summary>
     <div class="a5-how">
@@ -788,7 +789,6 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
     <p><b>재고 차이는 별도로 계산합니다.</b> 시작 재고 10대에서 4대를 빌리고 1대를 반납하면 7대가 예상됩니다. 다음 정시에 9대가 남았다면 차이는 +2대입니다. 이 차이와 위치 변경 후보가 겹쳐도 운송 수단과 실제 작업 시각은 확정되지 않습니다.</p>
   </details>
 </div>
-<section id="planPage" hidden></section>
 <section id="flowExplorer" hidden></section>
 <aside id="pulseAdvice" class="pulse-advice" aria-labelledby="pulseAdviceTitle" hidden>
   <header><h2 id="pulseAdviceTitle">분석 결과</h2></header>
@@ -880,8 +880,8 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 <figure class="access-box"><div class="dashboard-heading-help"><h3>자치구별 0대율 × 1km 대체 없음률</h3><span data-dashboard-help="rankScatter"></span></div><canvas class="access-scatter" id="accessScatter" role="img" aria-label="가로축 0대율, 세로축 1km 대체 없음률, 점은 자치구"></canvas><figcaption id="accessScatterNote" class="small">점을 누르면 선택 자치구의 반경별 비교가 열립니다.</figcaption></figure>
 </div>
 <section id="accessSites" class="access-box" aria-labelledby="asTitle"></section>
-<div class="heading"><div class="dashboard-heading-help"><h3>25개 자치구 비교</h3><span data-dashboard-help="districtMap"></span></div><span class="small">자치구 이름을 누르면 반경별 지표와 대여소 목록이 바뀝니다.</span></div>
-<div id="accessRank" class="table access-rank"></div>
+<div id="du-district"><div class="heading"><div class="dashboard-heading-help"><h3>25개 자치구 비교</h3><span data-dashboard-help="districtMap"></span></div><span class="small">자치구 이름을 누르면 반경별 지표와 대여소 목록이 바뀝니다.</span></div>
+<div id="accessRank" class="table access-rank"></div></div>
 <section id="jungPanel" class="access-box jung-panel" aria-labelledby="jungTitle" hidden>
 <div class="heading"><div><div class="dashboard-heading-help"><h3 id="jungTitle">중구 · 0대 관측 시각과 대체 재고</h3><span data-dashboard-help="access"></span></div><p class="pulse-note-source" data-pulse-note>2025년 평일 09:00~22:59 · 사례 대여소 3곳 · 주변 재고 5대 이상</p></div></div>
 <div id="jungComparison" class="table access-rank"></div>
@@ -1108,8 +1108,8 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
 <p class="pulse-note-source" data-pulse-note>강수량별 비교는 4~10월의 눈·결빙성 이벤트 제외 표본입니다. 한 관측소의 기온·강수를 서울 전체에 적용했으며, 관측 비교에는 지역 행사나 운영 변경의 영향이 남을 수 있습니다.</p></section>
 <section class="panel"><div class="heading"><div><div class="dashboard-heading-help"><h2>기온·강수량과 대여</h2><span data-dashboard-help="scatter"></span></div><p class="small" id="wxScatterBasis"></p></div></div>
 <div class="hub-filters">
-<label>집계 단위<select id="wxScatterGrain"><option value="hour">시간별</option><option value="day">일별 · 24시간</option></select></label>
-<label>축<select id="wxScatterMode"><option value="joint">기온 × 강수, 색은 대여</option><option value="temp">기온 × 대여</option><option value="rain">강수량 × 대여</option></select></label>
+<label>집계 단위<select id="wxScatterGrain"><option value="hour">시간별</option><option value="day" selected>일별 · 24시간</option></select></label>
+<label>축<select id="wxScatterMode"><option value="joint">기온 × 강수, 색은 대여</option><option value="temp" selected>기온 × 대여</option><option value="rain">강수량 × 대여</option></select></label>
 <label id="wxScatterTempControl">기온 눈금 간격<select id="wxScatterTempStep"><option value="1">1℃</option><option value="2" selected>2℃</option><option value="5">5℃</option></select></label>
 </div>
 <div class="graph-legend" id="wxScatterLegend"></div><canvas id="wxScatter" class="wx-chart" role="img" aria-label="기상과 대여 산점도"></canvas><p id="wxScatterDetail" class="small ov-detail"></p>
@@ -1185,7 +1185,7 @@ body { background: var(--pulse-bg); font-family: var(--pulse-font); }
       </select>
     </div>
   </div>
-  <p class="small">순위는 2025년 전체에서 위의 평일·주말 조건을 적용합니다. 상단 인사이트는 아래 상세 분석의 기간·지역·기상 조건을 따릅니다.</p>
+  <p class="small">순위는 2025년 전체에서 위의 평일·주말 조건을 적용합니다. 상세 분석의 요일을 ‘전체’로 선택하면 평일과 주말 기록을 합쳐 권장량을 다시 계산합니다. 따라서 미달 건수는 평일과 주말에 각각 계산한 건수의 합과 다를 수 있습니다.</p>
   <div id="inventoryRankHighlights" class="inventory-rank-highlights"></div>
   <div class="inventory-rank-grid">
     <section aria-label="자치구 순위">
@@ -1589,9 +1589,13 @@ function restore(){
   if($('dashboardHelpDialog').open)$('dashboardHelpDialog').close();
   if($('pulseCoverageDialog').open)$('pulseCoverageDialog').close();
   const p=new URLSearchParams(location.hash.slice(1));
+  if(!archiveMode&&p.get('view')==='briefing'&&(['A6','A9'].includes(p.get('page'))||(p.get('page')==='A5'&&['pair','round'].includes(p.get('tab'))))){
+    p.set('page','A6');history.replaceState(null,'','#'+p);
+    openPulseF01();openBikePair(p.get('tab')==='pair'?'all':'two');return;
+  }
   if(!archiveMode && p.has('read')){
     const key=p.get('read');
-    const hash=key==='A2'?'#view=overview&focus=access':key==='A4'?'#view=weather&scatter=day':'#view=briefing&page='+(['A1','A3','A5','A8'].includes(key)?key:'A1');
+    const hash=key==='A2'?'#view=overview&focus=access':key==='A4'?'#view=weather&scatter=day':'#view=briefing&page='+(['A1','A3','A5','A6','A7','A8','A9'].includes(key)?key:'A1');
     history.replaceState(null,'',hash);
     return restore();
   }
@@ -1618,8 +1622,8 @@ function restore(){
   if(!archiveMode&&((p.get('view')==='briefing'&&/^(S1|M[1-4]|O4)$/.test(p.get('page')))||['reports','simulation'].includes(p.get('section')))){
     openArchivedPage(p);return;
   }
-  if(!archiveMode&&p.get('view')==='briefing'&&['A6','A7'].includes(p.get('page'))){
-    location.replace('#view='+(p.get('page')==='A6'?'overview':'inventory'));return;
+  if(!archiveMode&&p.get('view')==='briefing'&&['A7','A8'].includes(p.get('page'))){
+    location.replace('#view='+(p.get('page')==='A7'?'overview':'inventory'));return;
   }
   if(!location.hash||p.get('view')==='briefing'){
     showExplorer('briefing');Briefing.open(p);return;
@@ -2432,6 +2436,7 @@ function hCanvas(id){
 }
 function hLine(id,detail,labels,series,unit,pick,selected=null,describe=null,style={}){
   const g=hCanvas(id);if(!g)return;
+  DecisionUI.series(id,labels,series,unit);
   const hover=describe?$(id+'Hover'):null;
   if(hover)hover.hidden=true;
   const {node,ctx,w,h}=g,left=51,right=w-17,top=13,bottom=h-26;
@@ -2748,13 +2753,14 @@ function renderSummaryMap(){
   const key={zero:2,near:3,rides:1,move:7}[what];
   const unit=what==='zero'?'%':what==='near'?'회':'건';
   const metricTitle={zero:'0대율',near:'500m 대체 없음',rides:'대여',move:'순유입 후보'}[what];
-  const values=new Map(rows.map(r=>[r[0],firstAt(r,key)]));
+  const districts=new Set(data.geo.bounds.map(r=>r[0]));
+  const values=new Map(rows.filter(r=>districts.has(r[0])).map(r=>[r[0],firstAt(r,key)]));
   const max=Math.max(...[...values.values()].filter(v=>v!=null).map(v=>Math.abs(v)),1);
   const cLat=37.565,cLon=126.977,scale=Math.min(w/39100,(h-38)/33600),lonToM=111195*Math.cos(cLat*Math.PI/180);
   const point=([lon,lat])=>[w/2+(lon-cLon)*lonToM*scale,(h-15)/2+(cLat-lat)*111195*scale];
   const shapes=[];
   const marks=[];
-  const negative=['#f5e4dc','#edc3b0','#da967b','#bd684f','#9b4c3b','#78382c'];
+  const negative=['#eef1f5','#dae1eb','#b6c2d1','#8695aa','#546882','#35475e'];
   for(const [name,type,c] of data.geo.bounds){
     const path=metroPolygons(type,c).map(p=>p.map(r=>r.map(point))),v=values.get(name);
     shapes.push({name,path,v});
@@ -2771,8 +2777,10 @@ function renderSummaryMap(){
     ctx.font='9px Pretendard, system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillStyle=Math.abs(v)>max*.67?'#fff':'#2c4662';ctx.fillText(name.replace(/구$/,''),x,y);
   }
-  const initial=(what==='move'?'갈색은 순유출, 파란색은 순유입입니다.':'색이 진할수록 값이 큽니다.')+
+  const initial=(what==='move'?'회색은 순유출, 파란색은 순유입입니다.':'색이 진할수록 값이 큽니다.')+
     ' 중구를 누르면 대여소별 대체 내역, 다른 구를 누르면 일자별 지표가 열립니다.';
+  const leader=[...values].filter(([,v])=>Number.isFinite(v)).sort((a,b)=>b[1]-a[1])[0];
+  if(leader)DecisionUI.at('summaryMap',leader[0]+'의 '+metricTitle+' 값이 가장 큽니다',metricTitle+' 최고값은 '+labelText(leader[1],unit)+'입니다.','구 단위 합계는 대여소 규모와 관측 수에 영향을 받습니다.','해당 구를 선택해 실제로 자주 비는 지점을 좁히세요.');
   $('summaryMapDetail').textContent=initial;
   function selected(e){
     const r=node.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -2910,6 +2918,7 @@ function renderDateCalendar(result,day,metric,move){
   const m=hMonths[day],list=listDays(m), [seriesName,values]=dailySeries(list.map(d=>result.days[d]),metric,move)[0];
   const max=Math.max(1,...values.filter(a=>a!=null));
   $('dateCalTitle').textContent='2025년 '+m+'월 · '+seriesName;
+  DecisionUI.series('dateCalendar',list.map(d=>hDates[d].slice(5)),[[seriesName,values]],asUnit(metric));
   const parts=dayLabels.map(d=>create('span',d));
   for(let k=0;k<(list[0]+2)%7;k++)parts.push(create('span',''));
   for(const [i,d] of list.entries()){
@@ -3318,6 +3327,10 @@ function renderAccessFocus(region,q){
   });
   $('accessBars').replaceChildren(...bars);
   const [a,b,c]=region.counts;
+  DecisionUI.at('accessAreaLabel',region.known?'반경을 500m에서 1km로 넓히면 '+hn(c-b)+'회 더 대안이 생깁니다':'거리별 비교를 보류합니다',
+    '공통 판정 '+hn(region.known)+'회 중 1km 안에 '+range+' 남은 곳이 없었던 경우는 '+hn(region.missing)+'회입니다.',
+    '직선거리 안에 있는 대여소라도 큰 도로나 하천을 건너야 할 수 있습니다.',
+    region.known?'도보 경로를 확인한 곳만 안내하고 1km 안에서도 대안이 없으면 외부 보충을 검토하세요.':'시간대나 날씨 조건을 넓혀 보세요.');
   $('accessSteps').replaceChildren(
     accessMini(dashboardMetricLabel('300→500m에서 추가 확인','accessDelta'),accessNum(b-a),accessDiff(b-a,region.known)),
     accessMini(dashboardMetricLabel('500m→1km에서 추가 확인','accessDelta'),accessNum(c-b),accessDiff(c-b,region.known)),
@@ -3341,6 +3354,9 @@ function renderAccessRank(rows,q){
       counts(r.zero,r.obs),ratioText(r.known,r.short),
       ...r.counts.map(x=>hPct(x,r.known)),counts(r.missing,r.known),counts(r.persist,r.followed)
     ]));
+  const best=rows[0],unit=['none','persist'].includes(q.rank)?'회':'%';
+  if(best)DecisionUI.explain($('du-district'),best.name+'의 '+({zero:'0대율',none:'1km 내 대체 불가 횟수',share:'1km 내 대체 불가율',persist:'다음 정시까지 부족이 이어진 횟수'})[q.rank]+(unit==='회'?'가 가장 많습니다':'이 가장 높습니다'),
+    '상위 지역의 값은 '+nf.format(accessScore(best,q.rank))+unit+'입니다.','관측 수가 많은 자치구는 비율이 낮아도 건수가 많을 수 있습니다.','순위 기준을 바꿔 보고 상위 자치구 이름을 눌러 개별 대여소를 확인하세요.');
   const i=rows.findIndex(x=>x.name===q.area);
   if(i>=0)$('accessRank').querySelector('tbody tr:nth-child('+(i+1)+')')?.classList.add('picked-access');
 }
@@ -3348,6 +3364,11 @@ function renderAccessScatter(rows,city,q){
   const g=hCanvas('accessScatter');if(!g)return;
   const {node,ctx,w,h}=g, left=47,right=w-14,top=12,bottom=h-40;
   const valid=rows.filter(r=>r.zeroRate!==null&&r.outside!==null);
+  const both=valid.filter(r=>r.zeroRate>city.zeroRate&&r.outside>city.outside);
+  DecisionUI.at('accessScatter',valid.length?'두 지표가 모두 서울 평균을 웃도는 구는 '+both.length+'곳입니다':'비교 가능한 자치구가 없습니다',
+    '비교 가능한 '+valid.length+'개 구 중 '+both.length+'곳에서 0대율과 1km 대체 불가율이 모두 높습니다.',
+    '오른쪽 위에 있는 지역은 자주 비고 가까운 대여소로 이동해도 빌리기 어렵습니다.',
+    both.length?'오른쪽 위의 점을 눌러 반복 부족 지점과 주변 공급지를 확인하세요.':'대여소별로 부족이 반복되는 시각을 확인하세요.');
   const xEnd=Math.max(1,...valid.map(r=>r.zeroRate)), yEnd=Math.max(.1,...valid.map(r=>r.outside));
   const sx=niceNumber(xEnd/4),sy=niceNumber(yEnd/4);
   const xMax=Math.ceil(xEnd/sx)*sx,yMax=Math.ceil(yEnd/sy)*sy;
@@ -3673,7 +3694,7 @@ function renderAccess(){
     ],{
       story:['자전거가 없을 때 가까운 대여소 안내로 해결할 수 있는지 보려고 직선거리를 300m에서 1km까지 넓혀 비교했습니다.',
         !region.known?'세 반경을 함께 비교할 기록이 없습니다. 시간대나 날씨 조건을 넓혀야 합니다.':
-          region.name+'에서 대여소가 비었을 때, 500m 안에 자전거가 '+$('accessMin').selectedOptions[0].textContent+' 남은 곳이 없던 비율은 '+pct(region.known-medium)+'입니다. '+(region.persist?'1km 안에도 빌릴 곳이 없고 한 시간 뒤에도 비어 있는 곳부터 살펴보세요.':'대체가 가능한 곳부터 보행 경로를 확인합니다.'),
+          region.name+'에서 세 반경을 모두 판정한 단기 0대 '+hn(region.known)+'회 중 500m 안에 자전거가 '+$('accessMin').selectedOptions[0].textContent+' 남은 곳이 없던 비율은 '+pct(region.known-medium)+'입니다. '+(region.persist?'1km 안에도 빌릴 곳이 없고 한 시간 뒤에도 비어 있는 곳부터 살펴보세요.':'대체가 가능한 곳부터 보행 경로를 확인합니다.'),
         '대체가 어려운 지역부터 아래 지도에서 같은 시각의 여유 재고를 확인합니다. 역 단위 비교에서는 환승 수요가 집중되는 곳을 따로 봅니다.',
         '역권별 재고와 대체 보기','#view=axhub'],
       evidence:scopeNote+' 500m로 넓히면 '+accessNum(extra)+', 1km까지 넓히면 '+accessNum(outer)+'가 추가됩니다.',
@@ -3868,6 +3889,12 @@ function renderWxKpis(source,allTimes,buckets){
   const valid=allTimes.reduce((v,t)=>v+(wxValue(source,t,0)>0),0),
     diff=t.zeroN?(t.rainZero-t.dryZero)/t.zeroN:null;
   const growth=weatherGrowth(t);
+  DecisionUI.at('wxMatchedTable',diff==null?'재고 비교를 보류합니다':'비가 올 때 0대율 차이는 '+wxPp(diff)+'입니다',
+    '두 조건의 재고를 비교한 시간은 '+hn(t.zeroN)+'시간입니다.','대여가 줄어도 비가 오기 전부터 비어 있던 곳은 남습니다.','강수 전부터 비어 있던 곳과 강수 후 회복된 곳을 나눠 순회하세요.');
+  DecisionUI.at('wxCompareChart',growth==null?'강수 효과 판단을 보류합니다':'건조 시간 대비 대여 변화는 '+wxPercent(growth)+'입니다',
+    '조건을 맞춘 '+hn(t.n)+'시간'+(t.n?'의 강수 시 시간당 대여는 '+nf.format(t.rainRent/t.n)+'건입니다.':'입니다.'),
+    '같은 월·요일 유형·시각에서 기온 차이를 5℃ 이내로 맞췄습니다.',
+    growth==null?'4~10월로 조건을 넓혀 보세요.':'빈 대여소가 줄었는지 확인한 뒤 순회 순서를 바꾸세요.');
   const scope=[source.name,$('wxMonth').selectedOptions[0].textContent,$('wxDay').selectedOptions[0].textContent,$('wxHours').selectedOptions[0].textContent].join(' · ');
   setPulseInsights($('pulseAdvice'),[
     !t.eligible?scope+' · 분석 기준을 충족한 강수 시각이 없습니다.':scope+' 기준으로 강수 '+hn(t.eligible)+'시간 중 '+hn(t.n)+'시간을 건조 조건과 비교했습니다.',
@@ -3923,6 +3950,10 @@ function renderWxTemperature(source,times){
     const e=groups[wxTempBin(temp)];
     e.n++;e.rent+=wxValue(source,t,4);e.obs+=wxValue(source,t,0);e.zero+=wxValue(source,t,1);
   }
+  const peakTemp=groups.map((g,i)=>({i,n:g.n,v:g.rent/g.n})).filter(g=>g.n).sort((a,b)=>b.v-a.v)[0];
+  DecisionUI.at('wxTemp',peakTemp?wxTempNames[peakTemp.i]+' 구간의 평균 대여가 가장 많습니다':'건조 시간 관측이 없습니다',
+    peakTemp?hn(peakTemp.n)+'시간 평균 '+nf.format(peakTemp.v)+'건입니다.':'비교 표본 0시간입니다.',
+    '기온대마다 출근 시간과 주말이 차지하는 비중이 다릅니다.','같은 요일과 시각으로 좁혀도 수요가 높으면 사전 보충을 검토하세요.');
   hLegend('wxTempLegend',['시간당 대여']);
   hLine('wxTemp','wxTempDetail',['<0℃','0~10','10~20','20~25','25~30','30~32','≥32℃'],
     [['시간당 대여',groups.map(r=>oMean(r.rent,r.n))]],'건');
@@ -4027,6 +4058,8 @@ function renderWxScatter(source,times,q){
   const sampleNote=daily
     ?(mode==='temp'?'기온 기록이 있는 날짜':hn(sampleDates.length)+'일 중 강수량 판정 가능 · 건조일과 4~10월 강수일')+' · 하루 전체'
     :mode==='temp'?'기온 기록이 있는 시각':'4~10월 강수량 양수인 강수 비교 후보 시각';
+  DecisionUI.at('wxScatter',selected.length?'선택한 기상 조건에서 최대 대여는 '+hn(Math.max(...selected.map(r=>r.r)))+'건입니다':'비교할 관측이 없습니다',
+    '표시한 관측은 '+hn(selected.length)+(daily?'일':'시간')+'입니다.','한 구간에 점이 퍼져 있으면 날씨만으로 수요를 설명하기 어렵습니다.','유독 높은 점은 행사나 출퇴근 시간과 겹치는지 확인하세요.');
   if(!selected.length){
     $('wxScatterLegend').replaceChildren();
     $('wxScatterDetail').textContent='선택 조건에서 차트에 표시할 기상 관측이 없습니다.'+(daily?' · '+sampleNote:'');
@@ -4138,6 +4171,9 @@ async function renderWxDistricts(cases,ticket){
     const next=all.map(source=>({source,comparison:weatherCombine(compareWeather(source,cases))}));
     const rows=next.filter(x=>x.comparison.n>=10&&weatherGrowth(x.comparison)!=null)
       .sort((a,b)=>weatherGrowth(a.comparison)-weatherGrowth(b.comparison));
+    DecisionUI.at('wxDistricts',rows.length?rows[0].source.name+'의 대여 변화율이 가장 낮습니다':'비교 가능한 구가 없습니다',
+      rows.length?'매칭 10시간 이상인 '+rows.length+'개 구 중 최저 변화율은 '+wxPercent(weatherGrowth(rows[0].comparison))+'입니다.':'10시간 기준을 충족한 구가 없습니다.',
+      '같은 비에도 지역별 이용 목적과 시간대 구성은 다를 수 있습니다.','구 이름을 눌러 0대율까지 낮아졌는지 확인한 뒤 인력 조정을 검토하세요.');
     ht('wxDistricts',['자치구','매칭','비 / 건조 시간당 대여','대여 변화','0대율 차이'],
       rows.map(({source,comparison:v})=>[
         button(source.name,()=>{
@@ -4160,6 +4196,7 @@ function renderSeasonProfile(source,q){
   const daily=months.map(([n,k])=>n/k);
   const peak=daily.indexOf(Math.max(...daily));
   const unit=daily[peak]>10000?10000:1;
+  DecisionUI.explain(root,(peak+1)+'월에 하루 평균 대여가 가장 많습니다',source.name+' · 해당 월 '+months[peak][1]+'일 평균 '+nf.format(daily[peak])+'건입니다.','일평균은 월별 날짜 수의 차이를 줄이지만 기온과 강수의 영향은 남습니다.','해당 월을 눌러 비가 온 시간과 건조한 시간을 비교하세요.');
   const chart=root.querySelector('.bp-cols');
   chart.replaceChildren(...daily.map((v,i)=>{
     const b=button('',()=>{$('wxMonth').value=String(i+1);weatherChanged()});
@@ -4194,7 +4231,7 @@ async function renderWeather(){
 }
 function weatherHash(){
   const q=new URLSearchParams({view:'weather',area:$('wxArea').value,month:$('wxMonth').value,day:$('wxDay').value,hours:$('wxHours').value});
-  if($('wxScatterGrain').value==='day')q.set('scatter','day');
+  q.set('scatter',$('wxScatterGrain').value);
   const hash='#'+q.toString();
   if(location.hash!==hash)history.pushState(null,'',hash);
 }
@@ -4207,7 +4244,7 @@ function restoreWeather(p){
   const d=p.get('day'),h=p.get('hours');
   if(['all','wd','we'].includes(d))$('wxDay').value=d;
   $('wxHours').value=h&&Object.hasOwn(wxRanges,h)?h:'daytime';
-  $('wxScatterGrain').value=p.get('scatter')==='day'?'day':'hour';
+  $('wxScatterGrain').value=p.get('scatter')==='hour'?'hour':'day';
   showExplorer('weather');renderWeather();
 }
 options('wxArea',overviewData.areas.map(([a],i)=>[i,a]),0);
@@ -4936,6 +4973,11 @@ function inventoryPlot(id,rows,{max,range,status,onPick}){
 }
 function inventoryDrawChart(){
   if(!inventoryState.q)return;
+  const gaps=inventoryState.rows.map((r,h)=>({h,gap:r.target!=null&&r.median!=null?r.target-r.median:null})).filter(r=>r.gap!=null).sort((a,b)=>b.gap-a.gap);
+  const worst=gaps[0];
+  DecisionUI.at('inventoryChart',!worst?'비교 가능한 시간이 없습니다':worst.gap>0?worst.h+'시에 권장량과의 격차가 가장 큽니다':'비교 가능한 모든 시간에 표시 재고가 권장량 이상입니다',
+    '비교한 '+gaps.length+'개 시간대 중 '+gaps.filter(x=>x.gap>0).length+'개에서 표시 재고가 권장량보다 적습니다.',
+    '시간별 대표값은 개별 날짜의 일시적인 부족을 가릴 수 있습니다.','부족일과 당시 주변 여유분을 함께 확인하세요.');
   inventoryPlot('inventoryChart',inventoryState.rows,{
     range:inventoryState.q.station>=0&&inventoryState.q.period!=='day',status:inventoryChartCaption,onPick:inventoryPickHour
   });
@@ -5290,6 +5332,10 @@ function inventoryRankTable(){
     div.append(create('span',label),create('b',value));return div;
   };
   const label=inventoryWeekProfiles.find(row=>row.key===week).label;
+  DecisionUI.at('inventoryRankHelp',lead?label+' '+({short:'부족 관측 건수',rate:'부족률',gap:'부족 대수',zero:'0대 관측 건수'})[metric]+' 1위는 '+lead[0]+'입니다':'조건에 맞는 부족 기록이 없습니다',
+    lead?q.percent+'백분위 기준 '+lead[0]+'의 값은 '+rankMetric(lead[1])+'입니다.':'유효 순위 0곳입니다.',
+    '부족 건수는 규모가 큰 구에서 높을 수 있고, 부족률은 관측 수가 작으면 크게 흔들립니다.',
+    '부족 건수와 부족률을 번갈아 보고 상위 구를 눌러 대여소를 좁히세요.');
   $('inventoryRankHighlights').replaceChildren(
     highlight('서울 '+label+' · 권장 기준',q.percent+'번째 백분위수'),
     highlight('상위 자치구',lead?lead[0]+' · '+rankMetric(lead[1]):'—'),
@@ -5339,8 +5385,9 @@ function inventoryCompareWeek(target,q){
     const observed=rows.reduce((sum,row)=>sum+row.comparable.length,0);
     const short=rows.reduce((sum,row)=>sum+row.short.length,0);
     $(profile.summary).textContent='부족률 '+inventoryPercent(short,observed)+' · 비교 '+hn(observed)+'건';
-    return {...profile,rows};
+    return {...profile,rows,short,observed};
   });
+  compareWeekRates(profiles);
   inventoryDiscovery.comparison=profiles;
   inventoryDrawWeeks();
   ht('inventoryWeekTable',['시각','평일 실제 중앙값','평일 권장','평일 부족률','주말 실제 중앙값','주말 권장','주말 부족률'],
@@ -5348,6 +5395,12 @@ function inventoryCompareWeek(target,q){
       const row=rows[hour];
       return [inventoryDisplay(row.median,'대'),inventoryDisplay(row.target,'대'),inventoryPercent(row.short.length,row.comparable.length)];
     })]));
+}
+function compareWeekRates(profiles){
+  const [wd,we]=profiles,delta=100*(wd.short/wd.observed-we.short/we.observed);
+  DecisionUI.at('inventoryWeekdayChart',Number.isFinite(delta)?'평일과 주말의 부족률 차이는 '+Math.abs(delta).toFixed(2)+'%p입니다':'요일 간 비교를 보류합니다',
+    '평일 '+inventoryPercent(wd.short,wd.observed)+' · 주말 '+inventoryPercent(we.short,we.observed)+'입니다.',
+    '두 기간의 관측 수가 달라 건수보다 비율이 비교에 적합합니다.','부족률이 높은 요일의 시간대를 골라 보충 계획을 분리하세요.');
 }
 function inventoryDrawWeeks(){
   const profiles=inventoryDiscovery.comparison;
@@ -5553,8 +5606,8 @@ function inventoryRegionRender(q,result){
   $('inventoryExport').disabled=false;
   $('inventoryJumpDays').disabled=false;
   $('inventoryKpis').replaceChildren(
-    pulseKpi('등록 거치대 합계',registered.length?inventoryDisplay(rack,'대'):'—',
-      '최신 D03 스냅숏이 연결된 '+hn(registered.length)+'개 대여소의 등록 거치대 합계입니다. 2025년 6월 말 또는 12월 말 기준입니다.'),
+    pulseKpi('등록 거치대 합계',registered.length?inventoryDisplay(rack,'칸'):'—',
+      '최신 D03 스냅숏이 연결된 '+hn(registered.length)+'개 대여소의 등록 거치대 합계입니다. 2025년 6월 말 또는 12월 말 기준입니다. A3는 12월 말 등록분만 집계합니다.'),
     pulseKpi('정시 재고 관측',hn(seen)+'건','대여소별 정시를 1건으로 셉니다. 권장 재고와 비교 가능한 관측은 '+hn(n)+'건입니다.'),
     pulseKpi('0대 관측률',inventoryPercent(zero,seen),'실제 0대 관측 '+hn(zero)+'건 / 유효 재고 관측 '+hn(seen)+'건.'),
     pulseKpi('재고 부족률',inventoryPercent(short,n),'권장 재고보다 적었던 관측 '+hn(short)+'건 / 비교 가능한 대여소·정시 관측 '+hn(n)+'건. 지역 전체 재고 합계에 잉여가 있어도 개별 대여소 부족은 남을 수 있습니다.'),
@@ -5574,6 +5627,10 @@ function inventoryRegionRender(q,result){
     $(summary).textContent='부족률 '+inventoryPercent(k,n)+' · 비교 '+hn(n)+'건';
   }
   if(profiles.length){
+    compareWeekRates(profiles.map(({rows})=>({
+      observed:rows.reduce((n,r)=>n+r.totals.comparable,0),
+      short:rows.reduce((n,r)=>n+r.totals.short,0)
+    })));
     ht('inventoryWeekTable',['시각','평일 실제 합계 중앙값','평일 권장 합계 중앙값','평일 부족률',
       '주말 실제 합계 중앙값','주말 권장 합계 중앙값','주말 부족률'],profiles[0].rows.map((_,h)=>[
       inventoryHourLabel(h),...profiles.flatMap(({rows})=>{

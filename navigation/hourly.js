@@ -12,12 +12,12 @@ const HourlyBalance=(()=>{
     ['예상 증감과 실제 재고 증감','대',[4,5],'예상 증감은 반납에서 대여를 뺀 값입니다. 실제 증감은 다음 정시 재고에서 시작 재고를 뺀 값입니다.'],
     ['재고 불일치율','%',[6],'대여소마다 실제 증감과 예상 증감의 차이를 먼저 계산한 뒤 절댓값이 기준 이상인 구간을 셉니다.']
   ];
-  let selected=8, current;
+  let selected=9, current;
   function prepare(c,threshold,area,week){
     const region=overviewData.areas[area][0],parts=week?[week-1]:[0,1];
     const basis=overviewData.hourlyMoves[region];
     const dist=movementDistances[c?1:0][2],gap=movementGaps[[0,2,1][c]][2];
-    const cut=[1,5,10][threshold];
+    const cut=[2,5,10][threshold];
     const rows=Array.from({length:24},(_,h)=>{
       const counts=basis.map(b=>parts.reduce((n,w)=>n+movementTotal(b[w][h],dist,gap),0));
       const intervals=gap.map(g=>[movementGapLabels[g],...[1,0].map(k=>parts.reduce((n,w)=>n+movementTotal(basis[k][w][h],dist,[g]),0))]);
@@ -67,10 +67,9 @@ const HourlyBalance=(()=>{
       <div id="hb-read" aria-live="polite"></div></div>
       <div class="bp-grid">${series.map((_,i)=>chart(rows,i)).join('')}</div>
       <details open class="panel bp-raw"><summary>선택 시각의 직전 반납과 다음 대여 사이 간격</summary><div id="hb-intervals"></div></details>
-      <section class="panel bp-card"><h2>실제 거래와 재고가 어긋난 사례</h2><div id="hb-example"></div></section>
       <details open class="panel bp-raw"><summary>24시간 원수치와 계산 기준 · ${scope}</summary>
         <p>이동 후보는 반납과 다음 대여가 다른 대여소에서 발생한 동일 자전거 기록입니다. 지역·요일은 각 기록 시점에 따릅니다. ‘같은 한 시간’은 두 기록이 같은 날짜의 같은 시 구간에 속한 건수로, 두 기록 간격이 60분 이내인 조건보다 좁습니다.</p>
-        <p>거래량과 재고는 두 정시의 재고가 모두 있는 대여소만 비교합니다. 23시는 다음 날 0시와 대조하며 연도 밖 구간은 제외합니다. 시작·종료 재고는 여러 날의 대여소별 재고 합계입니다. 초과와 미달 대수는 1대 이상 차이를 방향별로 더하며 필터 기준은 불일치 구간 수와 비율에만 적용합니다.</p>${table(headers,values)}</details>
+        <p>거래량과 재고는 두 정시의 재고가 모두 있는 대여소만 비교합니다. 23시는 다음 날 0시와 대조하며 연도 밖 구간은 제외합니다. 시작·종료 재고는 여러 날의 대여소별 재고 합계입니다. 실제·예상 증감은 원자료 합계입니다. 초과와 미달 대수는 2대 이상 차이를 방향별로 더하며 필터 기준은 불일치 구간 수와 비율에만 적용합니다.</p>${table(headers,values)}</details>
     </section>`;
   }
   function bind(){
@@ -85,24 +84,24 @@ const HourlyBalance=(()=>{
       root.querySelectorAll('[data-hb-value]').forEach(el=>el.textContent=hour(h)+' · '+format(r,+el.dataset.hbValue));
       const field=(label,value,note)=>`<div><span>${label}</span><b>${value}</b><small>${note}</small></div>`;
       root.querySelector('#hb-read').innerHTML=field('다음 대여 − 직전 반납',sign(r.gap)+'건',fmt(r.next)+' − '+fmt(r.prev)+'건')+
-        field('실제 증감 − 예상 증감',sign(r.residual)+'대','초과 '+fmt(r.added)+'대 · 미달 '+fmt(r.removed)+'대')+
+        field('2대 이상 차이의 순합계',sign(r.added-r.removed)+'대','초과 '+fmt(r.added)+'대 · 미달 '+fmt(r.removed)+'대')+
         field(cut+'대 이상 불일치',pct(r.ratio),fmt(r.hits)+' / '+fmt(r.n)+'구간');
       root.querySelector('#hb-intervals').innerHTML=`<p>${hour(h)}에 직전 반납이 있었던 후보와 다음 대여가 있었던 후보를 각 거래 사이의 경과 시간으로 나눕니다. 이 간격에는 대기 시간이 포함됩니다.</p>
         <div class="bp-table"><table><thead><tr><th>기록 간격</th><th>직전 반납 기준</th><th>다음 대여 기준</th><th>다음 − 직전</th></tr></thead>
         <tbody>${r.intervals.map(([label,p,n])=>`<tr><td>${label}</td><td>${fmt(p)}건</td><td>${fmt(n)}건</td><td>${sign(n-p)}건</td></tr>`).join('')}</tbody></table></div>`;
+      const checks=[
+        [hour(h)+'에 다음 대여와 직전 반납의 차이는 '+sign(r.gap)+'건입니다','직전 반납 '+fmt(r.prev)+'건, 다음 대여 '+fmt(r.next)+'건입니다.','두 기록의 시각은 서로 다른 거래에 속합니다.','시각 차이가 짧은 자전거를 골라 이동 기록을 대조하세요.'],
+        ['시민 거래로 예상한 순증감은 '+sign(r.expected)+'대입니다','대여 '+fmt(r.rent)+'건, 반납 '+fmt(r.ret)+'건입니다.','반납보다 대여가 많으면 남은 재고가 줄어듭니다.','순유출이 이어진 지점의 다음 정시 재고를 확인하세요.'],
+        ['전체 관측의 실제 재고와 예상 재고 차이는 '+sign(r.residual)+'대입니다','실제 증감 '+sign(r.actual)+'대, 예상 증감 '+sign(r.expected)+'대입니다.','이 그래프는 거래와 재고 원자료를 그대로 비교합니다. 불일치율과 재배치 추정에서는 ±1대를 제외합니다.','대여소별 증가와 감소 구간을 나눠 보세요.'],
+        [hour(h)+'의 불일치율은 '+pct(r.ratio)+'입니다',fmt(r.n)+'구간 중 '+fmt(r.hits)+'구간에서 '+cut+'대 이상 차이가 났습니다.','작은 차이는 기록 지연의 영향도 받을 수 있습니다.','기준을 올려도 반복되는 사례의 정비 일지를 확인하세요.']
+      ];
+      root.querySelectorAll('.hb-chart').forEach((panel,i)=>DecisionUI.explain(panel,...checks[i]));
       const tradeNote=root.querySelectorAll('.hb-chart p')[1];
       tradeNote.textContent=hour(h)+' 전체 대여 '+fmt(r.allRent)+'건, 반납 '+fmt(r.allRet)+'건 중 두 정시 모두 관측된 대여소의 거래만 그래프와 재고 비교에 사용합니다.';
-      const sample=root.querySelector('#hb-example');
-      if(!r.example||Math.abs(r.example[6])<cut){sample.textContent='이 시각에는 선택 기준에 해당하는 사례가 없습니다.';return}
-      const [i,t,start,rent,ret,end,delta]=r.example,[code,name]=pulseBalance.stations[i];
-      const expected=start-rent+ret;
-      sample.innerHTML=`<strong></strong><p>시작 재고 ${start}대 − 대여 ${rent}건 + 반납 ${ret}건 = 예상 ${expected}대입니다. 다음 정시에는 실제 ${end}대로 기록돼 <b>예상보다 ${Math.abs(delta)}대 ${delta>0?'많았습니다':'적었습니다'}.</b></p>
-        <p>선택 시각에서 절대 차이가 가장 큰 사례입니다. 정비·재배치나 기록 시차를 구분하려면 작업 이력이 필요합니다. <a href="inventory-balance/index.html?station=${encodeURIComponent(code)}&date=${hDates[Math.floor(t/24)]}#detail" target="_blank" rel="noopener">이 대여소의 당일 불일치 기록 보기 ↗</a></p>`;
-      sample.querySelector('strong').textContent=hDates[Math.floor(t/24)]+' · '+hour(h)+' · '+name+' ('+code+')';
     }
     select.onchange=()=>show(+select.value);
     root.querySelector('#hb-reset').onclick=()=>{
-      selected=8;
+      selected=9;
       root.querySelector('[data-param="balanceArea"]').value='0';
       root.querySelector('[data-param="balanceWeek"]').value='0';
       root.dispatchEvent(new CustomEvent('reset-balance',{bubbles:true}));

@@ -24,7 +24,7 @@ const AccessSites=(()=>{
     const token=++revision;
     const host=$('accessSites');
     if(archiveMode){host.hidden=true;return}
-    const limit=$('asLimit')?.value??'0',minimum=$('asMin')?.value??'20';
+    const limit=$('asLimit')?.value??'0',minimum=$('asMin')?.value??'20',order=$('asOrder')?.value??'absent';
     const [,mid,far]=region.counts;
     const miss=region.known-mid,outer=far-mid,none=region.known-far;
     const city=q.area==='서울 전체'&&!q.window&&q.minimum===1;
@@ -41,7 +41,7 @@ const AccessSites=(()=>{
       </div>
       <div class="as-tools"><h4>대여소 이전·신설 검토 지역</h4>
         <label>500m 이내 다른 대여소 <select id="asLimit"><option value="0">0곳</option><option value="1">1곳 이하</option><option value="2">2곳 이하</option></select></label>
-        <label>대체 불가 기록 <select id="asMin"><option>20</option><option>50</option><option>100</option></select> 회 이상</label></div>
+        <label>대체 불가 기록 <select id="asMin"><option>20</option><option>50</option><option>100</option></select> 회 이상</label><label>그래프·표 정렬<select id="asOrder"><option value="absent">대체 불가 많은 순</option><option value="annual">연간 대여 많은 순</option><option value="rents">선택 조건 대여 많은 순</option></select></label></div>
       <div id="asResults" aria-live="polite">연말 등록 대여소 간 거리를 계산하고 있습니다.</div>
       <details><summary>후보 선정 기준과 이전 전 확인할 점</summary>
         <p>2025년 말 등록 대여소 2,799곳을 기준으로 자치구 경계를 넘어 직선 500m 안의 다른 대여소를 셌습니다. 연간 정시 재고 관측률 90% 이상인 곳 중, 선택한 조건에서 500m 대체 불가 기록의 절반 이상이 1km 안에서 대체 가능했던 곳만 표시합니다. 기록 수는 대여소별 정시 관측 횟수로, 같은 날 여러 번 셀 수 있습니다.</p>
@@ -49,37 +49,72 @@ const AccessSites=(()=>{
       </details><a href="#view=briefing&page=A3">A3에서 이전할 칸이 남는지, 기존 이용자가 불편해지지 않을지 확인 →</a>`;
     $('asLimit').value=limit;
     $('asMin').value=minimum;
+    $('asOrder').value=order;
     host.querySelector('.as-scope').textContent=[q.area,$('accessWindow').selectedOptions[0].textContent,$('accessWeather').selectedOptions[0].textContent,required+'대 이상 · 세 반경 공통 표본'].join(' · ');
     try{
       const rows=await accessStations();
       if(token!==revision)return;
       const geo=coverage(),all=[];
+      const {stations,audit}=pulseManifest.inventory;
+      const registered=new Set(stations.filter(s=>s[6]==='2025-12-31').map(s=>s[0]));
+      const volumes=new Map(audit.cases.filter(x=>registered.has(x.id)).map(x=>[x.id,x.rentals]));
+      const totals=[...volumes.values()].sort((a,b)=>b-a);
+      const volume=totals.reduce((a,b)=>a+b,0);
       for(const [id,name,area,series] of rows){
         if(!geo.has(id)||series[0][0]<8760*.9||(q.area!=='서울 전체'&&q.area!==area))continue;
         const r=accessRow(name,series[q.window],q);
         const absent=r.known-r.counts[1],extra=r.counts[2]-r.counts[1];
-        if(absent>0&&extra*2>=absent)all.push({id,name,area,absent,extra,known:r.known,...geo.get(id)});
+        if(absent>0&&extra*2>=absent)all.push({id,name,area,absent,extra,annual:volumes.get(id),rents:r.rent,known:r.known,...geo.get(id)});
       }
       all.sort((a,b)=>b.absent-a.absent||a.id.localeCompare(b.id));
       const out=$('asResults');
       function update(){
         const list=all.filter(x=>x.count<=+$('asLimit').value&&x.absent>=+$('asMin').value);
         const n=list.reduce((s,r)=>s+r.absent,0);
-        out.innerHTML=`<p><strong>${hn(list.length)}곳</strong> · ${hn(n)}회${miss?' (선택 지역 대체 불가 기록의 '+hPct(n,miss)+')':''}　${list.length?'표에 나온 곳은 가까이에 대여소를 추가할지 살펴볼 지역입니다. 대여소명을 누르면 공급 지도에서 확인할 수 있습니다.':'조건을 완화하거나 시간대를 넓혀 보세요.'}</p>`;
+        const sort=$('asOrder').value;
+        list.sort((a,b)=>b[sort]-a[sort]);
+        const trips=list.reduce((a,b)=>a+(b.annual??0),0);
+        const share=(a,b)=>(100*a/b).toFixed(2)+'%';
+        out.innerHTML=`<div class="field-kpi">
+          <div>이전·신설 점검 후보<b>${hn(list.length)}곳</b>서울 연말 등록 ${hn(registered.size)}곳의 ${share(list.length,registered.size)}</div>
+          <div>후보지 연간 대여<b>${hn(trips)}건</b>연말 등록 지점 대여의 ${share(trips,volume)}</div>
+          <div>선택 조건 대여<b>${hn(list.reduce((a,b)=>a+b.rents,0))}건</b>선택한 시간대·날씨 기준</div></div>
+          <p>서울 내 순위는 연말 등록 대여소의 연간 대여량을 비교합니다. 상위 비율은 공동 순위 ÷ 전체 대여소 수입니다.</p><p><strong>${hn(list.length)}곳</strong> · ${hn(n)}회${miss?' (선택 지역 대체 불가 기록의 '+hPct(n,miss)+')':''}　${list.length?'표에 나온 곳은 가까이에 대여소를 추가할지 살펴볼 지역입니다. 대여소명을 누르면 공급 지도에서 확인할 수 있습니다.':'조건을 완화하거나 시간대를 넓혀 보세요.'}</p>`;
+        DecisionUI.explain(host,'현재 조건에서 대여소 위치를 점검할 후보는 '+hn(list.length)+'곳입니다',
+          '서울 연말 대여소의 '+share(list.length,registered.size)+'에서 연간 '+hn(trips)+'건을 빌렸습니다. 이곳에서 500m 내 대안이 없었던 기록은 '+hn(n)+'회입니다.',
+          '1km까지 넓히면 절반 이상에서 대안이 생겨 가까운 대여소가 부족할 가능성이 있습니다.',
+          list.length?'후보를 눌러 보행 동선과 설치 가능 공간을 현장 조사하세요.':'조건을 완화하거나 기존 대여소 보충부터 검토하세요.');
         if(!list.length)return;
+        const download=document.createElement('button');
+        download.type='button';download.className='as-download';download.textContent='선택 후보 대여량·순위 CSV ↓';
+        download.onclick=()=>{
+          const lines=[['선택 범위','번호','대여소','자치구','선택 조건 대여','연간 대여','연간 순위','서울 등록 대여소','상위 비율','500m 이웃','대체 불가','판정','1km 내 대체 가능']];
+          for(const r of list){
+            const rank=r.annual==null?null:totals.filter(v=>v>r.annual).length+1;
+            lines.push([host.querySelector('.as-scope').textContent,r.id,r.name,r.area,r.rents,r.annual,rank,registered.size,rank?share(rank,registered.size):'',r.count,r.absent,r.known,r.extra]);
+          }
+          const csv=lines.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+          const a=document.createElement('a');
+          a.download='따릉이_입지검토_대여량_순위.csv';
+          a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+          a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+        };
+        out.append(download);
         const table=document.createElement('div');
         table.id='asTable';table.className='table as-table';out.append(table);
-        ht('asTable',['대여소 · 지도 보기','자치구','등록 칸','500m 이웃','500m 대체 불가 / 판정','그중 1km 내 대체 가능'],list.map(r=>[
+        ht('asTable',['대여소 · 지도 보기','자치구','등록 칸','500m 이웃','500m 대체 불가 / 판정','그중 1km 내 대체 가능','선택 조건 대여','연간 대여','서울 대여 순위 · 상위 비율'],list.map(r=>[
           button(r.name+' · '+r.id,async()=>{
             $('axMapSearch').value='';
             $('axNearRadius').value='1000';
             const [week,slot]=[['all','all'],['wd','am'],['wd','work'],['wd','pm'],['we','wk']][Math.floor(q.window/2)];
             await AX.embedMap(new URLSearchParams({area:'d'+r.area,station:r.id,week,window:slot,weather:q.window%2?'normal':'all',month:'0'}));
             if(token===revision&&!$('axMapPane').hidden)AnalysisSections.jump($('axMapStation').closest('section'));
-          }),r.area,r.slots+'칸',r.count+'곳',hn(r.absent)+' / '+hn(r.known)+'회',hn(r.extra)+'회 · '+hPct(r.extra,r.absent)
+          }),r.area,r.slots+'칸',r.count+'곳',hn(r.absent)+' / '+hn(r.known)+'회',hn(r.extra)+'회 · '+hPct(r.extra,r.absent),
+          hn(r.rents)+'건',r.annual==null?'미연결':hn(r.annual)+'건',
+          r.annual==null?'미연결':((rank)=>hn(rank)+'위 · 상위 '+share(rank,registered.size))(totals.filter(v=>v>r.annual).length+1)
         ]));
       }
-      $('asLimit').onchange=$('asMin').onchange=update;
+      $('asLimit').onchange=$('asMin').onchange=$('asOrder').onchange=update;
       update();
     }catch(e){
       if(token===revision)$('asResults').textContent='대여소별 자료를 불러오지 못했습니다.';
